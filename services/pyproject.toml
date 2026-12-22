@@ -17,6 +17,8 @@ dependencies = [
     "http-ece>=1.1",
     "qrcode>=7",        # pairing QR codes
     "python-multipart>=0.0.9",  # update uploads
+    "pillow>=10",       # wallpapers and photos
+    "defusedxml>=0.7",  # reading podcast feeds safely
 ]
 
 [project.optional-dependencies]
