@@ -19,16 +19,38 @@ case "$BOARD" in
     printf 'PARTLABEL=%s / ext4 defaults,x-systemd.growfs 0 1\nPARTLABEL=%s /boot/efi vfat umask=0077 0 2\n' "$RL" "$BL" > "$ROOT/etc/fstab"
     mkdir -p "$ROOT/boot/efi" "$ROOT/etc/kernel"
     echo "$CMDLINE" > "$ROOT/etc/kernel/cmdline"
-    # systemd-boot, without touching this build machine's own EFI variables. While the
-    # image is being built, /boot/efi is a plain folder (make-disk.sh turns it into the
-    # FAT boot partition), so bootctl and kernel-install are told not to insist on one.
-    export SYSTEMD_RELAX_ESP_CHECKS=1
-    chroot "$ROOT" env SYSTEMD_RELAX_ESP_CHECKS=1 bootctl install --no-variables --esp-path=/boot/efi --make-entry-directory=yes --graceful
+    # systemd-boot. bootctl and kernel-install refuse to run here, because /boot/efi is
+    # only a folder until make-disk.sh turns it into the FAT boot partition, so their files
+    # are put in place by hand, in the exact layout kernel-install uses. Later kernel
+    # updates on the device then add and remove their own entries next to these.
+    echo cloak > "$ROOT/etc/kernel/entry-token"
+    printf 'layout=bls\n' > "$ROOT/etc/kernel/install.conf"
+    SB="$ROOT/usr/lib/systemd/boot/efi/systemd-bootx64.efi"
+    [ -f "$SB" ] || { echo "systemd-boot's EFI program is missing ($SB)" >&2; exit 1; }
+    mkdir -p "$ROOT/boot/efi/EFI/systemd" "$ROOT/boot/efi/EFI/BOOT" "$ROOT/boot/efi/loader/entries"
+    cp "$SB" "$ROOT/boot/efi/EFI/systemd/systemd-bootx64.efi"
+    cp "$SB" "$ROOT/boot/efi/EFI/BOOT/BOOTX64.EFI"      # the fallback every UEFI PC looks for
     printf 'timeout 0\nconsole-mode keep\neditor no\n' > "$ROOT/boot/efi/loader/loader.conf"
+    echo type1 > "$ROOT/boot/efi/loader/entries.srel"     # Boot Loader Specification entries
+    found=0
     for k in "$ROOT"/boot/vmlinuz-*; do
+      [ -f "$k" ] || continue
       v=${k##*/vmlinuz-}
-      chroot "$ROOT" env SYSTEMD_RELAX_ESP_CHECKS=1 BOOT_ROOT=/boot/efi kernel-install add "$v" "/boot/vmlinuz-$v" "/boot/initrd.img-$v"
+      d="$ROOT/boot/efi/cloak/$v"
+      mkdir -p "$d"
+      cp "$k" "$d/linux"
+      [ -f "$ROOT/boot/initrd.img-$v" ] && cp "$ROOT/boot/initrd.img-$v" "$d/initrd.img-$v"
+      {
+        echo "title      CLOAK OS"
+        echo "version    $v"
+        echo "sort-key   cloak"
+        echo "options    $CMDLINE"
+        echo "linux      /cloak/$v/linux"
+        [ -f "$d/initrd.img-$v" ] && echo "initrd     /cloak/$v/initrd.img-$v"
+      } > "$ROOT/boot/efi/loader/entries/cloak-$v.conf"
+      found=1
     done
+    [ "$found" = 1 ] || { echo "no kernel found in /boot" >&2; exit 1; }
     ;;
   rpi5)
     printf 'PARTLABEL=cloak-root / ext4 defaults,x-systemd.growfs 0 1\nPARTLABEL=cloak-boot /boot/firmware vfat defaults 0 2\n' > "$ROOT/etc/fstab"
