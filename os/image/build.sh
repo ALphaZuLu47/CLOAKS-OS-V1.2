@@ -47,8 +47,10 @@ KEYRING=${CLOAK_KEYRING:-/usr/share/keyrings/debian-archive-keyring.gpg}
 # --keyring file, so Debian's and Raspberry Pi's keys go into one folder together.)
 KEYDIR=$(mktemp -d)
 trap 'rm -rf "$KEYDIR"' EXIT
+chmod 755 "$KEYDIR"   # apt checks signatures as its own restricted user, which must read these
 cp "$KEYRING" "$KEYDIR/debian-archive-keyring.gpg"
 [ -n "${RPI_KEY:-}" ] && cp "$RPI_KEY" "$KEYDIR/raspberrypi-archive-keyring.asc"
+chmod 644 "$KEYDIR"/*
 set -- --arch="$ARCH" --variant=important --keyring="$KEYDIR" --components=main,contrib,non-free-firmware \
   --include="$INCLUDE" \
   --customize-hook="sh $HERE/customize.sh \"\$1\" $REPO" \
