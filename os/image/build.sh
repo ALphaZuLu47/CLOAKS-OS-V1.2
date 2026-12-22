@@ -43,7 +43,13 @@ done
 
 KEYRING=${CLOAK_KEYRING:-/usr/share/keyrings/debian-archive-keyring.gpg}
 [ -f "$KEYRING" ] || { echo "Install debian-archive-keyring (needed to verify the archive)" >&2; exit 1; }
-set -- --arch="$ARCH" --variant=important --keyring="$KEYRING" --components=main,contrib,non-free-firmware \
+# One folder holding every key the build trusts. (mmdebstrap only honours a single
+# --keyring file, so Debian's and Raspberry Pi's keys go into one folder together.)
+KEYDIR=$(mktemp -d)
+trap 'rm -rf "$KEYDIR"' EXIT
+cp "$KEYRING" "$KEYDIR/debian-archive-keyring.gpg"
+[ -n "${RPI_KEY:-}" ] && cp "$RPI_KEY" "$KEYDIR/raspberrypi-archive-keyring.asc"
+set -- --arch="$ARCH" --variant=important --keyring="$KEYDIR" --components=main,contrib,non-free-firmware \
   --include="$INCLUDE" \
   --customize-hook="sh $HERE/customize.sh \"\$1\" $REPO" \
   --customize-hook="sh $HERE/board.sh \"\$1\" $BOARD" \
@@ -51,7 +57,7 @@ set -- --arch="$ARCH" --variant=important --keyring="$KEYRING" --components=main
   --customize-hook="[ -z '$SMART_HOME' ] || CLOAK_ROOT=\"\$1\" sh $REPO/os/smart-home/install-smart-home.sh"
 if [ -n "$EXTRA_SOURCES" ]; then
   # trusted while building (--keyring) and afterwards on the device (trusted.gpg.d)
-  set -- "$@" --keyring="$RPI_KEY" \
+  set -- "$@" \
     --setup-hook="mkdir -p \"\$1\"/etc/apt/trusted.gpg.d && cp '$RPI_KEY' \"\$1\"/etc/apt/trusted.gpg.d/raspberrypi-archive-keyring.asc" \
     --setup-hook="echo '$EXTRA_SOURCES' > \"\$1\"/etc/apt/sources.list.d/raspberrypi.list"
 fi

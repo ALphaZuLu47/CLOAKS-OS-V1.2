@@ -19,12 +19,15 @@ case "$BOARD" in
     printf 'PARTLABEL=%s / ext4 defaults,x-systemd.growfs 0 1\nPARTLABEL=%s /boot/efi vfat umask=0077 0 2\n' "$RL" "$BL" > "$ROOT/etc/fstab"
     mkdir -p "$ROOT/boot/efi" "$ROOT/etc/kernel"
     echo "$CMDLINE" > "$ROOT/etc/kernel/cmdline"
-    # systemd-boot, without touching this build machine's own EFI variables
-    chroot "$ROOT" bootctl install --no-variables --esp-path=/boot/efi --make-entry-directory=yes --graceful
+    # systemd-boot, without touching this build machine's own EFI variables. While the
+    # image is being built, /boot/efi is a plain folder (make-disk.sh turns it into the
+    # FAT boot partition), so bootctl and kernel-install are told not to insist on one.
+    export SYSTEMD_RELAX_ESP_CHECKS=1
+    chroot "$ROOT" env SYSTEMD_RELAX_ESP_CHECKS=1 bootctl install --no-variables --esp-path=/boot/efi --make-entry-directory=yes --graceful
     printf 'timeout 0\nconsole-mode keep\neditor no\n' > "$ROOT/boot/efi/loader/loader.conf"
     for k in "$ROOT"/boot/vmlinuz-*; do
       v=${k##*/vmlinuz-}
-      chroot "$ROOT" kernel-install add "$v" "/boot/vmlinuz-$v" "/boot/initrd.img-$v"
+      chroot "$ROOT" env SYSTEMD_RELAX_ESP_CHECKS=1 BOOT_ROOT=/boot/efi kernel-install add "$v" "/boot/vmlinuz-$v" "/boot/initrd.img-$v"
     done
     ;;
   rpi5)
