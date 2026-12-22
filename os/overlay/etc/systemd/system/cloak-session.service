@@ -1,0 +1,26 @@
+[Unit]
+Description=CLOAK session (CLOAK HOME or CLOAK DESKTOP) on the built-in display
+After=systemd-user-sessions.service plymouth-quit-wait.service cloakd.service
+Wants=cloakd.service
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+Type=simple
+User=cloak
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+ExecStart=/usr/lib/cloak/cloak-session
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=graphical.target

@@ -1,0 +1,62 @@
+#!/bin/sh
+# Start a radio service on the right USB stick: radio-run zigbee|zwave
+# Exits 75 (temporary failure) when no matching stick is plugged in; udev starts the
+# service again when one is. Override detection in /etc/cloak/radios.conf:
+#   ZIGBEE_PORT=/dev/serial/by-id/...   ZWAVE_PORT=/dev/serial/by-id/...
+set -eu
+KIND=$1
+OPT=/opt/cloak-smarthome
+DATA=/var/lib/cloak-radio
+[ -r /etc/cloak/radios.conf ] && . /etc/cloak/radios.conf
+
+detect() {   # $1 = pattern of stick names
+    for p in /dev/serial/by-id/*; do
+        [ -e "$p" ] || continue
+        echo "$(basename "$p")" | grep -qiE "$1" && { echo "$p"; return 0; }
+    done
+    return 1
+}
+ZB='zigbee|conbee|raspbee|sonoff|cc2652|cc1352|efr32|skyconnect|zbt-1|slzb|tubeszb|elelabs|ezsp|zbdongle'
+ZW='z-wave|zwave|zooz|zst|aeotec|z-stick|800_series|700_series|uzb|razberry|0658_0200'
+
+case "$KIND" in
+zigbee)
+    PORT=${ZIGBEE_PORT:-$(detect "$ZB" || true)}
+    [ -n "$PORT" ] || { echo "No Zigbee adapter plugged in"; exit 75; }
+    CONF=$DATA/zigbee2mqtt
+    mkdir -p "$CONF"
+    if [ ! -f "$CONF/configuration.yaml" ]; then
+        cat > "$CONF/configuration.yaml" <<YAML
+# Written by CLOAK on first start. CLOAK HOME controls Zigbee through MQTT on this device only.
+homeassistant: {enabled: false}
+frontend: {enabled: false}
+permit_join: false
+mqtt: {base_topic: zigbee2mqtt, server: 'mqtt://127.0.0.1:1883'}
+serial: {port: '$PORT'}
+advanced: {log_level: warning, network_key: GENERATE, pan_id: GENERATE, ext_pan_id: GENERATE}
+availability: {enabled: true}
+YAML
+    fi
+    export ZIGBEE2MQTT_DATA=$CONF ZIGBEE2MQTT_CONFIG_SERIAL_PORT=$PORT
+    cd $OPT/zigbee2mqtt && exec node index.js
+    ;;
+zwave)
+    PORT=${ZWAVE_PORT:-$(detect "$ZW" || true)}
+    [ -n "$PORT" ] || { echo "No Z-Wave stick plugged in"; exit 75; }
+    mkdir -p $DATA/zwave
+    if [ ! -f $DATA/zwave/config.json ]; then
+        # Network security keys are generated once on this device and never leave it.
+        k() { od -An -tx1 -N16 /dev/urandom | tr -d ' \n'; }
+        umask 077
+        printf '{"storage":{"cacheDir":"%s"},"securityKeys":{"S2_Unauthenticated":"%s","S2_Authenticated":"%s","S2_AccessControl":"%s","S0_Legacy":"%s"},"securityKeysLongRange":{"S2_Authenticated":"%s","S2_AccessControl":"%s"}}\n' \
+            "$DATA/zwave/cache" "$(k)" "$(k)" "$(k)" "$(k)" "$(k)" "$(k)" > $DATA/zwave/config.json
+    fi
+    exec $OPT/node/node_modules/.bin/zwave-server "$PORT" --config $DATA/zwave/config.json --host 127.0.0.1 --port 3000
+    ;;
+matter)
+    BT=""
+    [ -d /sys/class/bluetooth/hci0 ] && BT="--bluetooth-adapter 0"
+    exec $OPT/node/node_modules/.bin/matter-server --storage-path $DATA/matter --listen-address 127.0.0.1 --port 5580 $BT
+    ;;
+*) echo "usage: radio-run zigbee|zwave|matter"; exit 2 ;;
+esac

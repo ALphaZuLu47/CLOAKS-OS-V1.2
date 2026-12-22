@@ -1,0 +1,37 @@
+[Unit]
+Description=CLOAK on-device AI (llama.cpp server)
+Documentation=file:///usr/share/doc/cloak/ARCHITECTURE.md
+# Installed by os/local-ai/install-local-ai.sh; does nothing until a model is present.
+ConditionPathExists=/var/lib/cloak-llm/models/model.gguf
+After=network.target
+
+[Service]
+Type=exec
+User=cloak-llm
+Group=cloak-llm
+EnvironmentFile=/etc/cloak/llm.env
+ExecStart=/usr/lib/cloak-llm/llama-server --host 127.0.0.1 --port 8471 \
+    --model /var/lib/cloak-llm/models/model.gguf --alias ${CLOAK_LLM_ALIAS} \
+    --jinja --ctx-size ${CLOAK_LLM_CTX} --threads ${CLOAK_LLM_THREADS}
+Restart=on-failure
+RestartSec=5
+# Keep the touchscreen responsive while the model is thinking.
+Nice=5
+CPUWeight=50
+MemoryMax=8G
+# The model may only talk to this device: no outbound network at all.
+IPAddressDeny=any
+IPAddressAllow=localhost
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadOnlyPaths=/var/lib/cloak-llm
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+LockPersonality=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

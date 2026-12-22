@@ -1,0 +1,6 @@
+* { font-family: Inter, sans-serif; font-size: 13px; border: none; border-radius: 0; min-height: 0; }
+window#waybar { background: #151517; color: #EDEDEF; }
+#custom-home { font-weight: 600; letter-spacing: 3px; padding: 0 16px; background: #C9CACE; color: #0B0B0C; border-radius: 10px; margin: 6px; }
+#custom-apps, #taskbar button { padding: 0 12px; color: #EDEDEF; border-radius: 10px; margin: 6px 2px; }
+#taskbar button.active { background: #1E1E21; }
+#network, #pulseaudio, #clock { padding: 0 12px; color: #A1A1A6; }

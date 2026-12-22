@@ -1,0 +1,59 @@
+# Every change pushed to main becomes a signed CLOAK update that devices install by
+# themselves (Settings › Updates). No new image needed. See docs/UPDATES.md.
+#
+# Setup, once:
+#   1. python3 tools/cloak-release.py keygen --out ~/cloak-keys   (on your own computer)
+#   2. copy cloak-signing-key.pub into os/keys/ and commit it
+#   3. add cloak-signing-key.pem's contents as the repository secret CLOAK_SIGNING_KEY
+#   4. on CLOAK, Settings › Updates › Update channel:
+#        https://github.com/<you>/<repo>/releases/latest/download/latest.json
+#      (works as-is for a public repository; see UPDATES.md for private ones)
+name: CLOAK update
+on:
+  push:
+    branches: [main]
+    paths: ["services/**", "shell/**", "os/overlay/**", "tools/cloak-release.py"]
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: "What's new (shown on CLOAK)"
+        required: false
+permissions:
+  contents: write
+concurrency: cloak-update
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -e "services[test]"
+      - run: python -m pytest -q tests
+  release:
+    needs: test
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: "0.1.${{ github.run_number }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install cryptography httpx
+      - name: Build and sign the update
+        env:
+          CLOAK_SIGNING_KEY: ${{ secrets.CLOAK_SIGNING_KEY }}
+          NOTES: ${{ github.event.inputs.notes || github.event.head_commit.message }}
+        run: |
+          test -n "$CLOAK_SIGNING_KEY" || { echo "Add the CLOAK_SIGNING_KEY secret first (see the top of this file)"; exit 1; }
+          python3 tools/cloak-release.py build --version "$VERSION" --notes "$NOTES" --out dist
+          python3 tools/cloak-release.py channel "dist/cloak-$VERSION.cloakupdate" \
+            --url "https://github.com/${{ github.repository }}/releases/download/v$VERSION/cloak-$VERSION.cloakupdate" \
+            --out dist/latest.json
+      - name: Publish as a GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ github.event.inputs.notes || github.event.head_commit.message }}
+        run: |
+          gh release create "v$VERSION" "dist/cloak-$VERSION.cloakupdate" dist/latest.json \
+            --title "CLOAK $VERSION" --notes "$NOTES" --latest

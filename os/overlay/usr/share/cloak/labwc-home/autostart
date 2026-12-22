@@ -1,0 +1,5 @@
+# CLOAK HOME autostart (labwc). When the shell exits (switching to Desktop mode, or a
+# restart from Settings), labwc exits too and cloak-session starts the next mode.
+/usr/lib/cloak/cloak-session-agent &
+squeekboard >/dev/null 2>&1 &
+( QT_QPA_PLATFORM=wayland QT_IM_MODULE=qtvirtualkeyboard "$CLOAK_QML" "$CLOAK_SHELL_QML"; labwc --exit ) &

@@ -1,0 +1,15 @@
+[Unit]
+Description=Install a CLOAK update
+Documentation=file:///usr/share/doc/cloak/UPDATES.md
+# Restarting cloakd and the screen is part of the job, so don't tie this to them.
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/cloak/cloak-updater request
+TimeoutStartSec=30min
+# Root is needed to swap releases, install Debian packages and restart services.
+# It touches only /opt/cloak, /var/lib/cloak, the allowed system paths and apt.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes

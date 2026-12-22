@@ -1,0 +1,27 @@
+[Unit]
+Description=CLOAK HOME radio: Z-Wave (Z-Wave JS Server)
+After=network-online.target 
+Wants=network-online.target 
+ConditionPathExists=/opt/cloak-smarthome
+
+[Service]
+User=cloak-radio
+Group=cloak-radio
+SupplementaryGroups=dialout
+ExecStart=/usr/lib/cloak/radio-run zwave
+Restart=on-failure
+RestartSec=10
+# 75 = no stick plugged in: wait for udev to start us again instead of looping.
+RestartPreventExitStatus=75
+SuccessExitStatus=75
+StateDirectory=cloak-radio
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/cloak-radio
+MemoryMax=512M
+
+
+[Install]
+WantedBy=multi-user.target

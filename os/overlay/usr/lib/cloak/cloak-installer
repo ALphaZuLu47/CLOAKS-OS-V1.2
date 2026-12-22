@@ -1,0 +1,5 @@
+#!/bin/sh
+# Installs CLOAK from its USB stick onto a PC's disk, as root. Started by
+# cloak-installer.path when cloakd writes /var/lib/cloak/install/request.json.
+#   sudo cloak-installer disks     lists the disks it could use
+exec python3 /usr/lib/cloak/updater/installer_core.py "$@"

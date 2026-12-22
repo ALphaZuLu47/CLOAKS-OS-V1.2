@@ -1,0 +1,16 @@
+# CLOAK OS on Raspberry Pi 5
+[all]
+arm_64bit=1
+kernel=kernel_2712.img
+auto_initramfs=1
+disable_overscan=1
+disable_splash=1
+# Full KMS graphics: needed for labwc (Wayland) and Qt
+dtoverlay=vc4-kms-v3d
+max_framebuffers=2
+# The official touch displays are detected automatically; HDMI screens too.
+display_auto_detect=1
+camera_auto_detect=0
+# PCIe for NVMe SSD HATs (faster and longer-lived than a microSD card)
+dtparam=pciex1
+dtparam=audio=on

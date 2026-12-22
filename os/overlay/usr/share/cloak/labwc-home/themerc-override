@@ -1,0 +1,3 @@
+# Bigger title bars and buttons for fingers.
+padding.height: 14
+window.button.width: 56

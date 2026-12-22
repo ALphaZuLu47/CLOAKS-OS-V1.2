@@ -1,0 +1,45 @@
+#!/bin/sh
+# Starts CLOAK HOME (labwc with the QML shell full screen) or CLOAK DESKTOP (labwc),
+# whichever /run/cloak/session/mode asks for, and switches when the compositor exits.
+# Both modes run as the same user against the same cloakd, so data is shared.
+set -u
+SESSION_DIR=${CLOAK_SESSION_DIR:-/run/cloak/session}
+SHELL_QML=/opt/cloak/current/shell/Main.qml
+QML=/usr/lib/qt6/bin/qml
+mkdir -p "$SESSION_DIR"
+[ -f "$SESSION_DIR/mode" ] || echo home > "$SESSION_DIR/mode"
+
+export XDG_SESSION_TYPE=wayland
+export QT_QPA_PLATFORM=wayland
+export QT_IM_MODULE=qtvirtualkeyboard
+export QT_QUICK_CONTROLS_STYLE=Basic
+export XCURSOR_SIZE=24
+
+fails=0
+while :; do
+    mode=$(cat "$SESSION_DIR/mode" 2>/dev/null || echo home)
+    started=$(date +%s)
+    case "$mode" in
+        desktop)
+            export XDG_CURRENT_DESKTOP=CLOAK:wlroots
+            export QT_IM_MODULE=
+            labwc -C /usr/share/cloak/labwc
+            ;;
+        *)
+            # CLOAK HOME: the shell fills the screen and app windows (Spotify, YouTube,
+            # Chrome…) open on top of it. Minimising an app returns to the shell while it
+            # keeps playing. See docs/adr/0004-home-session-labwc.md.
+            export XDG_CURRENT_DESKTOP=CLOAK:wlroots
+            export CLOAK_QML="$QML" CLOAK_SHELL_QML="$SHELL_QML"
+            labwc -C /usr/share/cloak/labwc-home
+            ;;
+    esac
+    # A compositor that dies within 5 s is crashing, not switching modes: back off,
+    # and after 5 quick failures fall back to CLOAK HOME.
+    if [ $(( $(date +%s) - started )) -lt 5 ]; then
+        fails=$((fails + 1)); sleep $(( fails < 5 ? fails : 5 ))
+        [ $fails -ge 5 ] && echo home > "$SESSION_DIR/mode" && fails=0
+    else
+        fails=0
+    fi
+done

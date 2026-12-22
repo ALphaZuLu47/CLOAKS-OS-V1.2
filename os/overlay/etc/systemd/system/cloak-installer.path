@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for a request to install CLOAK on this PC
+
+[Path]
+PathExists=/var/lib/cloak/install/request.json
+Unit=cloak-installer.service
+
+[Install]
+WantedBy=multi-user.target

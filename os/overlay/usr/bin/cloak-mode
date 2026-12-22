@@ -1,0 +1,8 @@
+#!/bin/sh
+# cloak-mode home|desktop [app-id]  — switch the session mode from the desktop side.
+set -eu
+DIR=${CLOAK_SESSION_DIR:-/run/cloak/session}
+case "${1:-}" in home|desktop) ;; *) echo "usage: cloak-mode home|desktop [app-id]" >&2; exit 2 ;; esac
+echo "$1" > "$DIR/mode"
+[ -n "${2:-}" ] && echo "$2" > "$DIR/open-app"
+if [ "$1" = home ] && [ -n "${LABWC_PID:-}" ]; then labwc --exit; fi

@@ -1,0 +1,37 @@
+[Unit]
+Description=CLOAK core services (cloakd)
+Documentation=file:///usr/share/doc/cloak/ARCHITECTURE.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=exec
+User=cloak
+Group=cloak
+Environment=CLOAK_DATA_DIR=/var/lib/cloak
+Environment=CLOAK_SESSION_DIR=/run/cloak/session
+# CLOAK runs from the current release; updates swap this link (see UPDATES.md)
+Environment=PYTHONPATH=/opt/cloak/current/python
+ExecStart=/usr/bin/python3 -m cloak
+Restart=always
+RestartSec=2
+StateDirectory=cloak
+StateDirectoryMode=0700
+# Hardening: cloakd only needs its own state, the session directory and the network.
+NoNewPrivileges=yes
+ProtectSystem=strict
+# /run/user must stay visible: wpctl reaches the cloak user's PipeWire socket there.
+ProtectHome=no
+PrivateTmp=yes
+ReadWritePaths=/run/cloak /sys/class/backlight
+ProtectKernelModules=yes
+ProtectKernelTunables=no
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

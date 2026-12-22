@@ -1,0 +1,12 @@
+// CLOAK DESKTOP taskbar
+{
+  "layer": "top", "position": "bottom", "height": 44, "spacing": 8,
+  "modules-left": ["custom/home", "custom/apps", "wlr/taskbar"],
+  "modules-right": ["network", "pulseaudio", "clock"],
+  "custom/home": { "format": "CLOAK", "tooltip-format": "Back to CLOAK HOME", "on-click": "cloak-mode home" },
+  "custom/apps": { "format": "Apps", "on-click": "fuzzel" },
+  "wlr/taskbar": { "format": "{title:.28}", "on-click": "activate", "on-click-middle": "close" },
+  "network": { "format-wifi": "{essid}", "format-ethernet": "Ethernet", "format-disconnected": "Offline" },
+  "pulseaudio": { "format": "Vol {volume}%" },
+  "clock": { "format": "{:%a %d %b  %H:%M}" }
+}

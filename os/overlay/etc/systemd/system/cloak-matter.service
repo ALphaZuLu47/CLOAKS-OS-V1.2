@@ -1,0 +1,27 @@
+[Unit]
+Description=CLOAK HOME radio: Matter (OHF matter.js server)
+After=network-online.target bluetooth.service
+Wants=network-online.target bluetooth.service
+ConditionPathExists=/opt/cloak-smarthome
+
+[Service]
+User=cloak-radio
+Group=cloak-radio
+SupplementaryGroups=dialout bluetooth
+ExecStart=/usr/lib/cloak/radio-run matter
+Restart=on-failure
+RestartSec=10
+# 75 = no stick plugged in: wait for udev to start us again instead of looping.
+RestartPreventExitStatus=75
+SuccessExitStatus=75
+StateDirectory=cloak-radio
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/cloak-radio
+MemoryMax=768M
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+
+[Install]
+WantedBy=multi-user.target

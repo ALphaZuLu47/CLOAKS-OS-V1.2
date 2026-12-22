@@ -1,0 +1,60 @@
+# Builds the flashable disk images: CLOAK OS for PCs (UEFI, x86-64) and Raspberry Pi 5.
+# Run it from the Actions tab ("Run workflow"); the images are attached to a release
+# you can download. You only need a new image to set up a new device; after that,
+# devices update themselves (updates.yml).
+name: CLOAK images
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "CLOAK version inside the image"
+        default: "0.1.0"
+      smart_home:
+        description: "Include Zigbee2MQTT, Z-Wave JS and Matter"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+jobs:
+  image:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, board: pc,   runner: ubuntu-24.04 }
+          - { arch: arm64, board: rpi5, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mmdebstrap debian-archive-keyring systemd-repart dosfstools mtools e2fsprogs xz-utils
+      - name: Build the system
+        env:
+          CLOAK_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          extra=""
+          [ "${{ github.event.inputs.smart_home }}" = "true" ] && extra=--with-smart-home
+          sudo -E os/image/build.sh ${{ matrix.arch }} rootfs.tar $extra
+      - name: Make the disk image
+        run: |
+          sudo os/image/make-disk.sh ${{ matrix.board }} rootfs.tar cloak-os-${{ matrix.board }}.img
+          sudo xz -T0 -6 cloak-os-${{ matrix.board }}.img
+          sha256sum cloak-os-${{ matrix.board }}.img.xz > cloak-os-${{ matrix.board }}.img.xz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloak-os-${{ matrix.board }}
+          path: cloak-os-${{ matrix.board }}.img.xz*
+  release:
+    needs: image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "image-${{ github.event.inputs.version }}-${{ github.run_number }}" cloak-os-*.img.xz* \
+            --repo "${{ github.repository }}" --title "CLOAK OS image ${{ github.event.inputs.version }}" \
+            --notes "Flash with Raspberry Pi Imager or balenaEtcher (Use custom). PC: UEFI x86-64. Raspberry Pi: Pi 5." --latest=false

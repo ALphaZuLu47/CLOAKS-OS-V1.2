@@ -1,0 +1,14 @@
+[Unit]
+Description=Install CLOAK on this PC's disk
+Documentation=file:///usr/share/doc/cloak/INSTALL.md
+# Only the live USB stick offers installing
+ConditionPathExists=!/etc/cloak/installed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/cloak/cloak-installer request
+TimeoutStartSec=2h
+# Root is needed to partition the disk and copy the system. It checks the request itself.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes

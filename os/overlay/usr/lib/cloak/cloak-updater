@@ -1,0 +1,6 @@
+#!/bin/sh
+# Installs CLOAK updates as root. Started by cloak-updater.path when cloakd writes
+# /var/lib/cloak/updates/request.json, or by hand:
+#   sudo cloak-updater install FILE.cloakupdate | rollback | status
+# The installer lives outside the release it replaces: see cloak/update_core.py.
+exec python3 /usr/lib/cloak/updater/update_core.py "$@"

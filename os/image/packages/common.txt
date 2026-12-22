@@ -1,0 +1,36 @@
+# Base system
+systemd systemd-sysv systemd-timesyncd dbus polkitd locales tzdata ca-certificates sudo-
+network-manager wpasupplicant nftables
+pipewire pipewire-pulse wireplumber
+plymouth
+# cloakd (Python services)
+python3 python3-fastapi python3-uvicorn python3-websockets python3-httpx python3-pydantic python3-cryptography python3-pil python3-defusedxml
+# CLOAK HOME shell: Qt 6 / QML on Wayland under labwc (cage kept as a fallback kiosk)
+cage qml-qt6 qt6-wayland
+qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-controls qml6-module-qtquick-templates
+qml6-module-qtquick-layouts qml6-module-qtqml-workerscript qml6-module-qtcore qml6-module-qtwebsockets
+qml6-module-qtquick-virtualkeyboard qt6-virtualkeyboard-plugin qt6-svg-plugins
+fonts-inter
+# Appearance: every font offered in Settings › Appearance
+fonts-manrope fonts-adobe-sourcesans3 fonts-sora fonts-roboto fonts-open-sans fonts-lato fonts-montserrat
+fonts-league-spartan fonts-quicksand fonts-cantarell fonts-noto-core fonts-ebgaramond fonts-atkinson-hyperlegible
+fonts-comic-neue fonts-jetbrains-mono fonts-firacode fonts-inconsolata
+# Media: CLOAK's own audio player, media controls for every player, window focus, touch keyboard
+mpv playerctl wlrctl squeekboard qml6-module-qtquick-dialogs
+# CLOAK DESKTOP: labwc, taskbar, launcher, browser, files, terminal, XWayland apps, Flatpak
+labwc waybar fuzzel swaybg foot chromium pcmanfm-qt xwayland flatpak adwaita-icon-theme
+# Smart home: MQTT broker for Zigbee2MQTT, Bluetooth stack, Python libraries
+mosquitto
+bluez
+python3-paho-mqtt
+python3-zeroconf
+python3-bleak
+python3-dbus-fast
+# Phone app: Web Push encryption and pairing QR codes
+python3-py-vapid python3-http-ece python3-qrcode
+# Screen resolution and size in CLOAK HOME
+wlr-randr
+# Grow the disk on first boot; check the boot partition
+systemd-repart dosfstools
+# Uploading update files
+python3-multipart

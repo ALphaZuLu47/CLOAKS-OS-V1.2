@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <theme><name>Adwaita-dark</name><cornerRadius>10</cornerRadius>
+    <font place=""><name>Inter</name><size>11</size></font></theme>
+  <core><decoration>server</decoration><gap>8</gap></core>
+  <keyboard>
+    <keybind key="W-Return"><action name="Execute" command="foot"/></keybind>
+    <keybind key="W-space"><action name="Execute" command="fuzzel"/></keybind>
+    <keybind key="W-h"><action name="Execute" command="cloak-mode home"/></keybind>
+    <keybind key="A-Tab"><action name="NextWindow"/></keybind>
+  </keyboard>
+  <touch mapToOutput="" />
+</labwc_config>

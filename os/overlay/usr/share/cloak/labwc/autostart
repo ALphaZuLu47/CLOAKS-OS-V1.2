@@ -1,0 +1,8 @@
+# CLOAK DESKTOP autostart (labwc)
+waybar -c /usr/share/cloak/waybar/config.jsonc -s /usr/share/cloak/waybar/style.css >/dev/null 2>&1 &
+swaybg -c '#0B0B0C' >/dev/null 2>&1 &
+/usr/lib/cloak/cloak-session-agent &
+if [ -f /run/cloak/session/open-app ]; then
+    app=$(cat /run/cloak/session/open-app); rm -f /run/cloak/session/open-app
+    gtk-launch "$app" >/dev/null 2>&1 &
+fi

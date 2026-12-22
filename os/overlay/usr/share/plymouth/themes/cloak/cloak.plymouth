@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=CLOAK OS
+Description=CLOAK OS start-up logo
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/cloak
+ScriptFile=/usr/share/plymouth/themes/cloak/cloak.script

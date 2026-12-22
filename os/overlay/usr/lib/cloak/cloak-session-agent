@@ -1,0 +1,3 @@
+#!/bin/sh
+# Opens app windows (Spotify, Apple Music, YouTube, Chrome) on cloakd's behalf. See cloak/session_agent.py.
+PYTHONPATH=/opt/cloak/current/python exec python3 -m cloak.session_agent

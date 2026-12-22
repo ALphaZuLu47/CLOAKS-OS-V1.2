@@ -1,0 +1,37 @@
+[project]
+name = "cloak"
+version = "0.1.0.dev0"
+description = "CLOAK OS core daemon (cloakd)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "websockets>=12",  # uvicorn needs it for /api/v1/events
+    "httpx>=0.27",
+    "pydantic>=2.5",
+    "cryptography>=41",
+    "paho-mqtt>=2.0",   # Zigbee2MQTT
+    "zeroconf>=0.130",  # finding Wi-Fi devices
+    "bleak>=0.22",      # Bluetooth sensors
+    "py-vapid>=1.9",    # phone notifications (Web Push)
+    "http-ece>=1.1",
+    "qrcode>=7",        # pairing QR codes
+    "python-multipart>=0.0.9",  # update uploads
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+cloakd = "cloak.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["cloak*"]
+
+[tool.pytest.ini_options]
+testpaths = ["../tests"]
+asyncio_mode = "auto"

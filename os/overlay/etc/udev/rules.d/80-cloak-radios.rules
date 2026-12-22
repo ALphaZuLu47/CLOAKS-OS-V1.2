@@ -1,0 +1,3 @@
+# A USB serial stick was plugged in: (re)start the Zigbee and Z-Wave services.
+# Each checks whether the stick is its kind and exits quietly if not.
+ACTION=="add", SUBSYSTEM=="tty", ENV{ID_BUS}=="usb", TAG+="systemd", ENV{SYSTEMD_WANTS}+="cloak-zigbee.service cloak-zwave.service"

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<openbox_menu>
+  <menu id="root-menu" label="">
+    <item label="Apps"><action name="Execute" command="fuzzel"/></item>
+    <item label="Files"><action name="Execute" command="pcmanfm-qt"/></item>
+    <item label="Browser"><action name="Execute" command="chromium"/></item>
+    <item label="Terminal"><action name="Execute" command="foot"/></item>
+    <separator/>
+    <item label="Back to CLOAK HOME"><action name="Execute" command="cloak-mode home"/></item>
+  </menu>
+</openbox_menu>

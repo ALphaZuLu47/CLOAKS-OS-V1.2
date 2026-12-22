@@ -1,0 +1,7 @@
+// cloakd (user "cloak") may manage Wi-Fi and set the time zone; nothing else.
+polkit.addRule(function(action, subject) {
+    if (subject.user !== "cloak") return polkit.Result.NOT_HANDLED;
+    if (action.id === "org.freedesktop.timedate1.set-timezone") return polkit.Result.YES;
+    if (action.id.indexOf("org.freedesktop.NetworkManager.") === 0) return polkit.Result.YES;
+    return polkit.Result.NOT_HANDLED;
+});

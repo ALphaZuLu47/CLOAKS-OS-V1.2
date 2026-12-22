@@ -1,0 +1,35 @@
+# Hardware support for PC and Raspberry Pi: what a regular desktop OS (Windows 11, macOS,
+# Ubuntu) supports out of the box. Device drivers themselves are in the Linux kernel;
+# these are the firmware files, helper services and codecs that make the hardware work.
+# Every name here was checked against Debian 13 (trixie) for amd64 and arm64.
+#
+# Firmware shared by many devices (USB Wi-Fi sticks, Ethernet, TV tuners, docks)
+firmware-linux-free firmware-misc-nonfree
+# Wi-Fi: Realtek, Atheros/Qualcomm, Broadcom, MediaTek, Marvell, TI; country rules; tools
+firmware-realtek firmware-atheros firmware-brcm80211 firmware-mediatek firmware-libertas firmware-ti-connectivity
+wireless-regdb iw rfkill
+# Wired network and mobile broadband (USB 4G/5G modems and phone tethering)
+ethtool modemmanager usb-modeswitch
+# Bluetooth: the stack, Broadcom chip firmware, file transfer, and headphones/speakers
+bluez bluez-obexd bluez-firmware libspa-0.2-bluetooth
+# Sound: PipeWire for every app, ALSA configs for modern laptops and USB audio, mixer tools
+pipewire-alsa alsa-ucm-conf alsa-topology-conf alsa-utils
+# Graphics: OpenGL and Vulkan for Intel, AMD, NVIDIA (open driver), Raspberry Pi;
+# hardware video decoding so 4K video plays smoothly
+libgl1-mesa-dri libegl-mesa0 mesa-vulkan-drivers libvulkan1 mesa-va-drivers mesa-vdpau-drivers va-driver-all vdpau-driver-all
+# Video and audio formats (MP4/H.264, H.265, AV1, MP3, AAC, FLAC…)
+gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-pipewire ffmpeg
+# Webcams and capture devices (tools; the drivers are in the kernel)
+v4l-utils
+# Laptops and tablets: battery, power modes, screen rotation and light sensors, Thunderbolt/USB4 docks
+upower power-profiles-daemon iio-sensor-proxy bolt
+# Device firmware updates from manufacturers (the same service Windows Update uses for many devices: LVFS)
+fwupd
+# USB drives and memory cards: plug in and they appear; Windows (NTFS, exFAT) disks; NVMe SSDs; phones (MTP)
+udisks2 ntfs-3g exfatprogs btrfs-progs nvme-cli gvfs gvfs-backends
+# Printers and scanners on Wi-Fi or USB, with no drivers to install (IPP Everywhere / AirPrint / eSCL)
+cups cups-browsed cups-filters ipp-usb sane-airscan
+# Every language's characters and emoji
+fonts-noto-color-emoji fonts-noto-cjk
+# Diagnostics
+usbutils pciutils

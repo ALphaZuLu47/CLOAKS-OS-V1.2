@@ -1,0 +1,3 @@
+singleton Api 1.0 Api.qml
+singleton Media 1.0 Media.qml
+singleton HomeStore 1.0 HomeStore.qml

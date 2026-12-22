@@ -1,0 +1,4 @@
+# Raspberry Pi 5: kernel and firmware come from the Raspberry Pi archive (see build.sh).
+linux-image-rpi-2712 raspi-firmware
+# Pi 5 Bluetooth set-up and bootloader (EEPROM) updates
+pi-bluetooth rpi-eeprom
