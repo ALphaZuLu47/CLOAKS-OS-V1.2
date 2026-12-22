@@ -1,4 +1,4 @@
-linux-image-amd64 systemd-boot
+linux-image-amd64 systemd-boot systemd-boot-efi
 # PC Wi-Fi and Bluetooth (Intel), graphics (Intel, AMD, NVIDIA), sound (Intel SOF), other Intel parts
 firmware-iwlwifi firmware-intel-graphics firmware-amd-graphics firmware-nvidia-graphics firmware-sof-signed firmware-intel-misc
 # Intel video decoding, Intel thermal management, and CPU microcode security fixes
