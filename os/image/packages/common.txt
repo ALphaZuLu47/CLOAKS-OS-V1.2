@@ -33,4 +33,4 @@ wlr-randr
 # Grow the disk on first boot; check the boot partition
 systemd-repart dosfstools
 # Uploading update files
-python3-multipart
+python3-python-multipart

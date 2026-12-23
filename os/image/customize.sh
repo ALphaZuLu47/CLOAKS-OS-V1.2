@@ -26,6 +26,20 @@ else
 fi
 cp "$REPO"/docs/UPDATES.md "$REPO"/docs/INSTALL.md "$REPO"/docs/HARDWARE.md "$ROOT/usr/share/doc/cloak/" 2>/dev/null || true
 
+# Startup check: build cloakd's API with the image's own Python packages, exactly as
+# cloakd.service does. A missing or wrong package (as with Debian's "multipart" vs
+# "python-multipart") fails the build here instead of hanging the device on its logo.
+chroot "$ROOT" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/tmp \
+    CLOAK_DATA_DIR=/tmp/cloak-check CLOAK_SESSION_DIR=/tmp/cloak-check/session \
+    PYTHONPATH=/opt/cloak/current/python python3 -c "
+from cloak.app import create_app
+from cloak.common.config import Config
+from cloak.modules.phones import create_companion_app
+app = create_app(Config.from_env()); create_companion_app(app.state.core)
+print('cloakd startup check passed:', len(app.routes), 'routes')" \
+    || { echo "ERROR: cloakd cannot start in this image (see the error above)" >&2; exit 1; }
+rm -rf "$ROOT/tmp/cloak-check"
+
 # Identity of the device
 echo cloak > "$ROOT/etc/hostname"
 printf '127.0.0.1\tlocalhost\n127.0.1.1\tcloak\n::1\tlocalhost ip6-localhost ip6-loopback\n' > "$ROOT/etc/hosts"
