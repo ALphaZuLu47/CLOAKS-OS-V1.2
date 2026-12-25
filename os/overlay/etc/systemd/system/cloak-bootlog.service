@@ -1,0 +1,8 @@
+[Unit]
+Description=CLOAK start-up report on the USB stick's log partition
+RequiresMountsFor=/var/lib/cloak-logs
+ConditionPathIsMountPoint=/var/lib/cloak-logs
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/cloak/cloak-bootlog

@@ -15,6 +15,15 @@ export QT_IM_MODULE=qtvirtualkeyboard
 export QT_QUICK_CONTROLS_STYLE=Basic
 export XCURSOR_SIZE=24
 
+# Safe graphics: no GPU acceleration, everything drawn by the processor. Chosen from the
+# boot menu, or switched on below when the compositor keeps crashing on this PC's GPU.
+safe_graphics() {
+    export WLR_RENDERER=pixman LIBGL_ALWAYS_SOFTWARE=1 QT_QUICK_BACKEND=software WLR_NO_HARDWARE_CURSORS=1
+    echo "cloak-session: using safe graphics (no GPU acceleration)" >&2
+}
+grep -qw cloak.safe_graphics=1 /proc/cmdline && safe_graphics
+crashes=0
+
 fails=0
 while :; do
     mode=$(cat "$SESSION_DIR/mode" 2>/dev/null || echo home)
@@ -37,7 +46,9 @@ while :; do
     # A compositor that dies within 5 s is crashing, not switching modes: back off,
     # and after 5 quick failures fall back to CLOAK HOME.
     if [ $(( $(date +%s) - started )) -lt 5 ]; then
-        fails=$((fails + 1)); sleep $(( fails < 5 ? fails : 5 ))
+        fails=$((fails + 1)); crashes=$((crashes + 1)); sleep $(( fails < 5 ? fails : 5 ))
+        echo "cloak-session: the compositor stopped after $(( $(date +%s) - started )) s (crash $crashes)" >&2
+        [ $crashes -eq 3 ] && [ -z "${WLR_RENDERER:-}" ] && safe_graphics
         [ $fails -ge 5 ] && echo home > "$SESSION_DIR/mode" && fails=0
     else
         fails=0

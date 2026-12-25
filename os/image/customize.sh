@@ -51,7 +51,7 @@ echo 'LANG=en_US.UTF-8' > "$ROOT/etc/default/locale"
 chroot "$ROOT" systemd-sysusers
 # Boot splash: the CLOAK OS logo (os/overlay/usr/share/plymouth/themes/cloak)
 chroot "$ROOT" plymouth-set-default-theme cloak 2>/dev/null || echo "plymouth theme not set (plymouth missing?)"
-chroot "$ROOT" systemctl enable cloakd.service cloak-session.service cloak-updater.path cloak-installer.path nftables.service NetworkManager.service systemd-timesyncd.service
+chroot "$ROOT" systemctl enable cloak-bootlog.timer cloakd.service cloak-session.service cloak-updater.path cloak-installer.path nftables.service NetworkManager.service systemd-timesyncd.service
 chroot "$ROOT" systemctl set-default graphical.target
 chroot "$ROOT" systemctl mask getty@tty1.service
 # The cloak user's PipeWire must run without anyone logging in on a terminal

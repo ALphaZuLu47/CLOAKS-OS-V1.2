@@ -1,8 +1,11 @@
 [Unit]
 Description=CLOAK session (CLOAK HOME or CLOAK DESKTOP) on the built-in display
-After=systemd-user-sessions.service plymouth-quit-wait.service cloakd.service
+After=systemd-user-sessions.service plymouth-start.service plymouth-quit.service cloakd.service
 Wants=cloakd.service
-Conflicts=getty@tty1.service
+# Like a display manager: the session itself takes the screen over from the boot logo.
+# Nothing else stops the logo here (the text login on tty1 is masked), so without this the
+# logo keeps the screen and the shell can never draw (the "stuck on the logo" fault).
+Conflicts=getty@tty1.service plymouth-quit.service
 After=getty@tty1.service
 
 [Service]
@@ -18,9 +21,14 @@ StandardOutput=journal
 StandardError=journal
 UtmpIdentifier=tty1
 UtmpMode=user
+# '+' runs this one step as root; '-' carries on if there is no boot logo (plymouth.enable=0)
+ExecStartPre=-+/usr/bin/plymouth quit --retain-splash
 ExecStart=/usr/lib/cloak/cloak-session
 Restart=always
 RestartSec=1
+
+# If the session itself cannot start, give the screen back to the boot messages
+OnFailure=plymouth-quit.service
 
 [Install]
 WantedBy=graphical.target

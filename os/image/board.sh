@@ -9,6 +9,10 @@ BOARD=$2
 # confused with it. Raspberry Pi images are written straight to their card or SSD.
 case "$BOARD" in pc) RL=cloak-live-root BL=cloak-live-boot ;; *) RL=cloak-root BL=cloak-boot ;; esac
 CMDLINE="root=PARTLABEL=$RL rw rootwait quiet splash loglevel=3 vt.global_cursor_default=0"
+# Troubleshooting choices in the PC boot menu: one that shows every start-up message instead
+# of the logo, and one that also uses the simplest graphics (no GPU driver)
+CMDLINE_MSG="root=PARTLABEL=$RL rw rootwait loglevel=6 systemd.show_status=1 plymouth.enable=0"
+CMDLINE_SAFE="$CMDLINE_MSG nomodeset cloak.safe_graphics=1"
 
 # Grow the root partition and filesystem to fill the disk on first boot
 mkdir -p "$ROOT/etc/repart.d"
@@ -17,6 +21,10 @@ printf '[Partition]\nType=root\nLabel=%s\nGrowFileSystem=yes\n' "$RL" > "$ROOT/e
 case "$BOARD" in
   pc)
     printf 'PARTLABEL=%s / ext4 defaults,x-systemd.growfs 0 1\nPARTLABEL=%s /boot/efi vfat umask=0077 0 2\n' "$RL" "$BL" > "$ROOT/etc/fstab"
+    # A small partition Windows and Macs can open, where CLOAK writes its start-up report
+    # (see /usr/lib/cloak/cloak-bootlog). Missing on installed systems, hence nofail.
+    printf 'PARTLABEL=cloak-live-logs /var/lib/cloak-logs vfat umask=0022,nofail,x-systemd.device-timeout=5s 0 0\n' >> "$ROOT/etc/fstab"
+    mkdir -p "$ROOT/var/lib/cloak-logs"
     mkdir -p "$ROOT/boot/efi" "$ROOT/etc/kernel"
     echo "$CMDLINE" > "$ROOT/etc/kernel/cmdline"
     # systemd-boot. bootctl and kernel-install refuse to run here, because /boot/efi is
@@ -30,7 +38,8 @@ case "$BOARD" in
     mkdir -p "$ROOT/boot/efi/EFI/systemd" "$ROOT/boot/efi/EFI/BOOT" "$ROOT/boot/efi/loader/entries"
     cp "$SB" "$ROOT/boot/efi/EFI/systemd/systemd-bootx64.efi"
     cp "$SB" "$ROOT/boot/efi/EFI/BOOT/BOOTX64.EFI"      # the fallback every UEFI PC looks for
-    printf 'timeout 0\nconsole-mode keep\neditor no\n' > "$ROOT/boot/efi/loader/loader.conf"
+    # The menu shows for 3 seconds so the troubleshooting choices can be picked
+    printf 'timeout 3\nconsole-mode keep\neditor no\ndefault cloak-*\n' > "$ROOT/boot/efi/loader/loader.conf"
     echo type1 > "$ROOT/boot/efi/loader/entries.srel"     # Boot Loader Specification entries
     found=0
     for k in "$ROOT"/boot/vmlinuz-*; do
@@ -48,6 +57,17 @@ case "$BOARD" in
         echo "linux      /cloak/$v/linux"
         [ -f "$d/initrd.img-$v" ] && echo "initrd     /cloak/$v/initrd.img-$v"
       } > "$ROOT/boot/efi/loader/entries/cloak-$v.conf"
+      for alt in "messages|CLOAK OS (show start-up messages)|$CMDLINE_MSG" "safe|CLOAK OS (safe graphics)|$CMDLINE_SAFE"; do
+        id=${alt%%|*}; rest=${alt#*|}; t=${rest%%|*}; o=${rest#*|}
+        {
+          echo "title      $t"
+          echo "version    $v"
+          echo "sort-key   zz-cloak-$id"
+          echo "options    $o"
+          echo "linux      /cloak/$v/linux"
+          [ -f "$d/initrd.img-$v" ] && echo "initrd     /cloak/$v/initrd.img-$v"
+        } > "$ROOT/boot/efi/loader/entries/zz-cloak-$id-$v.conf"
+      done
       found=1
     done
     [ "$found" = 1 ] || { echo "no kernel found in /boot" >&2; exit 1; }

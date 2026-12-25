@@ -1,0 +1,44 @@
+#!/bin/sh
+# Writes a start-up report to the small "cloak-live-logs" partition of a CLOAK USB stick,
+# which any Windows or Mac computer can open. If CLOAK won't start on a PC, plug the stick
+# into another computer and open boot-latest.txt (or send it to whoever is helping).
+# Runs about a minute after start-up and every few minutes after that.
+D=/var/lib/cloak-logs
+mountpoint -q "$D" || exit 0
+f="$D/boot-latest.txt"
+{
+  echo "CLOAK start-up report"
+  cat /etc/cloak-release 2>/dev/null
+  echo "Written $(date -u '+%Y-%m-%d %H:%M:%S UTC'), $(cut -d. -f1 /proc/uptime) s after start"
+  echo "Kernel: $(uname -r)   Boot options: $(cat /proc/cmdline)"
+  echo
+  echo "== Services that failed"; systemctl --failed --no-pager --plain 2>&1
+  echo
+  echo "== CLOAK session (the screen)"; systemctl status cloak-session.service --no-pager -l 2>&1 | head -25
+  echo
+  echo "== CLOAK core (cloakd)"; systemctl status cloakd.service --no-pager -l 2>&1 | head -15
+  echo
+  echo "== Boot logo"; systemctl is-active plymouth-quit.service plymouth-quit-wait.service 2>&1; pgrep -a plymouthd 2>&1 || echo "plymouthd not running"
+  echo
+  echo "== Graphics"
+  ls -l /dev/dri 2>&1
+  for c in /sys/class/drm/card*; do
+    [ -e "$c/device" ] || continue
+    drv=$(basename "$(readlink "$c/device/driver" 2>/dev/null)" 2>/dev/null)
+    echo "$(basename "$c"): vendor $(cat "$c/device/vendor" 2>/dev/null) device $(cat "$c/device/device" 2>/dev/null) driver ${drv:-none}"
+  done
+  for s in /sys/class/drm/card*-*; do [ -e "$s/status" ] && echo "$(basename "$s"): $(cat "$s/status")"; done
+  echo
+  echo "== Session messages (this start-up)"; journalctl -b -u cloak-session.service --no-pager -o short-monotonic 2>&1 | tail -150
+  echo
+  echo "== Kernel graphics messages"; journalctl -b -k --no-pager -o short-monotonic 2>&1 | grep -iE "drm|i915|amdgpu|nouveau|nvidia|simpledrm|efifb|firmware" | tail -80
+  echo
+  echo "== Warnings and errors (this start-up)"; journalctl -b -p warning --no-pager -o short-monotonic 2>&1 | tail -250
+} > "$f.tmp" 2>&1
+mv "$f.tmp" "$f"
+# keep the report of each of the last 10 start-ups as well
+id=$(cat /proc/sys/kernel/random/boot_id | cut -c1-8)
+cp "$f" "$D/boot-$(date -u +%Y%m%d-%H%M)-$id.txt" 2>/dev/null
+ls -1t "$D"/boot-2*-$id.txt 2>/dev/null | tail -n +2 | xargs -r rm -f
+ls -1t "$D"/boot-2*.txt 2>/dev/null | tail -n +11 | xargs -r rm -f
+sync
