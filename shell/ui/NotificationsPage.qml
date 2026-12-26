@@ -5,23 +5,55 @@ import "../client"
 Item {
     id: p
     signal back()
+    signal openApp(string id)
     property var items: []
+    property var current: null        // the one being read
     function load() { Api.get("/notifications", function(ok, d) { if (ok) p.items = d }) }
+    function when(n) { return n ? Qt.formatDateTime(new Date(n.created_at.replace(" ", "T")), "ddd d MMM, ") + Api.fmtTime(n.created_at.replace(" ", "T")) : "" }
+    // Where a notification leads: [button, screen]
+    function target(n) {
+        if (!n) return null
+        if (n.source === "updates") return ["Open Updates", "cloak.settings/updates"]
+        if (n.source === "assistant") return ["Assistant settings", "cloak.settings/assistant"]
+        if (n.source === "apps") return ["Open Apps", "launcher"]
+        if (n.source === "tasks") return ["Open Tasks", "cloak.tasks"]
+        if (n.source === "pim") return ["Open Timers", "cloak.timers"]
+        if (n.source === "home") return ["Open Home", "cloak.home"]
+        return null
+    }
+    function show(n) { current = n; sheet.open() }
+    function dismiss(id) { Api.post("/notifications/" + id + "/dismiss", {}, function() { p.load() }) }
     Component.onCompleted: load()
     Connections { target: Api; function onEvent(topic) { if (topic.indexOf("notify.") === 0) p.load() } }
     Rectangle { anchors.fill: parent; color: Theme.background }
-    Column {
-        anchors.fill: parent; anchors.margins: Theme.s6; anchors.topMargin: Theme.s3
-        spacing: Theme.s4
-        PageHeader { title: "Notifications"; onBack: p.back()
-            CButton { text: "Clear all"; visible: p.items.length > 0; onClicked: Api.post("/notifications/dismiss-all", {}, function() { p.load() }) } }
-        Repeater { model: p.items
-            Card { width: parent.width; height: 76; padding: Theme.s4
-                Column { anchors.verticalCenter: parent.verticalCenter
-                    CText { text: modelData.title; font.weight: modelData.priority === "high" ? Font.Medium : Font.Normal }
-                    CText { text: modelData.body || Qt.formatDateTime(new Date(modelData.created_at.replace(" ", "T")), "ddd h:mm AP"); role: "small"; secondary: true } }
-                IconButton { icon: "close"; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                             onClicked: Api.post("/notifications/" + modelData.id + "/dismiss", {}, function() { p.load() }) } } }
+    PageHeader { id: hdr; title: "Notifications"; onBack: p.back(); x: Theme.s6; y: Theme.s3; width: parent.width - Theme.s6 * 2
+        CButton { text: "Clear all"; visible: p.items.length > 0; onClicked: Api.post("/notifications/dismiss-all", {}, function() { p.load() }) } }
+    ListView {
+        id: list; objectName: "notificationList"
+        anchors.top: hdr.bottom; anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right
+        anchors.margins: Theme.s6; anchors.topMargin: Theme.s3
+        clip: true; spacing: Theme.s3; model: p.items; boundsBehavior: Flickable.StopAtBounds
+        delegate: Rectangle {
+            width: list.width; height: 80; radius: Theme.radiusCard; color: Theme.cardColor
+            ListRow { anchors.fill: parent; radius: Theme.radiusCard
+                icon: modelData.priority === "high" ? "zap" : "bell"
+                title: modelData.title
+                detail: (modelData.body ? modelData.body.split("\n")[0] + "  ·  " : "") + p.when(modelData)
+                onClicked: p.show(modelData)
+                IconButton { icon: "close"; onClicked: p.dismiss(modelData.id) } } }
         CText { visible: p.items.length === 0; text: "You're all caught up"; secondary: true }
+    }
+    Sheet { id: sheet; objectName: "notificationSheet"
+        sheetHeight: Math.min(p.height * 0.8, Math.max(300, txt.implicitHeight + 230))
+        Column { anchors.fill: parent; spacing: Theme.s3
+            CText { text: p.current ? p.current.title : ""; role: "title"; width: parent.width; wrapMode: Text.WordWrap }
+            CText { text: p.when(p.current); role: "small"; secondary: true }
+            Flickable { width: parent.width; height: parent.height - 140; contentHeight: txt.height; clip: true; boundsBehavior: Flickable.StopAtBounds
+                CText { id: txt; text: p.current ? p.current.body : ""; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone } }
+            Row { spacing: Theme.s2
+                CButton { readonly property var t: p.target(p.current); visible: !!t; text: t ? t[0] : ""; kind: "primary"
+                          onClicked: { var to = t[1]; sheet.close(); p.openApp(to) } }
+                CButton { text: "Clear"; onClicked: { p.dismiss(p.current.id); sheet.close() } }
+                CButton { text: "Close"; kind: "quiet"; onClicked: sheet.close() } } }
     }
 }

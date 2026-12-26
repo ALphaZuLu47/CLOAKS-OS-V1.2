@@ -142,6 +142,7 @@ Window {
         Loader {
             anchors.fill: parent
             active: win.view === "home"
+            enabled: shell.current === ""      // taps on an open page must not reach the home screen behind it
             sourceComponent: Home {
                 onOpenApp: (id) => shell.open(id)
                 onOpenLauncher: shell.open("launcher")
@@ -150,14 +151,18 @@ Window {
         }
 
         property string current: ""
+        property string section: ""
         function open(id) {
             if (id === "cloak.assistant") { assistant.open(); return }
             if (id === "cloak.desktop") { switchMode("desktop", ""); return }
-            if (["spotify", "apple-music", "youtube", "chrome"].indexOf(id) >= 0) { openWebApp(id); return }
-            current = id
+            if (["spotify", "apple-music", "youtube", "chrome", "home-assistant"].indexOf(id) >= 0) { openWebApp(id); return }
+            if (id.indexOf("desktop:") === 0) { switchMode("desktop", id.slice(8)); return }
+            var parts = id.split("/")        // "cloak.settings/updates" opens that section
+            section = parts[1] || ""
+            current = parts[0]
         }
         function openWebApp(id) {
-            Api.post("/media/apps/" + id + "/open", {}, function(ok, d) { if (!ok) toast.show(d.detail) })
+            Api.post("/media/apps/" + id + "/open", {}, function(ok, d) { if (!ok) toast.show(d.detail); else toast.show("Opening…") })
         }
         function switchMode(mode, app) {
             Api.post("/system/session/mode", { mode: mode, open_app: app || null }, function(ok, d) {
@@ -178,6 +183,7 @@ Window {
             Behavior on opacity { NumberAnimation { duration: Theme.quick } }
             onLoaded: {
                 item.back.connect(function() { shell.current = "" })
+                if (shell.section && item.section !== undefined) item.section = shell.section
                 if (item.openApp) item.openApp.connect(function(id) { shell.open(id) })
                 if (item.openDesktopApp) item.openDesktopApp.connect(function(id, name) { shell.switchMode("desktop", id) })
                 if (item.switchToDesktop) item.switchToDesktop.connect(function() { shell.switchMode("desktop", "") })

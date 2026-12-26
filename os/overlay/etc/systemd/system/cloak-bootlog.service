@@ -5,4 +5,6 @@ ConditionPathIsMountPoint=/var/lib/cloak-logs
 
 [Service]
 Type=oneshot
+# A Claude key left on the stick, in case the log partition wasn't ready when cloakd started
+ExecStartPre=-/usr/lib/cloak/cloak-keydrop
 ExecStart=/usr/lib/cloak/cloak-bootlog

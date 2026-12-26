@@ -1,7 +1,7 @@
 #!/bin/sh
 # Install CLOAK's on-device AI: llama.cpp's llama-server plus one open-weight model.
 #
-#   sudo os/local-ai/install-local-ai.sh [qwen3-1.7b|qwen3-4b]
+#   Apps › Get more apps › On-device AI, or: sudo /usr/lib/cloak/local-ai/install.sh [qwen3-1.7b|qwen3-4b]
 #
 # Run it on the CLOAK device itself (best: compiles for its exact CPU), or from
 # os/image/build.sh --with-local-ai. Needs internet once, for the source and the
@@ -39,6 +39,7 @@ run cmake -S /usr/local/src/llama.cpp -B /usr/local/src/llama.cpp/build -DCMAKE_
     -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON
 run cmake --build /usr/local/src/llama.cpp/build --target llama-server -j "$(nproc)"
 install -D -m 0755 "$SRC/build/bin/llama-server" "$LIB/llama-server"
+rm -rf "$SRC/build"      # about 1 GB of working files
 
 echo "==> Model $MODEL ($(( SIZE / 1048576 )) MB)"
 mkdir -p "$DATA"
@@ -50,16 +51,22 @@ fi
 ln -sfn "$FILE" "$DATA/model.gguf"
 
 echo "==> Service"
+# Leave a processor free for the screen
+THREADS=4
+if [ -z "$ROOT" ]; then
+    n=$(nproc)
+    THREADS=$(( n > 8 ? 8 : n > 2 ? n - 1 : n ))
+fi
 mkdir -p "$ROOT/etc/cloak"
 cat > "$ROOT/etc/cloak/llm.env" <<ENV
 CLOAK_LLM_ALIAS=$MODEL
 CLOAK_LLM_CTX=8192
-CLOAK_LLM_THREADS=4
+CLOAK_LLM_THREADS=$THREADS
 ENV
 run systemd-sysusers
 run chown -R cloak-llm:cloak-llm /var/lib/cloak-llm
 run systemctl enable cloak-llm.service
-[ -z "$ROOT" ] && systemctl restart cloak-llm.service || true
+if [ -z "$ROOT" ]; then systemctl restart cloak-llm.service; fi
 
 cat <<MSG
 

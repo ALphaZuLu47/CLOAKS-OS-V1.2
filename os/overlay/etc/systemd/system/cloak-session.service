@@ -7,6 +7,8 @@ Wants=cloakd.service
 # logo keeps the screen and the shell can never draw (the "stuck on the logo" fault).
 Conflicts=getty@tty1.service plymouth-quit.service
 After=getty@tty1.service
+# If the session itself cannot start, give the screen back to the boot messages
+OnFailure=plymouth-quit.service
 
 [Service]
 Type=simple
@@ -23,12 +25,11 @@ UtmpIdentifier=tty1
 UtmpMode=user
 # '+' runs this one step as root; '-' carries on if there is no boot logo (plymouth.enable=0)
 ExecStartPre=-+/usr/bin/plymouth quit --retain-splash
+# The session user's home: Chrome's profile, settings and font caches live here
+ExecStartPre=+/usr/bin/install -d -m 0700 -o cloak -g cloak /var/lib/cloak-home
 ExecStart=/usr/lib/cloak/cloak-session
 Restart=always
 RestartSec=1
-
-# If the session itself cannot start, give the screen back to the boot messages
-OnFailure=plymouth-quit.service
 
 [Install]
 WantedBy=graphical.target

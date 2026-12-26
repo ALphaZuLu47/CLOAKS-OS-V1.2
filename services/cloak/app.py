@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .common.auth import AuthError
 from .common.config import Config
 from .core import Core
-from .modules import apps, assistant, developer, home, identity, installer, media, notify, phones, pim, system, updates, weather
+from .modules import apps, assistant, developer, home, identity, installer, media, notify, phones, pim, store, system, updates, weather
 from .version import VERSION
 
 API = "/api/v1"
@@ -32,6 +32,7 @@ def create_app(config: Config, transport: httpx.AsyncBaseTransport | None = None
     core.modules["home"] = home.Home(core, adapters=None if start_background else [])
     core.modules["phones"] = phones.Phones(core)
     core.modules["updates"] = updates.Updates(core)
+    core.modules["store"] = store.Store(core)
     core.modules["install"] = installer.Install(core)
 
     @asynccontextmanager
@@ -44,6 +45,8 @@ def create_app(config: Config, transport: httpx.AsyncBaseTransport | None = None
             tasks.append(asyncio.create_task(core.modules["phones"].run(), name="phones"))
             tasks.append(asyncio.create_task(core.modules["updates"].run(), name="updates"))
             tasks.append(asyncio.create_task(core.modules["install"].watch(), name="install"))
+            tasks.append(asyncio.create_task(core.modules["store"].run(), name="store"))
+            tasks.append(asyncio.create_task(core.modules["assistant"].run(), name="assistant"))
         log.info("cloakd ready on %s:%s, data in %s", config.host, config.port, config.data_dir)
         yield
         for t in tasks:
@@ -61,7 +64,7 @@ def create_app(config: Config, transport: httpx.AsyncBaseTransport | None = None
                        allow_headers=["Authorization", "Content-Type"])
 
     for r in (identity.router, pim.router, system.router, weather.router, notify.router,
-              assistant.router, apps.router, developer.router, media.router, home.router, phones.router,
+              assistant.router, store.router, apps.router, developer.router, media.router, home.router, phones.router,
               updates.router, installer.router):
         app.include_router(r, prefix=API)
     core.modules["developer"].attach(app)   # installed extension backends under /api/v1/ext/<id>

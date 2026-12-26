@@ -50,11 +50,12 @@ Item {
         Icon { name: bar.online ? "wifi" : "wifi-off"; size: 20; opacity: bar.online ? 0.8 : 0.5
                anchors.verticalCenter: parent.verticalCenter }
         Item {
-            width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter
-            Icon { name: "bell"; size: 20; anchors.centerIn: parent; opacity: 0.8 }
-            Rectangle { visible: bar.unread > 0; width: 8; height: 8; radius: 4; color: Theme.textPrimary
-                        anchors.right: parent.right; anchors.top: parent.top }
-            MouseArea { anchors.fill: parent; anchors.margins: -12; onClicked: bar.bellClicked() }
+            width: 40; height: 40; anchors.verticalCenter: parent.verticalCenter; objectName: "bell"
+            Icon { name: "bell"; size: 22; anchors.centerIn: parent; opacity: 0.8 }
+            Rectangle { visible: bar.unread > 0; width: Math.max(18, num.implicitWidth + 8); height: 18; radius: 9; color: Theme.accent
+                        anchors.right: parent.right; anchors.top: parent.top
+                        CText { id: num; anchors.centerIn: parent; text: bar.unread > 99 ? "99+" : bar.unread; color: Theme.textOnAccent; font.pixelSize: 11; font.weight: Font.Medium } }
+            MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: bar.bellClicked() }
         }
         CText { text: Api.fmtTime(bar.now); anchors.verticalCenter: parent.verticalCenter }
     }

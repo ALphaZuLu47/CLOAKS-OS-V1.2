@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends
 
 from ..common.auth import Principal
 from ..core import require
+from . import store
 
 BUILTIN = [
     {"id": "cloak.home", "name": "Home", "icon": "home", "kind": "cloak"},
@@ -33,6 +34,7 @@ BUILTIN = [
     {"id": "cloak.settings", "name": "Settings", "icon": "settings", "kind": "cloak"},
     {"id": "cloak.desktop", "name": "Desktop", "icon": "desktop", "kind": "cloak"},
 ]
+HOME_ASSISTANT = {"id": "home-assistant", "name": "Home Assistant", "icon": "home", "kind": "web", "official_icon": True}
 # Third-party apps CLOAK opens (see media.py). They keep their own official icons: /apps/<id>/icon.
 for _a in BUILTIN:
     _a["official_icon"] = _a["kind"] == "web"
@@ -61,6 +63,8 @@ def scan_desktop_apps() -> list[dict]:
             if e.get("Type") != "Application" or e.getboolean("NoDisplay", fallback=False) \
                     or e.getboolean("Hidden", fallback=False) or not e.get("Exec"):
                 continue
+            if f.stem in ("google-chrome", "com.google.Chrome"):      # already listed as CLOAK's own Chrome entry
+                continue
             if e.get("OnlyShowIn") or "CLOAK" in (e.get("NotShowIn") or ""):
                 continue
             apps.setdefault(f.stem, {"id": f.stem, "name": e.get("Name", f.stem), "icon": e.get("Icon", ""),
@@ -73,7 +77,8 @@ router = APIRouter(prefix="/apps", tags=["apps"])
 
 @router.get("")
 def list_apps(_: Principal = Depends(require("apps:launch"))):
-    return {"cloak": BUILTIN, "desktop": scan_desktop_apps()}
+    added = [HOME_ASSISTANT] if store.installed("home-assistant") else []
+    return {"cloak": [*BUILTIN[:1], *added, *BUILTIN[1:]], "desktop": scan_desktop_apps()}
 
 
 # ---------------------------------------------------------------------------

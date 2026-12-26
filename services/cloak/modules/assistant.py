@@ -4,8 +4,11 @@ Request flow:
 1. The local intent parser handles routine commands (tasks, notes, timers,
    alarms, today's calendar, weather) with no network and no AI provider.
 2. Anything else goes to the AI the household chose in Settings: an on-device
-   model (llama.cpp's server, nothing leaves the home) or Claude in the cloud.
-   Both sit behind the same provider interface.
+   model (llama.cpp's server, nothing leaves the home), Claude in the cloud, or
+   both: the on-device model answers what it can, and requests that are too hard
+   for it (it says so, fails, or the request plainly needs more) go to Claude.
+   With Claude, "auto" picks the smallest model that suits the request and moves
+   up a size only when that one can't manage. See MODELS and difficulty().
 3. Either path acts only through TOOLS. Each tool names the permission it needs
    and runs as the signed-in user, so the assistant can never do more than that
    user could do by tapping. Tools marked ``sensitive`` (deleting things) are not
@@ -15,7 +18,9 @@ The API key lives in the encrypted vault and is never returned by any endpoint.
 """
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import re
 import secrets
 import time
@@ -30,7 +35,16 @@ from pydantic import BaseModel, Field
 from ..common.auth import Principal
 from ..core import Core, get_core, require
 
+log = logging.getLogger("cloak.assistant")
+
 VAULT_KEY = "assistant.anthropic.api_key"
+INCOMING_KEY = "claude-key.incoming"    # left by cloak-keydrop from the USB stick
+KEY_RE = re.compile(r"sk-ant-[A-Za-z0-9_-]{16,250}")
+# Smallest, fastest and cheapest first.
+MODELS = [("claude-haiku-5-5", "Claude Haiku"), ("claude-sonnet-5-6", "Claude Sonnet"), ("claude-opus-5-6", "Claude Opus")]
+MODEL_NAMES = dict(MODELS)
+CODING_MODEL = "claude-sonnet-5-6"
+LOCAL_PATIENCE = 45     # seconds, when Claude can take over
 MAX_HISTORY = 20
 MAX_TOOL_ROUNDS = 5
 PENDING_TTL = 120
@@ -566,6 +580,10 @@ class ProviderError(Exception):
     pass
 
 
+class ModelUnavailable(ProviderError):
+    """This particular model can't answer; another one might."""
+
+
 @dataclass
 class ToolCall:
     id: str
@@ -583,22 +601,28 @@ class AnthropicProvider:
     def __init__(self, http: httpx.AsyncClient, api_key: str, model: str):
         self.http, self.api_key, self.model = http, api_key, model
 
+    @property
+    def label(self) -> str:
+        return MODEL_NAMES.get(self.model, "Claude")
+
     def begin(self, system: str, history: list[dict], text: str) -> dict:
         return {"system": system, "messages": [*history, {"role": "user", "content": text}]}
 
-    async def complete(self, conv: dict, tools: list[Tool], max_tokens: int = 1024) -> tuple[str, list[ToolCall]]:
+    async def complete(self, conv: dict, tools: list[Tool], max_tokens: int = 4096) -> tuple[str, list[ToolCall]]:
         try:
             r = await self.http.post(
                 self.URL,
                 headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
                 json={"model": self.model, "max_tokens": max_tokens, "system": conv["system"], "messages": conv["messages"],
                       "tools": [{"name": t.name, "description": t.description, "input_schema": t.schema} for t in tools]},
-                timeout=60 if max_tokens <= 1024 else 240,
+                timeout=90 if max_tokens <= 4096 else 300,
             )
         except httpx.HTTPError as e:
             raise ProviderError(f"The AI service could not be reached ({type(e).__name__})") from e
         if r.status_code == 401:
             raise ProviderError("The AI provider rejected the API key. Check it in Settings.")
+        if r.status_code in (404, 529):      # this model isn't offered to the account, or is swamped
+            raise ModelUnavailable(f"{self.label} isn't available right now")
         if r.status_code >= 400:
             try:
                 msg = r.json().get("error", {}).get("message", "")
@@ -630,9 +654,10 @@ class LocalProvider:
     """
 
     kind = "local"
+    label = "On this device"
 
-    def __init__(self, http: httpx.AsyncClient, base_url: str, model: str):
-        self.http, self.base, self.model = http, base_url.rstrip("/"), model
+    def __init__(self, http: httpx.AsyncClient, base_url: str, model: str, patience: int = 180):
+        self.http, self.base, self.model, self.patience = http, base_url.rstrip("/"), model, patience
 
     def begin(self, system: str, history: list[dict], text: str) -> dict:
         return {"messages": [{"role": "system", "content": system}, *history, {"role": "user", "content": text}]}
@@ -650,7 +675,7 @@ class LocalProvider:
             "chat_template_kwargs": {"enable_thinking": False},
         }
         try:
-            r = await self.http.post(f"{self.base}/chat/completions", json=body, timeout=180 if max_tokens <= 512 else 900)
+            r = await self.http.post(f"{self.base}/chat/completions", json=body, timeout=self.patience if max_tokens <= 512 else 900)
         except httpx.HTTPError as e:
             raise ProviderError("The on-device AI isn't running. Check Settings › Assistant.") from e
         if r.status_code >= 400:
@@ -698,6 +723,40 @@ For deletions, call the tool; the user will be asked to confirm on screen."""
 
 
 # ---------------------------------------------------------------------------
+# Choosing who answers
+# ---------------------------------------------------------------------------
+# Offered to a model when a more capable one can take over. The models judge this well;
+# difficulty() only spots requests where asking the small one first would waste time.
+HAND_OVER = Tool("hand_over", "Pass this request to a more capable AI. Use it, instead of guessing, when the "
+                 "request needs knowledge you aren't sure of, careful reasoning or maths, or long writing or code. "
+                 "Don't use it for tasks, notes, timers, calendars, weather or smart-home devices.",
+                 S({"reason": STR}), "assistant:use", None)
+
+HARD_RE = [re.compile(x, re.I) for x in (
+    r"\b(write|draft|compose|rewrite)\b.{0,40}\b(essay|report|article|story|speech|letter|email|cv|resume|code|script|program|function)\b",
+    r"\b(code|script|python|javascript|sql|regex|debug|compile|stack trace|algorithm)\b",
+    r"\b(explain|analy[sz]e|evaluate|compare|summari[sz]e)\b.{0,60}\b(detail|depth|difference|pros and cons|step by step|versus|vs)\b",
+    r"\b(plan|design|itinerary|strategy|budget)\b.{0,60}\b(week|month|trip|holiday|vacation|business|project|garden|renovation|meals?)\b",
+    r"\b(calculate|solve|prove|derive|integral|equation|probability|mortgage|interest rate)\b",
+    r"\b(legal|contract|tax|medical|symptoms?|diagnos\w+|medication|dose)\b",
+)]
+VERY_HARD_RE = re.compile(r"\b(prove|derive|proof|in[- ]depth|architecture|optimi[sz]e|research|think (hard|carefully)|comprehensive|thorough)\b", re.I)
+GAVE_UP_RE = re.compile(r"\b(i(?:'m| am) (?:not sure|not able|unable|sorry,? but)|i (?:don't|do not|can't|cannot|can not) "
+                        r"(?:know|help|answer|provide|access|have (?:access|enough|(?:(?:the|any|that|specific|real-time|up-to-date|current|details?) )*"
+                        r"(?:information|info|details?|data)))|as an ai|(?:let me|i'll|i will) (?:check|look (?:that|it|this) up|find out)"
+                        r"|(?:consult|check with|speak (?:to|with)) (?:a|an|your)\b.{0,30}\b(?:professional|expert|lawyer|doctor|accountant|advis[oe]r))\b", re.I)
+
+
+def difficulty(text: str) -> int:
+    """0: everyday, 1: takes some thought, 2: hard. Cheap and approximate on purpose."""
+    words = len(text.split())
+    signs = sum(1 for r in HARD_RE if r.search(text)) + (words > 60) + (text.count("?") > 2)
+    if words > 220 or (signs and VERY_HARD_RE.search(text)) or signs >= 3:
+        return 2
+    return 1 if signs else 0
+
+
+# ---------------------------------------------------------------------------
 # The assistant
 # ---------------------------------------------------------------------------
 class Assistant:
@@ -706,15 +765,90 @@ class Assistant:
         self.history: dict[int, list[dict]] = {}
         self.pending: dict[str, dict] = {}
 
-    def provider(self):
+    def _local(self, patience: int = 180) -> LocalProvider:
         s = self.core.modules["settings"]
-        choice = s.get("assistant.provider")
+        return LocalProvider(self.core.http, s.get("assistant.local_url"), s.get("assistant.local_model"), patience)
+
+    def _cloud(self, level: int = 0) -> list[AnthropicProvider]:
+        """Claude models to try, in order: the one that suits the request, then bigger ones."""
+        if self.core.config.offline:
+            return []
+        key = self.core.vault.get(VAULT_KEY)
+        if not key:
+            return []
+        chosen = self.core.modules["settings"].get("assistant.model")
+        ids = [chosen] if chosen != "auto" else [m for m, _ in MODELS[level:]]
+        return [AnthropicProvider(self.core.http, key, m) for m in ids]
+
+    def chain(self, text: str) -> list:
+        """Who should try this request, in order. Each one may hand over to the next."""
+        choice = self.core.modules["settings"].get("assistant.provider")
+        level = difficulty(text)
         if choice == "local":
-            return LocalProvider(self.core.http, s.get("assistant.local_url"), s.get("assistant.local_model"))
-        if choice == "anthropic" and not self.core.config.offline:
-            key = self.core.vault.get(VAULT_KEY)
-            return AnthropicProvider(self.core.http, key, s.get("assistant.model")) if key else None
-        return None
+            return [self._local()]
+        cloud = self._cloud(level) if choice in ("anthropic", "both") else []
+        if choice != "both":
+            return cloud
+        if not cloud:
+            return [self._local()]
+        return cloud if level else [self._local(LOCAL_PATIENCE), *cloud]
+
+    def provider(self):
+        """One provider for work that isn't a conversation, like writing an extension: the best available."""
+        choice = self.core.modules["settings"].get("assistant.provider")
+        cloud = self._cloud() if choice in ("anthropic", "both") else []
+        if cloud:
+            p = cloud[0]
+            if self.core.modules["settings"].get("assistant.model") == "auto":
+                p.model = CODING_MODEL
+            return p
+        return self._local() if choice in ("local", "both") else None
+
+    # ---- the Claude key -----------------------------------------------------
+    async def check_key(self, key: str) -> bool | None:
+        """True: Anthropic accepts it. False: it doesn't. None: couldn't ask just now.
+        Listing the models costs nothing."""
+        try:
+            r = await self.core.http.get("https://api.anthropic.com/v1/models?limit=1", timeout=20,
+                                         headers={"x-api-key": key, "anthropic-version": "2023-06-01"})
+        except httpx.HTTPError:
+            return None
+        return True if r.status_code == 200 else False if r.status_code in (401, 403) else None
+
+    async def take_incoming_key(self) -> str:
+        """Load a key that cloak-keydrop found on the USB stick. Returns none|wait|ok|bad."""
+        f = self.core.config.data_dir / INCOMING_KEY
+        try:
+            raw = f.read_bytes()
+        except OSError:
+            return "none"
+        text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", "ignore")
+        m = KEY_RE.search(text)
+        ok = await self.check_key(m.group(0)) if m else False
+        if ok is None:
+            return "wait"                    # no internet yet: try again shortly
+        f.unlink(missing_ok=True)
+        notify = self.core.modules["notify"]
+        if not ok:
+            notify.create("assistant", "That Claude key doesn't work",
+                          "Anthropic didn't accept the key from the USB stick. Make a new one at console.anthropic.com, "
+                          "or enter it in Settings › Assistant.", "high")
+            return "bad"
+        self.core.vault.put(VAULT_KEY, m.group(0))
+        s = self.core.modules["settings"]
+        if s.get("assistant.provider") in ("none", "local"):
+            s.store("assistant.provider", "both")
+        notify.create("assistant", "Claude is connected", "Your key works and is saved encrypted on this device. "
+                      "CLOAK answers simple things itself and uses Claude for the rest. Change this in Settings › Assistant.")
+        return "ok"
+
+    async def run(self) -> None:
+        while True:
+            try:
+                await self.take_incoming_key()
+            except Exception:  # noqa: BLE001 - a bad file must not stop the loop
+                log.exception("incoming key")
+            await asyncio.sleep(20)
 
     async def run_tool(self, p: Principal, name: str, args: dict, allow_sensitive: bool = False) -> dict:
         tool = TOOLS_BY_NAME.get(name)
@@ -748,36 +882,59 @@ class Assistant:
             self._remember(hist, text, reply)
             return {"reply": reply, "source": "local", "actions": actions, "confirm": None}
 
-        provider = self.provider()
-        if provider is None:
+        chain = self.chain(text)
+        if not chain:
             reply = ("I can handle tasks, notes, timers, alarms, your calendar, the weather and your smart-home devices on my own. "
                      "For other questions, the household owner can turn on on-device AI or connect Claude in Settings › Assistant.")
             return {"reply": reply, "source": "none", "actions": [], "confirm": None}
 
+        for i, provider in enumerate(chain):
+            reply, confirm, done = await self._converse(p, provider, text, hist, actions, can_hand_over=i + 1 < len(chain))
+            if done:
+                break
+        self._remember(hist, text, reply)
+        return {"reply": reply, "source": provider.kind, "answered_by": provider.label, "handed_over": i > 0,
+                "actions": actions, "confirm": confirm}
+
+    async def _converse(self, p: Principal, provider, text: str, hist: list[dict], actions: list[dict],
+                        can_hand_over: bool) -> tuple[str, dict | None, bool]:
+        """One provider's attempt: (reply, confirmation, finished). Not finished means the next,
+        more capable one should take over; it is told what was already done, so nothing happens twice."""
         system = SYSTEM_PROMPT.format(name=p.name, now=datetime.now().strftime("%A %d %B %Y, %H:%M"))
+        before = [a for a in actions if "error" not in a]
+        if before:
+            system += ("\nAnother assistant already started on this request and did the following. Do not do these again: "
+                       + "; ".join(f"{a['tool']} {_json(a['args'])}" for a in before)[:2000])
         conv = provider.begin(system, hist, text)
-        allowed = [t for t in TOOLS if p.can(t.scope)]
-        confirm = None
-        reply = ""
+        allowed = [t for t in TOOLS if p.can(t.scope)] + ([HAND_OVER] if can_hand_over else [])
+        confirm = next(({"pending_id": a["pending_id"], "summary": a["summary"]} for a in reversed(actions)
+                        if a.get("needs_confirmation")), None)
+        did = 0
         try:
             for _ in range(MAX_TOOL_ROUNDS):
                 reply, calls = await provider.complete(conv, allowed)
                 if not calls:
                     break
+                if can_hand_over and any(c.name == HAND_OVER.name for c in calls):
+                    return reply, confirm, False
                 results = []
                 for c in calls:
                     out = {"error": f"Could not run {c.name}: {c.error}"} if c.error else await self.run_tool(p, c.name, c.args)
                     actions.append({"tool": c.name, "args": c.args, **out})
+                    did += "error" not in out
                     if out.get("needs_confirmation"):
                         confirm = {"pending_id": out["pending_id"], "summary": out["summary"]}
                     results.append((c, out))
                 provider.add_results(conv, results)
             else:
-                reply = "That took too many steps, so I stopped. Could you ask in a simpler way?"
+                return "That took too many steps, so I stopped. Could you ask in a simpler way?", confirm, confirm is not None
         except ProviderError as e:
-            return {"reply": str(e), "source": provider.kind, "actions": actions, "confirm": None}
-        self._remember(hist, text, reply or "Done.")
-        return {"reply": reply or "Done.", "source": provider.kind, "actions": actions, "confirm": confirm}
+            # A rejected key or no internet won't get better with a bigger Claude model
+            retry = can_hand_over and (provider.kind == "local" or isinstance(e, ModelUnavailable))
+            return str(e), confirm, not retry
+        if can_hand_over and provider.kind == "local" and not did and (not reply or GAVE_UP_RE.search(reply)):
+            return reply, confirm, False
+        return reply or "Done.", confirm, True
 
     async def confirm(self, p: Principal, pending_id: str, approve: bool) -> dict:
         item = self.pending.pop(pending_id, None)
@@ -840,6 +997,7 @@ def clear_history(p: Principal = Depends(require("assistant:use")), core: Core =
 def get_config(_: Principal = Depends(require("assistant:use")), core: Core = Depends(get_core)):
     s = core.modules["settings"]
     return {"provider": s.get("assistant.provider"), "model": s.get("assistant.model"),
+            "models": [{"id": "auto", "name": "Automatic"}, *({"id": m, "name": n} for m, n in MODELS)],
             "local_url": s.get("assistant.local_url"), "local_model": s.get("assistant.local_model"),
             "has_key": core.vault.has(VAULT_KEY), "tools": [t.name for t in TOOLS]}
 
@@ -853,9 +1011,20 @@ async def local_status(_: Principal = Depends(require("assistant:use")), core: C
 
 
 @router.put("/key")
-def set_key(body: KeyIn, _: Principal = Depends(require("assistant:configure")), core: Core = Depends(get_core)):
-    core.vault.put(VAULT_KEY, body.api_key.strip())
-    return {"has_key": True}
+async def set_key(body: KeyIn, _: Principal = Depends(require("assistant:configure")), core: Core = Depends(get_core)):
+    """Save the key, but only if Anthropic accepts it (or can't be asked right now)."""
+    key = body.api_key.strip()
+    ok = await core.modules["assistant"].check_key(key)
+    if ok is False:
+        raise HTTPException(422, "Anthropic didn't accept that key, so it wasn't saved. Check it was copied in full.")
+    core.vault.put(VAULT_KEY, key)
+    return {"has_key": True, "verified": ok}
+
+
+@router.post("/key/check")
+async def recheck_key(_: Principal = Depends(require("assistant:configure")), core: Core = Depends(get_core)):
+    key = core.vault.get(VAULT_KEY)
+    return {"has_key": bool(key), "verified": await core.modules["assistant"].check_key(key) if key else None}
 
 
 @router.delete("/key")

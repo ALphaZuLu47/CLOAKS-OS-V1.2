@@ -10,7 +10,7 @@ Spotify (or asks the assistant to open it), cloakd drops a request into
 
 It also sets the screen's resolution and size (cloak/display.py).
 
-It accepts only the apps cloakd knows about and only https:// URLs, so a stray file
+It accepts only the apps cloakd knows about and only https:// URLs (plus Home Assistant on this device), so a stray file
 in the queue can't launch arbitrary programs.
 
 Status: written for Milestone 1, NOT YET RUN in a real Wayland session.
@@ -28,7 +28,9 @@ from urllib.parse import urlparse
 
 from cloak.display import DisplayAgent
 
-ALLOWED = {"spotify", "apple-music", "youtube", "chrome"}
+# Home Assistant is the one app served by this device itself, so it's the one http:// address allowed
+LOCAL_URLS = {"home-assistant": "http://127.0.0.1:8123/"}
+ALLOWED = {"spotify", "apple-music", "youtube", "chrome", *LOCAL_URLS}
 DRM_APPS = {"spotify", "apple-music"}
 
 
@@ -47,7 +49,7 @@ def app_id_for(url: str) -> str:
 
 
 def build_command(app: str, url: str, profile: Path, which=shutil.which) -> list[str] | None:
-    if app not in ALLOWED or urlparse(url).scheme != "https":
+    if app not in ALLOWED or (url != LOCAL_URLS[app] if app in LOCAL_URLS else urlparse(url).scheme != "https"):
         return None
     browser = browser_for(app, which)
     if not browser:

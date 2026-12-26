@@ -32,7 +32,7 @@ Three rules:
 | `cloak-session` | `cloak` on tty1 | `cloak-session.service` | Loop that starts CLOAK HOME (`cage` + QML shell) or CLOAK DESKTOP (`labwc`), whichever `/run/cloak/session/mode` asks for. |
 | QML shell | `cloak` | `cage` | Talks only to `cloakd`. |
 | PipeWire | `cloak` user session | systemd user manager (lingering) | Audio for both modes. |
-| `llama-server` (optional) | `cloak-llm` | `cloak-llm.service` | On-device AI on 127.0.0.1:8471, no outbound network. Installed by `os/local-ai/install-local-ai.sh`. |
+| `llama-server` (optional) | `cloak-llm` | `cloak-llm.service` | On-device AI on 127.0.0.1:8471, no outbound network. Installed by `/usr/lib/cloak/local-ai/install.sh`. |
 
 Milestone 1 runs all modules in one `cloakd` process (ADR 0002). Each module owns its
 own tables and talks to others only through the event bus or their Python API, so a

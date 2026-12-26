@@ -1,0 +1,7 @@
+[Unit]
+Description=Load a Claude key left on the CLOAK USB stick
+RequiresMountsFor=/var/lib/cloak-logs
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/cloak/cloak-keydrop

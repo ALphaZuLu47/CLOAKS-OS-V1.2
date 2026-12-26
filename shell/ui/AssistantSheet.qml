@@ -17,7 +17,7 @@ Sheet {
         thinking = true
         Api.post("/assistant/message", { text: text }, function(ok, d) {
             thinking = false
-            var m = ok ? { from: "cloak", text: d.reply, confirm: d.confirm, source: d.source }
+            var m = ok ? { from: "cloak", text: d.reply, confirm: d.confirm, source: d.source, by: d.answered_by || "" }
                        : { from: "cloak", text: d.detail || "Something went wrong.", source: "error" }
             s.messages = s.messages.concat([m])
         })
@@ -55,7 +55,7 @@ Sheet {
             }
             delegate: Item {
                 width: list.width
-                height: bubble.height + (modelData.confirm ? 60 : 0)
+                height: bubble.height + (modelData.confirm ? 60 : 0) + (by.visible ? by.height + 4 : 0)
                 Rectangle {
                     id: bubble
                     anchors.right: modelData.from === "user" ? parent.right : undefined
@@ -67,6 +67,8 @@ Sheet {
                     CText { id: txt; x: Theme.s5; y: Theme.s4; width: Math.min(implicitWidth, list.width * 0.75 - Theme.s5 * 2)
                             text: modelData.text; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
+                CText { id: by; visible: !!modelData.by && !modelData.confirm; anchors.top: bubble.bottom; anchors.topMargin: 4; x: Theme.s5
+                        text: modelData.by || ""; role: "small"; muted: true }
                 Row { visible: !!modelData.confirm; anchors.top: bubble.bottom; anchors.topMargin: Theme.s2; spacing: Theme.s2
                     CButton { text: modelData.confirm ? modelData.confirm.summary : ""; kind: "danger"; onClicked: s.answer(index, true) }
                     CButton { text: "Keep it"; onClicked: s.answer(index, false) } }

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Loads a Claude API key from the USB stick, so it never has to be typed on CLOAK or put in
+# an image. Create a file called claude-key.txt, holding only the key, on the stick's small
+# CLOAK-LIVE drive (Windows and Macs can open it). At the next start CLOAK takes the key,
+# wipes the file, checks the key with Anthropic and keeps it encrypted.
+set -u
+SRC=${CLOAK_KEYDROP_SRC:-/var/lib/cloak-logs}
+DST=${CLOAK_KEYDROP_DST:-/var/lib/cloak/claude-key.incoming}
+[ -d "$SRC" ] || exit 0
+for f in "$SRC"/[Cc][Ll][Aa][Uu][Dd][Ee]-[Kk][Ee][Yy]*; do      # also claude-key.txt.txt, as Windows likes to make
+    [ -f "$f" ] && [ ! -L "$f" ] || continue
+    n=$(wc -c < "$f")
+    if [ "$n" -gt 0 ] && [ "$n" -le 2000 ]; then
+        umask 077
+        cat "$f" > "$DST.tmp" && { [ "$(id -u)" != 0 ] || chown cloak:cloak "$DST.tmp"; } && mv "$DST.tmp" "$DST" || exit 1
+        dd if=/dev/zero of="$f" bs="$n" count=1 conv=notrunc 2>/dev/null; sync
+    fi
+    rm -f "$f"; sync
+done
+exit 0

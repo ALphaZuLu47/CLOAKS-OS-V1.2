@@ -315,37 +315,49 @@ Item {
         } }
 
     Component { id: assistant
-        Column { id: ac; spacing: Theme.s3
+        Flickable { contentHeight: ac.height + Theme.s5; clip: true; boundsBehavior: Flickable.StopAtBounds
+        Column { id: ac; width: parent.width; spacing: Theme.s3
             property var cfg: null
             property var local: null
+            property var store: null
             function refresh() {
                 Api.get("/assistant/config", function(ok, d) { if (ok) ac.cfg = d })
                 Api.get("/assistant/local/status", function(ok, d) { if (ok) ac.local = d })
+                Api.get("/apps/store", function(ok, d) { if (ok) ac.store = d.filter(function(a) { return a.id === "local-ai" })[0] || null })
             }
+            function use(v) { p.save("assistant.provider", v); refresh() }
             Component.onCompleted: refresh()
+            Timer { interval: 4000; repeat: true; onTriggered: ac.refresh()
+                    running: !!ac.store && ["waiting", "installing"].indexOf(ac.store.state) >= 0 }
             readonly property string provider: p.s["assistant.provider"] || "none"
             readonly property bool owner: Api.can("assistant:configure")
+            readonly property bool usesLocal: provider === "local" || provider === "both"
+            readonly property bool usesClaude: provider === "anthropic" || provider === "both"
             Heading { text: "Assistant" }
             CText { width: parent.width; wrapMode: Text.WordWrap; secondary: true
                     text: "Tasks, notes, timers, alarms, your calendar and the weather always work on the device. " +
                           "Choose what answers everything else." }
-            SettingRow { label: "Answer other questions with"; hint: ac.owner ? "" : "Only the owner can change this"
-                Row { spacing: Theme.s2; enabled: ac.owner
-                    CButton { text: "Off"; kind: ac.provider === "none" ? "primary" : "secondary"; onClicked: p.save("assistant.provider", "none") }
-                    CButton { text: "On this device"; kind: ac.provider === "local" ? "primary" : "secondary"; onClicked: { p.save("assistant.provider", "local"); ac.refresh() } }
-                    CButton { text: "Claude"; kind: ac.provider === "anthropic" ? "primary" : "secondary"; onClicked: p.save("assistant.provider", "anthropic") } } }
+            ChoiceRow { label: "Answer other questions with"
+                hint: !ac.owner ? "Only the owner can change this"
+                    : ({ none: "Nothing else is answered.", local: "Private: nothing you say leaves your home.",
+                         anthropic: "Every other question goes to Claude.",
+                         both: "This device answers what it can. Harder requests go to Claude by themselves." })[ac.provider]
+                Repeater { model: [["none", "Off"], ["local", "On this device"], ["anthropic", "Claude"], ["both", "Both, automatically"]]
+                    CButton { text: modelData[1]; enabled: ac.owner; kind: ac.provider === modelData[0] ? "primary" : "secondary"; onClicked: ac.use(modelData[0]) } } }
 
             // On-device model
-            Column { visible: ac.provider === "local"; width: parent.width; spacing: Theme.s2
-                CText { width: parent.width; wrapMode: Text.WordWrap; role: "small"; secondary: true
-                        text: "Private and free: an open model runs on this CLOAK and nothing you say leaves your home. " +
-                              "It is slower and less capable than Claude." }
+            Column { visible: ac.usesLocal; width: parent.width; spacing: Theme.s2
+                CText { text: "ON THIS DEVICE"; role: "small"; secondary: true; font.letterSpacing: 1.2 }
                 SettingRow { label: "On-device AI"
                     hint: !ac.local ? "Checking…" : ac.local.running ? "Running · " + (ac.local.models.join(", ") || "model loaded")
-                                                                       : "Not installed or not running"
-                    CButton { text: "Check again"; kind: "quiet"; onClicked: ac.refresh() } }
-                CText { visible: ac.local && !ac.local.running; width: parent.width; wrapMode: Text.WordWrap; role: "small"; color: Theme.warning
-                        text: "Install it once with os/local-ai/install-local-ai.sh (see the README), or point CLOAK at a model server on your home network below." }
+                          : ac.store && ["waiting", "installing"].indexOf(ac.store.state) >= 0 ? "Installing. This can take 20 minutes."
+                          : ac.store && ac.store.state === "failed" ? "Couldn't install: " + ac.store.message
+                          : ac.store && ac.store.state === "installed" ? "Starting…" : "Not installed (2 GB)"
+                    Row { spacing: Theme.s2
+                        CButton { visible: ac.owner && !!ac.store && ["available", "failed"].indexOf(ac.store.state) >= 0 && !(ac.local && ac.local.running)
+                                  text: "Install"; kind: "primary"
+                                  onClicked: Api.post("/apps/store/local-ai/install", {}, function(ok, d) { p.message = ok ? "" : d.detail; ac.refresh() }) }
+                        CButton { text: "Check again"; kind: "quiet"; onClicked: ac.refresh() } } }
                 SettingRow { label: "Model server"; hint: ac.cfg ? ac.cfg.local_url : ""
                     Row { spacing: Theme.s2; visible: ac.owner
                         Field { id: lurl; width: 300; placeholderText: "http://192.168.1.20:11434/v1" }
@@ -355,20 +367,32 @@ Item {
             }
 
             // Claude (cloud)
-            Column { visible: ac.provider === "anthropic"; width: parent.width; spacing: Theme.s2
+            Column { visible: ac.usesClaude; width: parent.width; spacing: Theme.s2
+                CText { text: "CLAUDE"; role: "small"; secondary: true; font.letterSpacing: 1.2 }
                 CText { width: parent.width; wrapMode: Text.WordWrap; role: "small"; secondary: true
-                        text: "Requests go to Anthropic. Your API key is stored encrypted on this device and never shown again." }
+                        text: "Requests go to Anthropic. Your API key is stored encrypted on this device and never shown again. " +
+                              "To load it without typing, put it in a file called claude-key.txt on the CLOAK-LIVE drive of the USB stick." }
                 SettingRow { label: "API key"; hint: ac.cfg && ac.cfg.has_key ? "Saved" : "Not set"
                     Row { spacing: Theme.s2; visible: ac.owner
-                        Field { id: key; width: 300; placeholderText: "Paste key"; echoMode: TextInput.Password }
-                        CButton { text: "Save"; kind: "primary"; enabled: key.text.length > 10
-                            onClicked: Api.put("/assistant/key", { api_key: key.text }, function(ok, d) {
-                                key.text = ""; p.message = ok ? "" : d.detail; ac.refresh() }) }
-                        CButton { text: "Remove"; kind: "quiet"; visible: ac.cfg && ac.cfg.has_key
+                        Field { id: key; width: 280; placeholderText: "Paste key"; echoMode: TextInput.Password }
+                        CButton { id: saveKey; text: "Check and save"; kind: "primary"; enabled: key.text.length > 10
+                            onClicked: { busy = true; Api.put("/assistant/key", { api_key: key.text }, function(ok, d) {
+                                saveKey.busy = false; if (ok) key.text = ""
+                                p.message = !ok ? d.detail : d.verified ? "The key works and is saved." : "Saved, but CLOAK couldn't reach Anthropic to check it."
+                                ac.refresh() }) } }
+                        CButton { id: testKey; text: "Test"; visible: !!ac.cfg && ac.cfg.has_key && key.text === ""
+                            onClicked: { busy = true; Api.post("/assistant/key/check", {}, function(ok, d) { testKey.busy = false
+                                p.message = !ok ? d.detail : d.verified === true ? "The key works." : d.verified === false ? "Anthropic doesn't accept this key any more." : "Couldn't reach Anthropic." }) } }
+                        CButton { text: "Remove"; kind: "quiet"; visible: !!ac.cfg && ac.cfg.has_key
                             onClicked: Api.del("/assistant/key", function() { ac.refresh() }) } } }
-                SettingRow { label: "Model"; CText { text: p.s["assistant.model"] || ""; secondary: true } }
+                ChoiceRow { label: "Claude model"
+                    hint: "Automatic uses the fastest, cheapest model that suits each question, and a bigger one only when it's needed."
+                    Repeater { model: ac.cfg ? ac.cfg.models : []
+                        CButton { text: modelData.name.replace("Claude ", ""); enabled: ac.owner
+                                  kind: (p.s["assistant.model"] || "auto") === modelData.id ? "primary" : "secondary"
+                                  onClicked: p.save("assistant.model", modelData.id) } } }
             }
-        } }
+        } } }
 
     Component { id: users
         Column { id: uc; spacing: Theme.s3

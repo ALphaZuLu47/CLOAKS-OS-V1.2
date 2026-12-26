@@ -1,7 +1,7 @@
 [Unit]
 Description=CLOAK on-device AI (llama.cpp server)
 Documentation=file:///usr/share/doc/cloak/ARCHITECTURE.md
-# Installed by os/local-ai/install-local-ai.sh; does nothing until a model is present.
+# Installed by /usr/lib/cloak/local-ai/install.sh; does nothing until a model is present.
 ConditionPathExists=/var/lib/cloak-llm/models/model.gguf
 After=network.target
 

@@ -2,3 +2,4 @@
 # Update signing keys: only the .pub goes in git
 *.pem
 dist/
+__pycache__/

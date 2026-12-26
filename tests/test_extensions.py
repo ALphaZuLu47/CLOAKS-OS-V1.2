@@ -106,7 +106,7 @@ def _ai_returns(upstream, *submissions):
 
     def handler(req):
         body = json_body(req)
-        assert body["tools"][0]["name"] == "submit_extension" and body["max_tokens"] == 8000
+        assert body["tools"][0]["name"] == "submit_extension" and body["max_tokens"] == 16000
         return httpx.Response(200, json={"content": [{"type": "tool_use", "id": "t1", "name": "submit_extension",
                                                       "input": {"summary": "A countdown widget.", "files": next(it)}}]})
     upstream.on("api.anthropic.com", handler)
