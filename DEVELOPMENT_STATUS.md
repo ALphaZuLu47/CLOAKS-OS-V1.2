@@ -105,12 +105,13 @@ Nothing below is described as working unless it was run. "Tested" says where.
 
 | Area | State |
 |---|---|
-| Phone pairing (one-time QR code, 10 minutes, rate-limited), phone-only server on 127.0.0.1:8472 | Done, tested. Phones can't unlock doors, pair radios or change settings |
+| Phone pairing (one-time QR code, 10 minutes, rate-limited), phone-only server on 127.0.0.1:8472 | Done, tested. Phones can't pair radios or change settings; unlocking must be allowed per phone and needs a PIN |
 | Tasks from the phone: lists, assignees, sync with the screen | Done, tested |
 | Push notifications (Web Push, VAPID, aes128gcm) for finished tasks, new tasks for you, CLOAK alerts, leak/smoke/door alerts | Done, tested end to end by decrypting with the phone's keys against a fake push service. Not yet sent through Apple's or Google's real push service |
 | Phone app (installable web app, iPhone and Android), offline queue, install guides, demo mode | Done, click-tested in jsdom as iPhone and Android. Not yet installed on a real phone |
 | Settings › Phones: scan-to-install code, connect-a-phone code, connected phones, test push, remote address | Done; renders with no QML warnings; the QR code decodes to the right link |
-| Remote access: Cloudflare Tunnel and Tailscale setup scripts (phone server only) | Written, syntax-checked. NOT run |
+| CLOAK Link: phones from anywhere with nothing to set up (`services/cloak/link`, end-to-end encrypted through public relays) | Done. Tested with misbehaving relays, and with a real browser over the real relays. Not yet tried on a real iPhone or Android phone |
+| Optional own address: Cloudflare Tunnel and Tailscale setup scripts (phone server only) | Written, syntax-checked. NOT run |
 | Display: automatic resolution and size from the screen's EDID, manual resolution/size/rotation/text size, 15-second confirm-or-undo | Done, tested with simulated screens (4K TV, monitors, laptop, 7" panel, projector). wlr-randr on real screens NOT run |
 | Portrait screens | Real shell: dashboard drops to 2 columns and the clock shortens the date. Demo: switches to the stacked layout. Other screens not yet checked in portrait |
 | Updater (signed apt repo, snapshot and rollback) | Planned; see docs/NEXT_STEPS.md |

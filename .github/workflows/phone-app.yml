@@ -1,0 +1,47 @@
+# Publishes the phone app (services/cloak/companion) at
+#   https://alphazulu47.github.io/CLOAKS-OS-V1.2/
+# The page holds the app and nothing else: no home data, keys or addresses.
+# Once: Settings › Pages › Source: GitHub Actions.
+name: CLOAK phone app
+on:
+  push:
+    branches: [main]
+    paths: ["services/cloak/companion/**", ".github/workflows/phone-app.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: phone-app
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      pages: ${{ steps.on.outputs.pages }}
+    steps:
+      - id: on
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          on=$(gh api "repos/${{ github.repository }}" --jq .has_pages); echo "pages=$on" >> "$GITHUB_OUTPUT"
+          test "$on" = true || echo "::warning::Pages is off. Turn it on in Settings › Pages (Source: GitHub Actions), then run this again."
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -e "services[test]" noiseprotocol
+      - run: python -m pytest -q tests/test_link.py
+  publish:
+    needs: check
+    if: needs.check.outputs.pages == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.page.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: services/cloak/companion }
+      - id: page
+        uses: actions/deploy-pages@v4

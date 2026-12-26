@@ -1,0 +1,2 @@
+secp256k1.js  noble-secp256k1 3.3.0, (c) 2019 Paul Miller, MIT License. https://github.com/paulmillr/noble-secp256k1
+jsqr.js       jsQR 1.4.0, (c) Cosmo Wolfe, Apache License 2.0. https://github.com/cozmo/jsQR

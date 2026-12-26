@@ -1,16 +1,18 @@
 """Phones: the CLOAK phone app, pairing, and push notifications.
 
 How it fits together
-* The phone app is a web app served by cloakd at /app on its own small server
-  (127.0.0.1:8472, see create_companion_app). That server carries only the phone
-  API: tasks, lists, notifications, weather, and home controls. Nothing else of
-  CLOAK is reachable through it.
-* To use the app away from home, a Cloudflare Tunnel or Tailscale (os/remote-access)
-  publishes that one port over HTTPS. The home router stays closed.
+* The phone app is a web app (companion/). It is published at APP_URL, a page that holds
+  only the app, and reaches this CLOAK from anywhere through the encrypted link in
+  link/hub.py. There is nothing to set up: no account, no server, no router changes.
+* Phones can only use the phone API below (create_companion_app): tasks, lists,
+  notifications, weather, and home controls. Nothing else of CLOAK is reachable.
 * A phone joins by scanning a one-time QR code shown on the CLOAK screen (valid 10
-  minutes, single use). It gets its own token, limited to PHONE_SCOPES: it can't
-  unlock doors, change settings, manage people or build features. Removing the phone
-  in Settings revokes it at once.
+  minutes, single use) and being allowed on that screen. It has its own permissions,
+  limited to PHONE_SCOPES: it can't change settings, manage people or build features, and
+  can only unlock doors if that was allowed for it, with the person's PIN each time.
+  Removing the phone in Settings cuts it off at once.
+* For people who prefer their own address, a Cloudflare Tunnel or Tailscale
+  (os/remote-access) can publish the same app and API from 127.0.0.1:8472 instead.
 * Notifications use standard Web Push (RFC 8030/8291/8292): CLOAK encrypts each
   message for the phone and hands it to Apple's or Google's push service, so it
   arrives over cellular too. Only the encrypted payload passes through them.
@@ -41,6 +43,10 @@ log = logging.getLogger("cloak.phones")
 PHONE_SCOPES = {"pim:read", "pim:write", "notify:read", "notify:write", "home:read", "home:control",
                 "weather:read", "system:read"}
 PAIR_TTL = 600
+# The app's own page (GitHub Pages, .github/workflows/phone-app.yml): the app and nothing else
+APP_URL = "https://alphazulu47.github.io/CLOAKS-OS-V1.2/"
+# Push messages only ever go to the phone makers' own services
+PUSH_HOSTS = ("push.apple.com", "fcm.googleapis.com", "push.services.mozilla.com", "notify.windows.com")
 TOKEN_TTL = 10 * 365 * 24 * 3600
 VAULT_KEY = "phones.vapid_private_pem"
 DEFAULT_PREFS = {"cloak": True, "tasks_done": True, "tasks_assigned": True, "home_alerts": True}
@@ -120,6 +126,8 @@ class Phones:
     # ---- where phones reach CLOAK ----------------------------------------
     def public_url(self) -> dict:
         s = self.core.modules["settings"]
+        if s.get("phones.away"):
+            return {"url": APP_URL.rstrip("/"), "via": "link", "away": True}
         url = (s.get("phones.public_url") or "").rstrip("/")
         if url:
             return {"url": url, "via": "cloudflare" if "trycloudflare" not in url else "quick-tunnel", "away": True}
@@ -140,6 +148,11 @@ class Phones:
 
     # ---- pairing ---------------------------------------------------------
     def start_pairing(self, user_id: int) -> dict:
+        link = self.core.modules["link"]
+        if link.on:
+            c = link.start_pairing(user_id)
+            url = f"{APP_URL}#pair={c['raw']}"
+            return {"secret": c["code"], "link": url, "expires_in": c["expires_in"], "access": self.public_url(), "qr_svg": qr_svg(url)}
         secret = secrets.token_urlsafe(24)
         now = time.time()
         self.core.storage.execute("DELETE FROM phone_pairings WHERE expires_at < ?", (now,))
@@ -163,12 +176,17 @@ class Phones:
         if not row or row["expires_at"] < time.time():
             raise HTTPException(401, "That code has expired or was already used. Show a new one on CLOAK.")
         self.core.storage.execute("DELETE FROM phone_pairings WHERE secret_hash=?", (_hash(secret),))
-        pid = self.core.storage.execute("INSERT INTO phones (user_id, name, platform, prefs) VALUES (?,?,?,?)",
-                                        (row["user_id"], name.strip()[:40] or "Phone", platform[:20], json.dumps(DEFAULT_PREFS)))
+        pid = self.add(row["user_id"], name, platform)
         token = self.core.identity.issue_token(row["user_id"], label=f"phone:{pid}", scopes=PHONE_SCOPES, ttl=TOKEN_TTL)
         user = self.core.storage.one("SELECT id, name, role FROM users WHERE id=?", (row["user_id"],))
         self.core.bus.publish("phones.paired", {"id": pid, "user_id": row["user_id"], "name": name})
         return {"token": token, "phone_id": pid, "user": user}
+
+    def add(self, user_id: int, name: str, platform: str) -> int:
+        # Never reuse a removed phone's number: its key is kept a while so it can be told to erase itself
+        pid = self.core.storage.one("SELECT max(ifnull((SELECT max(id) FROM phones),0), ifnull((SELECT max(phone_id) FROM link_removed),0))+1 AS n")["n"]
+        return self.core.storage.execute("INSERT INTO phones (id, user_id, name, platform, prefs) VALUES (?,?,?,?,?)",
+                                         (pid, user_id, name.strip()[:40] or "Phone", platform[:20], json.dumps(DEFAULT_PREFS)))
 
     def phone_of(self, p: Principal) -> dict:
         m = re.fullmatch(r"phone:(\d+)", p.label or "")
@@ -181,6 +199,7 @@ class Phones:
         self.core.storage.execute("UPDATE phones SET last_seen=datetime('now','localtime') WHERE id=?", (phone_id,))
 
     def list(self, user_id: int | None = None) -> list[dict]:
+        away = self.core.modules["link"].info()
         rows = self.core.storage.query(
             "SELECT p.*, u.name AS user_name, (SELECT COUNT(*) FROM push_subs s WHERE s.phone_id=p.id) AS push "
             "FROM phones p JOIN users u ON u.id=p.user_id" + (" WHERE p.user_id=?" if user_id else "") + " ORDER BY p.id",
@@ -188,16 +207,18 @@ class Phones:
         for r in rows:
             r["prefs"] = {**DEFAULT_PREFS, **json.loads(r["prefs"])}
             r["push"] = bool(r["push"])
+            r.update({"away": False, "can_unlock": False, **away.get(r["id"], {})})
         return rows
 
     def remove(self, phone_id: int) -> None:
+        self.core.modules["link"].forget(phone_id)
         self.core.storage.execute("DELETE FROM push_subs WHERE phone_id=?", (phone_id,))
         self.core.storage.execute("DELETE FROM tokens WHERE label=?", (f"phone:{phone_id}",))
         self.core.storage.execute("DELETE FROM phones WHERE id=?", (phone_id,))
 
     def subscribe(self, phone_id: int, endpoint: str, p256dh: str, auth: str) -> None:
         u = urlparse(endpoint)
-        if u.scheme != "https" or not u.hostname:
+        if u.scheme != "https" or not u.hostname or not any(u.hostname == h or u.hostname.endswith("." + h) for h in PUSH_HOSTS):
             raise HTTPException(422, "Not a push endpoint")
         if len(unb64u(p256dh)) != 65 or len(unb64u(auth)) != 16:
             raise HTTPException(422, "Bad push keys")
@@ -223,7 +244,7 @@ class Phones:
         body = self.encrypt(sub, json.dumps(message).encode())
         u = urlparse(sub["endpoint"])
         auth = self.vapid().sign({"aud": f"{u.scheme}://{u.netloc}", "exp": int(time.time()) + 12 * 3600,
-                                  "sub": "mailto:cloak@localhost"})
+                                  "sub": "https://" + urlparse(APP_URL).netloc})
         headers = {"TTL": str(ttl), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
                    "Urgency": urgency, "Authorization": auth["Authorization"]}
         try:
@@ -314,7 +335,7 @@ def _phones(core: Core) -> Phones:
 
 
 @router.post("/pair")
-def start_pairing(p: Principal = Depends(require("pim:read")), core: Core = Depends(get_core)):
+async def start_pairing(p: Principal = Depends(require("pim:read")), core: Core = Depends(get_core)):
     if (p.label or "").startswith("phone:"):
         raise HTTPException(403, "Add phones from the CLOAK screen")
     return _phones(core).start_pairing(p.user_id)
@@ -324,18 +345,62 @@ def start_pairing(p: Principal = Depends(require("pim:read")), core: Core = Depe
 def app_link(p: Principal = Depends(require("pim:read")), core: Core = Depends(get_core)):
     """A QR code anyone in the household can scan to open (and install) the phone app."""
     pub = _phones(core).public_url()
-    url = f"{pub['url']}/app/" if pub["url"] else ""
+    url = APP_URL if pub["via"] == "link" else f"{pub['url']}/app/" if pub["url"] else ""
     return {"url": url, "access": pub, "qr_svg": qr_svg(url) if url else ""}
 
 
 @router.get("")
-def list_phones(p: Principal = Depends(require("pim:read")), core: Core = Depends(get_core)):
+async def list_phones(p: Principal = Depends(require("pim:read")), core: Core = Depends(get_core)):
     ph = _phones(core)
-    return {"phones": ph.list(None if p.can("users:admin") else p.user_id), "access": ph.public_url()}
+    link, who = core.modules["link"], None if p.can("users:admin") else p.user_id
+    return {"phones": ph.list(who), "access": ph.public_url(), "link": link.status(), "asking": link.asking(who)}
+
+
+class AnswerIn(BaseModel):
+    allow: bool
+
+
+def _on_screen(p: Principal) -> None:
+    if (p.label or "").startswith("phone:"):
+        raise HTTPException(403, "Do this on the CLOAK screen")
+
+
+@router.post("/asking/{ask_id}")
+async def answer_phone(ask_id: str, body: AnswerIn, p: Principal = Depends(require("pim:read")), core: Core = Depends(get_core)):
+    """Let a phone that scanned the code in, or turn it away."""
+    _on_screen(p)
+    try:
+        return core.modules["link"].answer(ask_id, body.allow, p)
+    except LookupError as e:
+        raise HTTPException(404, str(e.args[0])) from None
+    except PermissionError as e:
+        raise HTTPException(403, str(e)) from None
+
+
+class UnlockIn(BaseModel):
+    can_unlock: bool
+    pin: str = Field("", max_length=8)
+
+
+@router.patch("/{phone_id}")
+async def edit_phone(phone_id: int, body: UnlockIn, p: Principal = Depends(require("pim:read")), core: Core = Depends(get_core)):
+    """Whether this phone may unlock doors and open garage doors. Allowing it needs an owner's PIN."""
+    _on_screen(p)
+    if not p.can("users:admin"):
+        raise HTTPException(403, "Only an owner can change this")
+    if phone_id not in core.modules["link"].info():
+        raise HTTPException(404, "No such phone")
+    if body.can_unlock:
+        try:
+            core.identity.verify_pin(p.user_id, body.pin)
+        except AuthError as e:
+            raise HTTPException(e.status, str(e)) from None
+    core.modules["link"].set_unlock(phone_id, body.can_unlock)
+    return {"ok": True}
 
 
 @router.delete("/{phone_id}", status_code=204)
-def remove_phone(phone_id: int, p: Principal = Depends(require("pim:read")), core: Core = Depends(get_core)):
+async def remove_phone(phone_id: int, p: Principal = Depends(require("pim:read")), core: Core = Depends(get_core)):
     row = core.storage.one("SELECT user_id FROM phones WHERE id=?", (phone_id,))
     if not row:
         raise HTTPException(404, "No such phone")
@@ -421,7 +486,7 @@ async def companion_test(request: Request, p: Principal = Depends(phone_principa
 
 
 @companion.post("/signout")
-def signout(request: Request, p: Principal = Depends(phone_principal), core: Core = Depends(get_core)):
+async def signout(request: Request, p: Principal = Depends(phone_principal), core: Core = Depends(get_core)):
     _phones(core).remove(request.state.phone["id"])
     return {"ok": True}
 
@@ -455,7 +520,7 @@ def create_companion_app(core: Core):
                 core.modules["phones"].phone_of(p)
             except (AuthError, HTTPException):
                 from fastapi.responses import JSONResponse
-                return JSONResponse({"detail": "Pair this phone with CLOAK first"}, status_code=401)
+                return JSONResponse({"detail": "Pair this phone with CLOAK first"}, status_code=401, headers={"X-Cloak-Signed-Out": "1"})
         resp = await call_next(request)
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "no-referrer")

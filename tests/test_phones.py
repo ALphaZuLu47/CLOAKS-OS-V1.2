@@ -50,7 +50,7 @@ class PhoneKeys:
 
 
 class PushService:
-    def __init__(self, upstream, host="push.example.com", status=201):
+    def __init__(self, upstream, host="web.push.apple.com", status=201):
         self.got, self.status = [], status
         upstream.on(host, self)
 
@@ -134,7 +134,7 @@ def test_push_notifications_end_to_end(client, owner, phone_client, upstream):
     service = PushService(upstream)
     keys = PhoneKeys()
     _, tok = pair(client, phone_client)
-    assert phone_client.post("/api/v1/companion/push", json=keys.sub("https://push.example.com/send/abc"), headers=tok).json() == {"ok": True}
+    assert phone_client.post("/api/v1/companion/push", json=keys.sub("https://web.push.apple.com/send/abc"), headers=tok).json() == {"ok": True}
 
     # Jo finishes a task Alex made: Alex's phone hears about it
     jo_h = as_user(client, "Jo", "adult")
@@ -177,7 +177,7 @@ def test_push_rejects_bad_subscriptions(client, owner, phone_client):
     keys = PhoneKeys()
     bad = keys.sub("http://insecure.example.com/x")
     assert phone_client.post("/api/v1/companion/push", json=bad, headers=tok).status_code == 422
-    short = keys.sub("https://push.example.com/x")
+    short = keys.sub("https://web.push.apple.com/x")
     short["keys"]["auth"] = "AAAA"
     assert phone_client.post("/api/v1/companion/push", json=short, headers=tok).status_code == 422
 

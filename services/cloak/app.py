@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .common.auth import AuthError
 from .common.config import Config
 from .core import Core
+from .link.hub import Link
 from .modules import apps, assistant, developer, home, identity, installer, media, notify, phones, pim, store, system, updates, weather
 from .version import VERSION
 
@@ -31,6 +32,7 @@ def create_app(config: Config, transport: httpx.AsyncBaseTransport | None = None
     core.modules["media"] = media.Media(core)
     core.modules["home"] = home.Home(core, adapters=None if start_background else [])
     core.modules["phones"] = phones.Phones(core)
+    core.modules["link"] = Link(core)
     core.modules["updates"] = updates.Updates(core)
     core.modules["store"] = store.Store(core)
     core.modules["install"] = installer.Install(core)
@@ -43,6 +45,7 @@ def create_app(config: Config, transport: httpx.AsyncBaseTransport | None = None
                      asyncio.create_task(core.modules["notify"].run(), name="notify")]
             await core.modules["home"].start()
             tasks.append(asyncio.create_task(core.modules["phones"].run(), name="phones"))
+            tasks.append(asyncio.create_task(core.modules["link"].run(), name="link"))
             tasks.append(asyncio.create_task(core.modules["updates"].run(), name="updates"))
             tasks.append(asyncio.create_task(core.modules["install"].watch(), name="install"))
             tasks.append(asyncio.create_task(core.modules["store"].run(), name="store"))

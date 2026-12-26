@@ -74,6 +74,8 @@ MIGRATIONS = [
 ]
 
 AUTOMATION = Principal(user_id=0, name="Automation", role="owner", scopes=set(ROLES["owner"]))
+# Covers that are a way into the house: opening them from a phone has the same rules as unlocking
+ENTRANCE_RE = re.compile(r"garage|gate|door|entrance|garaje|puerta", re.I)
 OPS = ("eq", "above", "below", "changes")
 
 
@@ -286,15 +288,10 @@ class Home:
         if clean.get("lock") == "unlocked":
             if not allow_unlock:
                 raise HomeError("Scenes and automations can lock doors but never unlock them", 403)
-            if not p.can("home:locks"):
-                raise HomeError(f"{p.name} isn't allowed to unlock doors", 403)
-            if p.user_id and not pin:
-                raise HomeError("Enter your PIN to unlock", 428)
-            if p.user_id:
-                try:
-                    self.core.identity.verify_pin(p.user_id, str(pin))
-                except AuthError as e:
-                    raise HomeError(str(e), e.status) from None
+            self._check_pin(p, pin, "unlock doors", "unlock")
+        entrance = ENTRANCE_RE.search(f"{row['name']} {row['custom_name'] or ''} {row['model']}")
+        if (p.label or "").startswith("phone:") and entrance and (clean.get("cover") == "open" or clean.get("position", 0) > 0):
+            self._check_pin(p, pin, "open this from a phone", "open this")
         if "brightness" in clean and clean["brightness"] > 0 and "power" in caps and "power" not in clean \
                 and not self.state.get(did, {}).get("power"):
             clean["power"] = True
@@ -307,6 +304,18 @@ class Home:
             raise HomeError(str(e), 502) from None
         self.core.bus.publish("home.command", {"id": did, "changes": clean, "by": p.name})
         return {"id": did, "sent": clean}
+
+    def _check_pin(self, p: Principal, pin: str | None, action: str, short: str) -> None:
+        if not p.can("home:locks"):
+            raise HomeError(f"{'This phone' if (p.label or '').startswith('phone:') else p.name} isn't allowed to {action}", 403)
+        if p.user_id and not pin:
+            raise HomeError(f"Enter your PIN to {short}", 428)
+        if p.user_id:
+            try:
+                self.core.identity.verify_pin(p.user_id, str(pin))
+            except AuthError as e:
+                # 401 would tell a phone that it was signed out; a wrong PIN isn't that
+                raise HomeError(str(e), 403 if e.status == 401 and (p.label or "").startswith("phone:") else e.status) from None
 
     def edit(self, did: str, name: str | None = None, room_id: int | None | str = "keep",
              favorite: bool | None = None) -> dict:

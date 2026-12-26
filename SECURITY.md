@@ -63,3 +63,36 @@ These are deliberate Milestone 1 limits, tracked for Milestone 2 unless noted:
 
 Until there is a public security contact, report issues privately to the repository
 owner.
+
+## Phones away from home
+
+`services/cloak/link/` lets phones reach CLOAK from anywhere. It is **off** until an owner turns it on in
+Settings › Phones.
+
+**How it connects.** CLOAK and the phone both connect outwards (WSS) to several independent public message
+relays (Nostr). No port is opened, and there is nothing at the house's address for a scanner to find.
+
+**What protects it**
+* End-to-end encryption with the Noise Protocol Framework, P-256, AES-256-GCM and SHA-256. Checked against
+  another implementation in `tests/test_link.py`. Every session has fresh keys (forward secrecy), and a random
+  shared key from pairing is mixed in as well.
+* The phone's private key is made in the phone's browser as non-extractable: the app itself can't read it.
+* Pairing needs the code on the CLOAK screen (100 random bits, 10 minutes, one use) **and** "Allow" on that
+  screen, next to a number that must match the phone's. Everyone gets an alert when a phone is added.
+* Forged, changed or repeated messages are dropped without an answer. Tested with relays that lose, repeat
+  and tamper, and by replaying everything a relay ever saw.
+* A phone reaches only the phone API, with its own limited permissions. Unlocking a door or opening a garage
+  must first be allowed for that phone with an owner's PIN on the screen, and then needs the person's PIN each
+  time; wrong PINs lock it for longer and longer. Such commands are never queued for later.
+* Removing a phone ends its access at once and tells it to erase what it had saved.
+
+**What a relay can see:** both IP addresses, times, sizes (padded) and random-looking addresses that change
+daily. Not who, what or whose home. A relay can also refuse to deliver, so five are used at once and one that
+stops delivering is replaced.
+
+**What remains**
+* The app is served from this repository's GitHub Pages, and updates from its releases. Whoever controls the
+  GitHub account could publish a harmful app. Keep two-factor sign-in on for that account.
+* An unlocked phone in someone else's hands can see the home and switch lights until it is removed (not open doors).
+* CLOAK's own keys are on its disk; see the vault note above.
+* It hasn't been audited by an outside security firm.

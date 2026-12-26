@@ -417,71 +417,102 @@ Item {
         } }
 
     Component { id: phones
-        Flickable { contentHeight: pc.height; clip: true
+        Item {
+        Flickable { anchors.fill: parent; contentHeight: pc.height; clip: true
         Column { id: pc; width: parent.width; spacing: Theme.s4
-            property var link: null
             property var pairing: null
             property int secsLeft: 0
             property var list: []
-            property var access: ({})
+            property var asking: []
+            property var link: ({ on: false, relays: 0, connected: 0 })
             function load() {
-                Api.get("/phones/app-link", function(ok, d) { if (ok) pc.link = d })
-                Api.get("/phones", function(ok, d) { if (ok) { pc.list = d.phones; pc.access = d.access } })
+                Api.get("/phones", function(ok, d) { if (!ok) return
+                    if (d.phones.length > pc.list.length && pc.asking.length) pc.pairing = null
+                    if (JSON.stringify(d.phones) !== JSON.stringify(pc.list)) pc.list = d.phones     // redrawing would interrupt a tap
+                    if (JSON.stringify(d.asking) !== JSON.stringify(pc.asking)) pc.asking = d.asking
+                    pc.link = d.link })
             }
+            function answer(id, yes) { Api.post("/phones/asking/" + id, { allow: yes }, function(ok, d) {
+                p.message = ok ? "" : d.detail; pc.pairing = null; pc.load() }) }
+            function setUnlock(id, on, pin) { Api.patch("/phones/" + id, { can_unlock: on, pin: pin }, function(ok, d) {
+                upad.reset(); if (ok) unlock.close(); else upad.error = d.detail; pc.load() }) }
             function qr(svg) { return svg ? "data:image/svg+xml;utf8," + encodeURIComponent(svg) : "" }
             Component.onCompleted: load()
+            Connections { target: Api; function onEvent(topic) { if (topic.indexOf("phones.") === 0) pc.load() } }
+            Timer { running: true; interval: 3000; repeat: true; onTriggered: pc.load() }
             Timer { running: pc.secsLeft > 0; interval: 1000; repeat: true; onTriggered: { pc.secsLeft--; if (pc.secsLeft <= 0) pc.pairing = null } }
             Heading { text: "Phones" }
-            CText { width: parent.width; wrapMode: Text.WordWrap; secondary: true
-                    text: "The CLOAK app lets you add and tick off tasks, see alerts and control your home from your phone, at home or away, and sends you notifications." }
-            Row { width: parent.width; spacing: Theme.s2
-                Rectangle { width: 10; height: 10; radius: 5; anchors.verticalCenter: parent.verticalCenter; color: pc.access.away ? Theme.good : Theme.warning }
-                CText { anchors.verticalCenter: parent.verticalCenter; width: parent.width - 30; wrapMode: Text.WordWrap
-                        text: pc.access.away ? "Phones reach CLOAK from anywhere through " + (pc.access.via === "tailscale" ? "Tailscale" : "your Cloudflare Tunnel") + " (" + pc.access.url + ")."
-                                             : "Remote access isn't set up yet, so phones can't reach CLOAK. Set up a Cloudflare Tunnel or Tailscale (see the guide in os/remote-access), then paste the address here." } }
-            Row { visible: Api.can("system:admin"); spacing: Theme.s2
-                Field { id: pu; width: 420; placeholderText: "https://cloak.yourdomain.com"; text: Api.settings["phones.public_url"] || "" }
-                CButton { text: "Save address"; onClicked: Api.setSetting("phones.public_url", pu.text, function(ok, d) { p.message = ok ? "" : d.detail; pc.load() }) } }
-            Row { width: parent.width; spacing: Theme.s5
-                Card { width: (parent.width - Theme.s5) / 2; height: 660
-                    Column { width: parent.width; spacing: Theme.s3
-                        CText { text: "Get the app"; role: "heading" }
-                        CText { text: "Anyone in the household can scan this with their phone's camera."; secondary: true; role: "small"; width: parent.width; wrapMode: Text.WordWrap }
-                        Rectangle { width: 190; height: 190; radius: 12; color: "white"; anchors.horizontalCenter: parent.horizontalCenter
-                            Image { anchors.fill: parent; anchors.margins: 10; source: pc.link ? pc.qr(pc.link.qr_svg) : ""; sourceSize: Qt.size(340, 340); smooth: false }
-                            CText { anchors.centerIn: parent; visible: !pc.link || !pc.link.url; color: "#555"; text: "Set up remote access first"; role: "small"; width: 160; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter } }
+
+            // A phone scanned the code: this is the only place it can be let in
+            Repeater { model: pc.asking
+                Rectangle { width: pc.width; height: ask.height + Theme.s5 * 2; radius: Theme.radiusCard; color: Theme.raised; border.width: 2; border.color: Theme.accent
+                    Column { id: ask; x: Theme.s5; y: Theme.s5; width: parent.width - Theme.s5 * 2; spacing: Theme.s3
+                        CText { text: "Let “" + modelData.name + "” into CLOAK as " + modelData.user_name + "?"; role: "heading"; width: parent.width; wrapMode: Text.WordWrap }
+                        CText { text: modelData.check.slice(0, 3) + " " + modelData.check.slice(3); role: "title"; font.weight: Font.DemiBold; font.letterSpacing: 3 }
+                        CText { width: parent.width; wrapMode: Text.WordWrap; secondary: true
+                                text: "Allow it only if the phone in your hand shows this same number." }
+                        Row { spacing: Theme.s3
+                            CButton { text: "Allow"; kind: "primary"; onClicked: pc.answer(modelData.id, true) }
+                            CButton { text: "Don't allow"; onClicked: pc.answer(modelData.id, false) } } } } }
+
+            Row { width: parent.width; spacing: Theme.s4
+                Column { width: parent.width - awaySwitch.width - Theme.s4; spacing: Theme.s1
+                    CText { text: "Use CLOAK on your phone, anywhere" }
+                    CText { width: parent.width; wrapMode: Text.WordWrap; secondary: true; role: "small"
+                            text: "Tasks, alerts and your home, at home or away. There is nothing to set up: no account and no router changes. Everything is encrypted between your phone and CLOAK, and only phones you allow here can connect." }
+                    Row { spacing: Theme.s2; visible: pc.link.on
+                        Rectangle { width: 10; height: 10; radius: 5; anchors.verticalCenter: parent.verticalCenter; color: pc.link.relays > 0 ? Theme.good : Theme.warning }
+                        CText { role: "small"; text: pc.link.relays > 0 ? "Ready. Reachable in " + pc.link.relays + (pc.link.relays === 1 ? " way" : " independent ways") + "."
+                                                                        : "Connecting… CLOAK needs the internet for this." } } }
+                Toggle { id: awaySwitch; objectName: "away"; enabled: Api.can("system:admin"); checked: pc.link.on
+                         onToggled: (v) => Api.setSetting("phones.away", v, function(ok, d) { p.message = ok ? "" : d.detail; pc.pairing = null; pc.load() }) } }
+
+            Card { visible: pc.link.on && pc.asking.length === 0; width: parent.width; height: Math.max(steps.height, 300) + Theme.s5 * 2
+                Row { anchors.fill: parent; spacing: Theme.s6
+                    Column { id: steps; width: parent.width - 280 - Theme.s6; spacing: Theme.s3
+                        CText { text: "Add a phone for " + (Api.me ? Api.me.name : "you"); role: "heading" }
                         Repeater { model: [
-                                { t: "iPhone", steps: ["Scan the code with the Camera and tap the link (it opens in Safari).", "Tap Share, then Add to Home Screen, then Add.", "Open CLOAK from your Home Screen and tap Allow notifications.", "Connect it to you with the code on the right."] },
-                                { t: "Android", steps: ["Scan the code with the Camera or Google Lens and open the link in Chrome.", "Tap Install app (or ⋮ › Add to Home screen).", "Open CLOAK from your Home screen and allow notifications.", "Connect it to you with the code on the right."] } ]
+                                { t: "iPhone", steps: ["Tap Show code, then scan it with the Camera and open the link in Safari.", "Tap Share, then Add to Home Screen, then Add.", "Open CLOAK from your Home Screen, tap Scan the code and scan it again.", "Tap Allow here if both numbers match."] },
+                                { t: "Android", steps: ["Tap Show code, then scan it with the Camera and open the link in Chrome.", "Tap Allow here if both numbers match.", "In the CLOAK app, open Settings and tap Install."] } ]
                             Column { width: parent.width; spacing: 2
                                 CText { text: modelData.t; role: "small"; font.weight: Font.DemiBold }
                                 Repeater { model: modelData.steps
                                     CText { width: parent.width; wrapMode: Text.WordWrap; role: "small"; secondary: true; text: (index + 1) + ".  " + modelData } } } }
                         CText { width: parent.width; wrapMode: Text.WordWrap; role: "small"; secondary: true
-                                text: "iPhone notifications need iOS 16.4 or later and only work once CLOAK is on the Home Screen." } } }
-                Card { width: (parent.width - Theme.s5) / 2; height: 660
-                    Column { width: parent.width; spacing: Theme.s3
-                        CText { text: "Connect a phone to you"; role: "heading" }
-                        CText { text: "Shows a one-time code for " + (Api.me ? Api.me.name : "you") + ". It works once and expires in 10 minutes."; secondary: true; role: "small"; width: parent.width; wrapMode: Text.WordWrap }
-                        Rectangle { width: 190; height: 190; radius: 12; color: pc.pairing ? "white" : Theme.raised; anchors.horizontalCenter: parent.horizontalCenter
-                            Image { anchors.fill: parent; anchors.margins: 10; visible: !!pc.pairing; source: pc.pairing ? pc.qr(pc.pairing.qr_svg) : ""; sourceSize: Qt.size(340, 340); smooth: false }
+                                text: "Other people add their own phones: they sign in to CLOAK as themselves first." } }
+                    Column { width: 280; spacing: Theme.s2
+                        Rectangle { width: 230; height: 230; radius: 12; color: pc.pairing ? "white" : Theme.raised; anchors.horizontalCenter: parent.horizontalCenter
+                            Image { anchors.fill: parent; anchors.margins: 10; visible: !!pc.pairing; source: pc.pairing ? pc.qr(pc.pairing.qr_svg) : ""; sourceSize: Qt.size(420, 420); smooth: false }
                             CButton { anchors.centerIn: parent; visible: !pc.pairing; text: "Show code"; kind: "primary"
                                       onClicked: Api.post("/phones/pair", {}, function(ok, d) { if (ok) { pc.pairing = d; pc.secsLeft = d.expires_in } else p.message = d.detail }) } }
+                        CText { visible: !!pc.pairing; anchors.horizontalCenter: parent.horizontalCenter; role: "small"; text: pc.pairing ? pc.pairing.secret : "" }
                         CText { visible: !!pc.pairing; anchors.horizontalCenter: parent.horizontalCenter; secondary: true; role: "small"
-                                text: "Expires in " + Math.floor(pc.secsLeft / 60) + ":" + ("0" + pc.secsLeft % 60).slice(-2) }
-                        CText { width: parent.width; wrapMode: Text.WordWrap; role: "small"; secondary: true
-                                text: "Scan it with the phone's camera, or in the CLOAK app choose \"Type the code\" and enter: " + (pc.pairing ? pc.pairing.secret : "…") } } } }
+                                text: "Works once, for " + Math.floor(pc.secsLeft / 60) + ":" + ("0" + pc.secsLeft % 60).slice(-2) } } } }
+
             CText { text: "Connected phones"; role: "heading" }
             Repeater { model: pc.list
                 ListRow { width: pc.width; icon: "bell"; clickable: false; title: modelData.name + " · " + modelData.user_name
-                          detail: (modelData.push ? "Notifications on" : "Notifications off") + (modelData.last_seen ? " · last seen " + modelData.last_seen : "")
+                          detail: (modelData.push ? "Notifications on" : "Notifications off") + (modelData.can_unlock ? " · can unlock doors with a PIN" : "") + (modelData.last_seen ? " · last seen " + modelData.last_seen : "")
                           Row { spacing: Theme.s2
                               CButton { visible: modelData.push; text: "Send test"; kind: "quiet"
                                         onClicked: Api.post("/phones/test", { phone_id: modelData.id }, function(ok, d) { p.message = ok ? "Sent to " + modelData.name : d.detail }) }
+                              CButton { visible: modelData.away && Api.can("users:admin"); text: modelData.can_unlock ? "Stop unlocking" : "Allow unlocking"; kind: "quiet"
+                                        onClicked: { if (modelData.can_unlock) pc.setUnlock(modelData.id, false, ""); else { unlock.phone = modelData; upad.reset(); unlock.open(); upad.forceActiveFocus() } } }
                               CButton { text: "Remove"; kind: "quiet"; onClicked: Api.del("/phones/" + modelData.id, function() { pc.load() }) } } } }
             CText { visible: pc.list.length === 0; text: "No phones yet."; secondary: true }
+            CText { visible: pc.list.length > 0; width: parent.width; wrapMode: Text.WordWrap; secondary: true; role: "small"
+                    text: "Lost a phone? Tap Remove and it is cut off at once." }
             Item { width: 1; height: Theme.s6 }
-        } } }
+        } }
+        Sheet { id: unlock; objectName: "unlockSheet"
+            property var phone: null
+            sheetHeight: 640
+            Column { anchors.fill: parent; spacing: Theme.s4
+                CText { text: "Let “" + (unlock.phone ? unlock.phone.name : "") + "” unlock doors?"; role: "heading" }
+                CText { width: parent.width; wrapMode: Text.WordWrap; secondary: true
+                        text: "It can then unlock doors and open garage doors, also from far away. It asks for the person's PIN every time. Enter your PIN to allow it." }
+                PinPad { id: upad; anchors.horizontalCenter: parent.horizontalCenter; onSubmitted: (pin) => pc.setUnlock(unlock.phone.id, true, pin) } } }
+        } }
 
     Component { id: updates
         Flickable { contentHeight: uc2.height; clip: true

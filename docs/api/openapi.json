@@ -4259,7 +4259,117 @@
         ]
       }
     },
+    "/api/v1/phones/asking/{ask_id}": {
+      "post": {
+        "tags": [
+          "phones"
+        ],
+        "summary": "Answer Phone",
+        "description": "Let a phone that scanned the code in, or turn it away.",
+        "operationId": "answer_phone_api_v1_phones_asking__ask_id__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ask_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ask Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/phones/{phone_id}": {
+      "patch": {
+        "tags": [
+          "phones"
+        ],
+        "summary": "Edit Phone",
+        "description": "Whether this phone may unlock doors and open garage doors. Allowing it needs an owner's PIN.",
+        "operationId": "edit_phone_api_v1_phones__phone_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "phone_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Phone Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "phones"
@@ -4608,6 +4718,19 @@
   },
   "components": {
     "schemas": {
+      "AnswerIn": {
+        "properties": {
+          "allow": {
+            "type": "boolean",
+            "title": "Allow"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allow"
+        ],
+        "title": "AnswerIn"
+      },
       "AutomationIn": {
         "properties": {
           "name": {
@@ -5437,6 +5560,25 @@
         },
         "type": "object",
         "title": "TimerIn"
+      },
+      "UnlockIn": {
+        "properties": {
+          "can_unlock": {
+            "type": "boolean",
+            "title": "Can Unlock"
+          },
+          "pin": {
+            "type": "string",
+            "maxLength": 8,
+            "title": "Pin",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "can_unlock"
+        ],
+        "title": "UnlockIn"
       },
       "UserIn": {
         "properties": {

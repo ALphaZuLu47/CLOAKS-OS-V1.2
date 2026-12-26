@@ -209,6 +209,8 @@ SETTINGS: dict[str, tuple[Any, Callable, str, Callable | None]] = {
     "assistant.model": ("auto", _model, "assistant:configure", None),
     "assistant.local_url": ("http://127.0.0.1:8471/v1", _local_url, "assistant:configure", None),
     "assistant.local_model": ("qwen3-1.7b", _model, "assistant:configure", None),
+    # Phones may connect from anywhere (link/hub.py). Off until an owner turns it on.
+    "phones.away": (False, _bool, "system:admin", None),
     "phones.public_url": ("", _public_url, "system:admin", None),
     "developer.ai_changes": (False, _bool, "users:admin", None),
 }
