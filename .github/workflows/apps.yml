@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [chrome, home-assistant, local-ai]
+        app: ${{ fromJSON(github.event_name == 'push' && '["home-assistant"]' || '["chrome","home-assistant","local-ai"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -35,9 +35,10 @@ jobs:
               home-assistant)
                 mkdir -p /run/dbus
                 cmd=$(sed -n "/^ExecStart=/,/[^\\\\]\$/p" /repo/os/overlay/etc/systemd/system/cloak-homeassistant.service | sed "s/^ExecStart=//; s/\\\\\$//" | tr "\n" " ")
+                podman info | head -60
                 (sh -c "$cmd" > /tmp/ha.log 2>&1 &)
-                for i in $(seq 60); do curl -fs http://127.0.0.1:8123/manifest.json && break; sleep 3; done
-                curl -fsS http://127.0.0.1:8123/manifest.json | head -c 300 || { tail -40 /tmp/ha.log; exit 1; }
+                for i in $(seq 60); do curl -fs http://127.0.0.1:8123/manifest.json > /tmp/m && break; sleep 3; done
+                tail -40 /tmp/ha.log; grep -q "Home Assistant" /tmp/m; head -c 300 /tmp/m
                 podman stop --time 30 cloak-homeassistant ;;
               local-ai)
                 . /etc/cloak/llm.env
@@ -45,3 +46,13 @@ jobs:
                 for i in $(seq 60); do curl -fs http://127.0.0.1:8471/v1/models && break; sleep 2; done
                 PYTHONPATH=/repo/services python3 /repo/tools/try-local-ai.py || { tail -40 /tmp/llm.log; exit 1; } ;;
             esac'
+      - name: Run Home Assistant from CLOAK's own service file
+        if: matrix.app == 'home-assistant' && !cancelled()
+        run: |
+          sudo cp os/overlay/etc/systemd/system/cloak-homeassistant.service /etc/systemd/system/
+          sudo mkdir -p /etc/cloak /var/lib/cloak-homeassistant && sudo touch /etc/cloak/homeassistant.installed
+          sudo podman pull --quiet ghcr.io/home-assistant/home-assistant:stable
+          sudo systemctl daemon-reload && sudo systemctl start cloak-homeassistant
+          for i in $(seq 60); do curl -fs http://127.0.0.1:8123/manifest.json > /tmp/m && break; sleep 3; done
+          sudo journalctl -u cloak-homeassistant --no-pager | tail -40; cat /tmp/m; grep -q "Home Assistant" /tmp/m
+          sudo systemctl stop cloak-homeassistant; systemctl is-failed cloak-homeassistant && exit 1 || true
