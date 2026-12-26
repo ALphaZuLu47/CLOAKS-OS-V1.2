@@ -264,7 +264,7 @@ class Phones:
         elif topic == "pim.task.assigned" and d.get("assigned_to"):
             await self.notify({d["assigned_to"]}, "tasks_assigned", f"New task from {self._name(d.get('by'))}", d["title"],
                               url="/app/#tasks", tag=f"task-{d['id']}")
-        elif topic == "notify.created":
+        elif topic == "notify.created" and d.get("source") != "tasks":    # tasks: only the person it's for, above
             await self.notify(None, "cloak", d.get("title", "CLOAK"), d.get("body", ""), url="/app/#alerts",
                               urgency="high" if d.get("priority") == "high" else "normal")
         elif topic == "home.device.state":

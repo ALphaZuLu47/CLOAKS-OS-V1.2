@@ -1,0 +1,20 @@
+[Unit]
+Description=Home Assistant (added from Apps › Get more apps)
+ConditionPathExists=/etc/cloak/homeassistant.installed
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+# The firewall keeps it on this device: CLOAK shows it at http://127.0.0.1:8123
+ExecStartPre=-/usr/bin/podman rm --force --ignore cloak-homeassistant
+ExecStart=/usr/bin/podman run --rm --name cloak-homeassistant --network=host \
+    -v /var/lib/cloak-homeassistant:/config -v /run/dbus:/run/dbus:ro -v /etc/localtime:/etc/localtime:ro \
+    ghcr.io/home-assistant/home-assistant:stable
+ExecStop=/usr/bin/podman stop --time 30 cloak-homeassistant
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

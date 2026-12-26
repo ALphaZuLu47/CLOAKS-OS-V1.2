@@ -33,6 +33,7 @@ while :; do
             export XDG_CURRENT_DESKTOP=CLOAK:wlroots
             export QT_IM_MODULE=
             labwc -C /usr/share/cloak/labwc
+            status=$?
             ;;
         *)
             # CLOAK HOME: the shell fills the screen and app windows (Spotify, YouTube,
@@ -41,13 +42,16 @@ while :; do
             export XDG_CURRENT_DESKTOP=CLOAK:wlroots
             export CLOAK_QML="$QML" CLOAK_SHELL_QML="$SHELL_QML"
             labwc -C /usr/share/cloak/labwc-home
+            status=$?
             ;;
     esac
-    # A compositor that dies within 5 s is crashing, not switching modes: back off,
-    # and after 5 quick failures fall back to CLOAK HOME.
-    if [ $(( $(date +%s) - started )) -lt 5 ]; then
+    ran=$(( $(date +%s) - started ))
+    # Dying within 5 s, or ending with an error within 60 s (slow PCs can take a while to
+    # crash), is a crash and not a mode switch: back off, and after 5 failures in a row fall
+    # back to CLOAK HOME.
+    if [ $ran -lt 5 ] || { [ $status -ne 0 ] && [ $ran -lt 60 ]; }; then
         fails=$((fails + 1)); crashes=$((crashes + 1)); sleep $(( fails < 5 ? fails : 5 ))
-        echo "cloak-session: the compositor stopped after $(( $(date +%s) - started )) s (crash $crashes)" >&2
+        echo "cloak-session: the compositor stopped after $ran s with status $status (crash $crashes)" >&2
         [ $crashes -eq 3 ] && [ -z "${WLR_RENDERER:-}" ] && safe_graphics
         [ $fails -ge 5 ] && echo home > "$SESSION_DIR/mode" && fails=0
     else

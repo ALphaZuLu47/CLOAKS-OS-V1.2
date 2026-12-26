@@ -55,7 +55,7 @@ set -- --arch="$ARCH" --variant=important --keyring="$KEYDIR" --components=main,
   --include="$INCLUDE" \
   --customize-hook="sh $HERE/customize.sh \"\$1\" $REPO" \
   --customize-hook="sh $HERE/board.sh \"\$1\" $BOARD" \
-  --customize-hook="[ -z '$LOCAL_AI' ] || CLOAK_ROOT=\"\$1\" sh $REPO/os/local-ai/install-local-ai.sh $LOCAL_AI" \
+  --customize-hook="[ -z '$LOCAL_AI' ] || CLOAK_ROOT=\"\$1\" sh $REPO/os/overlay/usr/lib/cloak/local-ai/install.sh $LOCAL_AI" \
   --customize-hook="[ -z '$SMART_HOME' ] || CLOAK_ROOT=\"\$1\" sh $REPO/os/smart-home/install-smart-home.sh"
 if [ -n "$EXTRA_SOURCES" ]; then
   # trusted while building (--keyring) and afterwards on the device (trusted.gpg.d)

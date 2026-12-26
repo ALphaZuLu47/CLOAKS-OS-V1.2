@@ -16,12 +16,26 @@ Item {
     readonly property real colW: (dash.width - gap * (cols - 1)) / cols
 
     readonly property var appFor: ({ weather: "cloak.weather", calendar: "cloak.calendar", tasks: "cloak.tasks",
-                                     notes: "cloak.notes", timers: "cloak.timers", notifications: "", clock: "cloak.timers",
+                                     notes: "cloak.notes", timers: "cloak.timers", notifications: "cloak.notifications", clock: "cloak.timers",
                                      nowplaying: "cloak.media", media: "", podcasts: "cloak.podcasts", home: "cloak.home" })
     readonly property var allTypes: ["clock", "weather", "calendar", "tasks", "notes", "timers", "notifications", "nowplaying", "media", "podcasts", "home"]
     readonly property var labels: ({ nowplaying: "Now playing", media: "Media shortcuts", home: "Smart home" })
     readonly property var defaultLayout: [{ type: "clock", size: "w" }, { type: "home", size: "l" }, { type: "weather", size: "m" }, { type: "calendar", size: "m" },
         { type: "tasks", size: "m" }, { type: "notes", size: "m" }, { type: "timers", size: "s" }, { type: "notifications", size: "s" }]
+
+    // Every installed app, so any of them can have a widget ("app:<id>")
+    property var apps: []
+    function loadApps() { Api.get("/apps", function(ok, d) { if (ok) home.apps = d.cloak.concat(d.desktop) }) }
+    function appInfo(id) { return apps.filter(function(a) { return a.id === id })[0] || null }
+    function openFor(type) {
+        if (type.indexOf("app:") !== 0) return appFor[type] || ""
+        var a = appInfo(type.slice(4))
+        return !a ? "" : a.kind === "desktop" ? "desktop:" + a.id : a.id
+    }
+    function appsToAdd() { return apps.filter(function(a) { return !home.layout.some(function(w) { return w.type === "app:" + a.id }) }) }
+    Component.onCompleted: loadApps()
+    onEditingChanged: if (editing) loadApps()
+    Connections { target: Api; function onEvent(topic) { if (topic === "apps.changed") home.loadApps() } }
 
     function save(l) { Api.setSetting("dashboard.layout", l) }
     function removeAt(i) { var l = layout.slice(); l.splice(i, 1); save(l) }
@@ -39,7 +53,7 @@ Item {
         if (j < 0 || j >= l.length) return
         var t = l[i]; l[i] = l[j]; l[j] = t; save(l)
     }
-    function add(type) { var l = layout.slice(); l.push({ type: type, size: "m" }); save(l) }
+    function add(type) { var l = layout.slice(); l.push({ type: type, size: type.indexOf("app:") === 0 ? "s" : "m" }); save(l) }
 
     // Wallpaper: a preset gradient or an imported photo, darkened for readable text
     Rectangle {
@@ -71,7 +85,7 @@ Item {
         anchors.left: parent.left; anchors.right: parent.right
         anchors.leftMargin: Theme.s6; anchors.rightMargin: Theme.s6
         anchors.topMargin: Theme.s2; anchors.bottomMargin: Theme.s4
-        contentHeight: dash.height + (home.editing ? 96 : 0)
+        contentHeight: dash.height + (home.editing ? adder.height + Theme.s5 * 2 : 0)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         // Long-press (touch) or right-click (mouse) on empty space edits the home screen
@@ -89,17 +103,21 @@ Item {
                     property int idx: index
                     width: spec.size === "w" ? dash.width : spec.size === "l" ? home.colW * 2 + home.gap : home.colW
                     height: spec.type === "clock" ? 152 : spec.size === "s" ? 152 : 200
-                    source: spec.type.indexOf("ext:") === 0 ? "ExtensionWidget.qml" : ({ clock: "ClockWidget.qml", weather: "WeatherWidget.qml", calendar: "CalendarWidget.qml",
+                    source: spec.type.indexOf("app:") === 0 ? "AppWidget.qml" : spec.type.indexOf("ext:") === 0 ? "ExtensionWidget.qml" : ({ clock: "ClockWidget.qml", weather: "WeatherWidget.qml", calendar: "CalendarWidget.qml",
                                tasks: "TasksWidget.qml", notes: "NotesWidget.qml", timers: "TimersWidget.qml",
                                notifications: "NotificationsWidget.qml", nowplaying: "NowPlayingWidget.qml",
                                media: "MediaWidget.qml", podcasts: "PodcastsWidget.qml", home: "SmartHomeWidget.qml" })[spec.type] || "PlaceholderWidget.qml"
                     onLoaded: {
                         if (spec.type.indexOf("ext:") === 0) item.type = spec.type
+                        if (spec.type.indexOf("app:") === 0) {
+                            item.appId = spec.type.slice(4)
+                            item.app = Qt.binding(function() { return home.appInfo(slot.spec.type.slice(4)) })
+                        }
                         item.editing = Qt.binding(function() { return home.editing })
-                        item.clickable = Qt.binding(function() { return !home.editing && !!home.appFor[slot.spec.type] })
+                        item.clickable = Qt.binding(function() { return !home.editing && home.openFor(slot.spec.type) !== "" })
                         if (source.toString().indexOf("Placeholder") >= 0)
                             item.title = ({ media: "Media", home: "Smart home" })[spec.type] || spec.type
-                        item.clicked.connect(function() { home.openApp(home.appFor[slot.spec.type]) })
+                        item.clicked.connect(function() { home.openApp(home.openFor(slot.spec.type)) })
                         item.held.connect(function() { home.editing = true })
                         item.removeRequested.connect(function() { home.removeAt(slot.idx) })
                         item.resizeRequested.connect(function() { home.resizeAt(slot.idx) })
@@ -109,17 +127,31 @@ Item {
                 }
             }
         }
-        Flow {
+        Column {
+            id: adder
             visible: home.editing
             anchors.top: dash.bottom; anchors.topMargin: Theme.s5
             width: parent.width
             spacing: Theme.s3
+          Flow {
+            width: parent.width
+            spacing: Theme.s3
+            CButton { text: "Done"; kind: "primary"; onClicked: home.editing = false }
+            CButton { text: "Reset layout"; kind: "quiet"; onClicked: home.save(home.defaultLayout) }
             Repeater {
                 model: home.addable()
                 CButton { text: "+ " + modelData.label; onClicked: home.add(modelData.type) }
             }
-            CButton { text: "Reset layout"; kind: "quiet"; onClicked: home.save(home.defaultLayout) }
-            CButton { text: "Done"; kind: "primary"; onClicked: home.editing = false }
+          }
+          CText { visible: home.appsToAdd().length > 0; text: "APP WIDGETS"; role: "small"; secondary: true; font.letterSpacing: 1.2; topPadding: Theme.s2 }
+          Flow {
+            width: parent.width
+            spacing: Theme.s3
+            Repeater {
+                model: home.appsToAdd()
+                CButton { text: "+ " + modelData.name; onClicked: home.add("app:" + modelData.id) }
+            }
+          }
         }
     }
 

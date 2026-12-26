@@ -58,12 +58,22 @@ class Notifications:
         self.core.bus.publish("notify.dismissed", {"id": nid})
         return n
 
+    def task_assigned(self, d: dict) -> None:
+        names = {u["id"]: u["name"] for u in self.core.identity.list_users()}
+        if d.get("assigned_to") in names:
+            self.create("tasks", f"New task for {names[d['assigned_to']]}",
+                        f"{d.get('title', '')}\nFrom {names.get(d.get('by'), 'someone')}")
+
     async def run(self) -> None:
-        """Turn fired timers and alarms into notifications."""
-        q = self.core.bus.subscribe("pim.*.fired")
+        """Turn fired timers and alarms, and tasks given to someone, into notifications."""
+        q = self.core.bus.subscribe("pim.*")
         try:
             while True:
                 ev = await q.get()
+                if ev.topic == "pim.task.assigned":
+                    self.task_assigned(ev.data)
+                if not ev.topic.endswith(".fired"):
+                    continue
                 kind = ev.topic.split(".")[1]
                 label = ev.data.get("label") or ""
                 title = ("Timer done" if kind == "timer" else "Alarm") + (f": {label}" if label else "")

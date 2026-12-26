@@ -65,7 +65,7 @@ Nothing below is described as working unless it was run. "Tested" says where.
 
 - Building llama.cpp (`cmake` of `llama-server`) was refused by an automatic safety
   check. The source (release b13527) and model are ready; the first build should run on
-  the device with `os/local-ai/install-local-ai.sh`.
+  the device with `/usr/lib/cloak/local-ai/install.sh`.
 - Rebuilding the amd64 image after the `python3-websockets` fix was refused by an
   automatic safety check (the command also deleted the extracted test copy).
 

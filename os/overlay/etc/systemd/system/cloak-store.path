@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch for apps to install (Apps › Get more apps)
+
+[Path]
+# cloakd (unprivileged) writes requests here; cloak-store only accepts apps on its own list
+DirectoryNotEmpty=/var/lib/cloak/store/requests
+Unit=cloak-store.service
+
+[Install]
+WantedBy=multi-user.target

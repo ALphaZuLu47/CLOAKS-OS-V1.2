@@ -1,0 +1,9 @@
+[Unit]
+Description=Install an app for CLOAK
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/cloak/cloak-store
+TimeoutStartSec=4h
+PrivateTmp=yes

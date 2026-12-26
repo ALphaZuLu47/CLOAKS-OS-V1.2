@@ -1,0 +1,195 @@
+#!/usr/bin/python3
+"""Installs the extra apps CLOAK offers in Apps › Get more apps. Runs as root.
+
+cloakd (unprivileged) drops a request into /var/lib/cloak/store/requests/; cloak-store.path
+notices and starts this. It trusts nothing in the request except the name of an app from
+the fixed list below, so cloakd can never make it install or run anything else.
+
+  chrome           Google Chrome, from Google's own signed apt repository
+  home-assistant   Home Assistant's official container, run by podman, data in
+                   /var/lib/cloak-homeassistant
+  local-ai         on-device AI: llama.cpp and an open model (local-ai/install.sh)
+
+Progress goes to /var/lib/cloak/store/status.json, which cloakd shows on screen.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(os.environ.get("CLOAK_STORE_ROOT", "/"))       # tests use another root
+STATE = Path(os.environ.get("CLOAK_STORE_STATE", "/var/lib/cloak/store"))
+HERE = Path(__file__).resolve().parent
+HA_IMAGE = "ghcr.io/home-assistant/home-assistant:stable"
+HA_MARK = ROOT / "etc/cloak/homeassistant.installed"
+NEED_MB = {"chrome": 900, "home-assistant": 4500, "local-ai": 5000}
+ENV = {**os.environ, "DEBIAN_FRONTEND": "noninteractive", "HOME": "/root"}
+
+
+class StoreError(Exception):
+    pass
+
+
+def sh(*cmd, timeout=3600, check=True):
+    print("+", " ".join(cmd), flush=True)
+    r = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout, env=ENV)
+    print(r.stdout[-6000:], flush=True)
+    if check and r.returncode != 0:
+        lines = [x for x in r.stdout.strip().splitlines() if x.strip()]
+        raise StoreError((lines[-1] if lines else f"{cmd[0]} failed")[:300])
+    return r.returncode
+
+
+def write(path: Path, text: str, mode=0o644):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".cloak-")
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+
+
+def status(app: str, state: str, message: str = ""):
+    f = STATE / "status.json"
+    try:
+        all_ = json.loads(f.read_text())
+    except (OSError, ValueError):
+        all_ = {}
+    all_[app] = {"state": state, "message": message, "at": int(time.time())}
+    write(f, json.dumps(all_))
+
+
+def apt(*args):
+    # Another apt (an update, say) may be running: wait for it rather than fail
+    sh("apt-get", "-o", "DPkg::Lock::Timeout=600", "-y", *args)
+
+
+# ---------------------------------------------------------------- Google Chrome
+CHROME_LIST = ROOT / "etc/apt/sources.list.d/google-chrome.list"
+CHROME_KEY = ROOT / "usr/share/keyrings/cloak-google-chrome.asc"
+
+
+def install_chrome():
+    arch = subprocess.run(["dpkg", "--print-architecture"], text=True, capture_output=True).stdout.strip()
+    status("chrome", "installing", "Getting Google's signing key…")
+    key = urllib.request.urlopen("https://dl.google.com/linux/linux_signing_key.pub", timeout=60).read().decode()
+    if "BEGIN PGP PUBLIC KEY" not in key:
+        raise StoreError("Google's signing key didn't download properly")
+    write(CHROME_KEY, key)
+    write(CHROME_LIST, f"deb [arch={arch} signed-by=/{CHROME_KEY.relative_to(ROOT)}] https://dl.google.com/linux/chrome/deb/ stable main\n")
+    try:
+        status("chrome", "installing", "Downloading Google Chrome…")
+        apt("update")
+        apt("install", "--no-install-recommends", "google-chrome-stable")
+    except StoreError:
+        CHROME_LIST.unlink(missing_ok=True)      # don't leave a half-set-up source behind
+        raise
+    # Chrome's package sets up its own update source. Two sources for one repository with
+    # different keys make apt refuse everything, so keep only Chrome's.
+    for other in (CHROME_LIST.with_suffix(".sources"),):
+        if other.exists():
+            CHROME_LIST.unlink(missing_ok=True)
+    if sh("apt-get", "check", check=False) != 0:
+        CHROME_LIST.unlink(missing_ok=True)
+
+
+def remove_chrome():
+    apt("purge", "google-chrome-stable")
+    CHROME_LIST.unlink(missing_ok=True)
+
+
+# --------------------------------------------------------------- Home Assistant
+def install_ha():
+    status("home-assistant", "installing", "Installing the container runner…")
+    if not shutil.which("podman"):
+        apt("update")
+        apt("install", "--no-install-recommends", "podman", "crun", "ca-certificates")
+    status("home-assistant", "installing", "Downloading Home Assistant (about 600 MB)…")
+    for attempt in range(3):
+        try:
+            sh("podman", "pull", "--quiet", HA_IMAGE)
+            break
+        except StoreError:
+            if attempt == 2:
+                raise
+            time.sleep(10)
+    (ROOT / "var/lib/cloak-homeassistant").mkdir(parents=True, exist_ok=True)
+    os.chmod(ROOT / "var/lib/cloak-homeassistant", 0o700)
+    write(HA_MARK, HA_IMAGE + "\n")
+    status("home-assistant", "installing", "Starting Home Assistant…")
+    sh("systemctl", "daemon-reload")
+    sh("systemctl", "enable", "cloak-homeassistant.service")
+    sh("systemctl", "restart", "cloak-homeassistant.service")
+
+
+def remove_ha():
+    """Removes the program. Its data stays in /var/lib/cloak-homeassistant, so adding it
+    again later brings everything back."""
+    sh("systemctl", "disable", "--now", "cloak-homeassistant.service", check=False)
+    HA_MARK.unlink(missing_ok=True)
+    sh("podman", "rmi", "--force", HA_IMAGE, check=False)
+
+
+# ----------------------------------------------------------------- On-device AI
+def install_ai():
+    status("local-ai", "installing", "Building the AI engine for this computer and downloading the model (2 GB). This can take 20 minutes…")
+    sh("apt-get", "-o", "DPkg::Lock::Timeout=600", "update")
+    sh("sh", str(HERE / "local-ai" / "install.sh"), "qwen3-1.7b", timeout=3 * 3600)
+
+
+def remove_ai():
+    sh("systemctl", "disable", "--now", "cloak-llm.service", check=False)
+    shutil.rmtree(ROOT / "var/lib/cloak-llm/models", ignore_errors=True)
+
+
+ACTIONS = {("chrome", "install"): install_chrome, ("chrome", "remove"): remove_chrome,
+           ("home-assistant", "install"): install_ha, ("home-assistant", "remove"): remove_ha,
+           ("local-ai", "install"): install_ai, ("local-ai", "remove"): remove_ai}
+
+
+def run_one(app: str, action: str) -> bool:
+    fn = ACTIONS.get((app, action))
+    if fn is None:
+        print(f"refused: {app!r} {action!r}", file=sys.stderr)
+        return False
+    try:
+        status(app, "removing" if action == "remove" else "installing")
+        if action == "install":
+            free = shutil.disk_usage(ROOT).free // (1 << 20)
+            if free < NEED_MB[app]:
+                raise StoreError(f"Not enough space: this needs about {NEED_MB[app] / 1000:.1f} GB and {free / 1000:.1f} GB is free")
+        fn()
+        status(app, "removed" if action == "remove" else "installed")
+        return True
+    except (StoreError, OSError, subprocess.TimeoutExpired) as e:
+        print(f"{app} {action} failed: {e}", file=sys.stderr)
+        status(app, "failed", str(e)[:300])
+        return False
+
+
+def main() -> int:
+    q = STATE / "requests"
+    if len(sys.argv) == 3:                         # by hand: sudo cloak-store install chrome
+        return 0 if run_one(sys.argv[2], sys.argv[1]) else 1
+    while files := (sorted(q.iterdir()) if q.is_dir() else []):
+        f = files[0]
+        try:
+            req = json.loads(f.read_text()) if f.is_file() and not f.is_symlink() and f.stat().st_size < 1000 else {}
+        except (OSError, ValueError):
+            req = {}
+        try:
+            f.unlink()                             # first, so a bad request can't repeat for ever
+        except IsADirectoryError:
+            shutil.rmtree(f, ignore_errors=True)
+        if isinstance(req, dict):
+            run_one(str(req.get("app")), str(req.get("action")))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

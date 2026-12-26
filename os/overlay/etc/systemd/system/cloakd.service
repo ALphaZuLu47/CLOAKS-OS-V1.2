@@ -2,7 +2,8 @@
 Description=CLOAK core services (cloakd)
 Documentation=file:///usr/share/doc/cloak/ARCHITECTURE.md
 After=network.target
-Wants=network.target
+# Started with cloakd (rather than enabled one by one) so that an update can add them
+Wants=network.target cloak-store.path cloak-keydrop.service
 
 [Service]
 Type=exec

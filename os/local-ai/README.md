@@ -33,7 +33,7 @@ Building on the device tunes llama.cpp for the Pi 5's CPU. It needs internet onc
 3. Run, from the repository folder:
 
    ```sh
-   sudo os/local-ai/install-local-ai.sh qwen3-1.7b
+   sudo /usr/lib/cloak/local-ai/install.sh qwen3-1.7b
    ```
 
    This installs the build tools, compiles `llama-server` from llama.cpp release

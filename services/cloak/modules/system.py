@@ -68,9 +68,10 @@ def _location(v: Any) -> dict | None:
 def _layout(v: Any) -> list:
     allowed = {"clock", "weather", "calendar", "tasks", "notes", "timers", "notifications", "media", "home",
                "nowplaying", "podcasts"}
-    ext = re.compile(r"^ext:[a-z][a-z0-9-]{2,31}:[a-z][a-z0-9-]{2,31}$")  # widgets from installed extensions
-    if not isinstance(v, list) or len(v) > 24:
-        raise ValueError("must be a list of up to 24 widgets")
+    # widgets from installed extensions, and a shortcut widget for any installed app
+    ext = re.compile(r"^(ext:[a-z][a-z0-9-]{2,31}:[a-z][a-z0-9-]{2,31}|app:[\w.+-]{1,120})$")
+    if not isinstance(v, list) or len(v) > 48:
+        raise ValueError("must be a list of up to 48 widgets")
     out = []
     for w in v:
         if not isinstance(w, dict) or (w.get("type") not in allowed and not ext.match(str(w.get("type", "")))):
@@ -147,6 +148,7 @@ def _model(v: Any) -> str:
     return v
 
 
+DEFAULT_CHANNEL = "https://github.com/ALphaZuLu47/CLOAKS-OS-V1.2/releases/latest/download/latest.json"
 DEFAULT_LAYOUT = [
     {"type": "clock", "size": "w"},
     {"type": "home", "size": "l"},
@@ -183,7 +185,7 @@ SETTINGS: dict[str, tuple[Any, Callable, str, Callable | None]] = {
     "display.resolution": ("auto", display.validate_resolution, "system:basic", None),
     "display.scale": ("auto", display.validate_scale, "system:basic", None),
     # Updates (see modules/updates.py): where to look, and when to install
-    "updates.channel_url": ("", _upd_channel, "system:admin", None),
+    "updates.channel_url": (DEFAULT_CHANNEL, _upd_channel, "system:admin", None),
     "updates.mode": ("ask", _upd_mode, "system:admin", None),
     # On-screen keyboard: "auto" hides it while a real keyboard is connected
     "input.onscreen_keyboard": ("auto", _osk, "system:basic", None),
@@ -202,8 +204,9 @@ SETTINGS: dict[str, tuple[Any, Callable, str, Callable | None]] = {
     "appearance.wallpaper": ("none", _wallpaper, "system:basic", None),
     "appearance.wallpaper_dim": (25, _int_range(0, 80), "system:basic", None),
     "dashboard.columns": (3, _int_range(3, 4), "system:basic", None),
-    "assistant.provider": ("none", _choice("none", "local", "anthropic"), "assistant:configure", None),
-    "assistant.model": ("claude-sonnet-5-5", _model, "assistant:configure", None),
+    "assistant.provider": ("none", _choice("none", "local", "anthropic", "both"), "assistant:configure", None),
+    # "auto" picks the smallest Claude model that suits each request (assistant.MODELS)
+    "assistant.model": ("auto", _model, "assistant:configure", None),
     "assistant.local_url": ("http://127.0.0.1:8471/v1", _local_url, "assistant:configure", None),
     "assistant.local_model": ("qwen3-1.7b", _model, "assistant:configure", None),
     "phones.public_url": ("", _public_url, "system:admin", None),
@@ -240,11 +243,7 @@ class Settings:
             hw = action(value).as_dict()
             if hw["available"] and not hw["ok"]:
                 raise RuntimeError(hw.get("reason") or f"The system refused to change {key}")
-        self.core.storage.execute(
-            "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')",
-            (key, json.dumps(value)),
-        )
-        self.core.bus.publish("system.setting.changed", {"key": key, "value": value})
+        self.store(key, value)
         out = {"key": key, "value": value, "hardware": hw}
         if key in ("display.resolution", "display.scale", "display.rotation") and value != old:
             prev = {k: self.get("display." + k) for k in ("resolution", "scale", "rotation")}
@@ -253,6 +252,14 @@ class Settings:
             if token:
                 out["confirm"] = {"token": token, "seconds": display.CONFIRM_SECONDS}
         return out
+
+    def store(self, key: str, value: Any) -> None:
+        """Save a setting that has already been checked, and tell every screen."""
+        self.core.storage.execute(
+            "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')",
+            (key, json.dumps(value)),
+        )
+        self.core.bus.publish("system.setting.changed", {"key": key, "value": value})
 
     def display(self) -> display.DisplayControl:
         return display.DisplayControl(session_dir())

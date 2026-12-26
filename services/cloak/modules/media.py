@@ -29,6 +29,7 @@ from pydantic import BaseModel
 
 from ..common.auth import Principal
 from ..core import Core, get_core, require
+from . import store
 
 ITUNES_SEARCH = "https://itunes.apple.com/search"
 FEED_MAX_BYTES = 15 * 1024 * 1024
@@ -39,6 +40,8 @@ WEB_APPS = {
     "apple-music": {"name": "Apple Music", "url": "https://music.apple.com/", "needs_drm": True, "kind": "music"},
     "youtube": {"name": "YouTube", "url": "https://www.youtube.com/", "needs_drm": False, "kind": "video"},
     "chrome": {"name": "Google Chrome", "url": "https://www.google.com/", "needs_drm": False, "kind": "web"},
+    # Runs on this device (store.py); any browser can show it
+    "home-assistant": {"name": "Home Assistant", "url": "http://127.0.0.1:8123/", "needs_drm": False, "kind": "home"},
 }
 
 MIGRATIONS = [
@@ -330,7 +333,10 @@ class Media:
         out = []
         for app_id, a in WEB_APPS.items():
             ready = bool(b["chrome"]) or (not a["needs_drm"] and bool(b["chromium"]))
-            note = "" if ready else ("Needs Google Chrome (Settings › Media › Install Chrome)" if a["needs_drm"]
+            if app_id == "home-assistant" and not store.installed("home-assistant"):
+                out.append({"id": app_id, **a, "ready": False, "note": "Add Home Assistant first, in Apps › Get more apps."})
+                continue
+            note = "" if ready else ("Needs Google Chrome. Add it in Apps › Get more apps." if a["needs_drm"]
                                      else "Needs a web browser")
             out.append({"id": app_id, **a, "ready": ready, "note": note})
         return out

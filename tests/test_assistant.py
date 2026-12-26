@@ -191,3 +191,123 @@ def test_works_offline_mode_with_local_model(make_client, upstream):
         c.headers["Authorization"] = f"Bearer {tok}"
         _configure_local(c, upstream, [_msg("Hello from the device.")])
         assert c.post("/api/v1/assistant/message", json={"text": "say hi"}).json()["reply"] == "Hello from the device."
+
+
+# ---- on-device and Claude together, and choosing the Claude model --------------------
+KEY = "sk-ant-api03-abcdefghijklmnopqrstuv"
+
+
+def _both(client, upstream, local, cloud):
+    client.put("/api/v1/assistant/key", json={"api_key": KEY})
+    assert client.put("/api/v1/system/settings/assistant.provider", json={"value": "both"}).status_code == 200
+    local, cloud, asked = iter(local), iter(cloud), []
+
+    def on_cloud(req):
+        asked.append(json_body(req)["model"])
+        out = next(cloud)
+        return out if isinstance(out, httpx.Response) else httpx.Response(200, json=out)
+
+    def on_local(req):
+        asked.append("local")
+        return httpx.Response(200, json=next(local))
+    upstream.on("api.anthropic.com", on_cloud)
+    upstream.on("127.0.0.1", on_local)
+    return asked
+
+
+def _text(t):
+    return {"content": [{"type": "text", "text": t}]}
+
+
+def _call(name, args="{}"):
+    return _msg(None, [{"id": "c1", "type": "function", "function": {"name": name, "arguments": args}}])
+
+
+def _ask(client, text):
+    return client.post("/api/v1/assistant/message", json={"text": text}).json()
+
+
+def test_both_easy_question_stays_on_device(client, owner, upstream):
+    asked = _both(client, upstream, [_msg("Why did the chicken…")], [])
+    r = _ask(client, "tell me a joke")
+    assert asked == ["local"] and r["source"] == "local" and r["handed_over"] is False
+
+
+def test_both_hands_over_when_the_local_model_asks_or_gives_up(client, owner, upstream):
+    asked = _both(client, upstream, [_call("hand_over", '{"reason": "unsure"}'), _msg("I'm not sure about that.")],
+                  [_text("Canberra."), _text("1969.")])
+    r = _ask(client, "what is the capital of australia")
+    assert r["reply"] == "Canberra." and r["source"] == "cloud" and r["handed_over"] and r["answered_by"] == "Claude Haiku"
+    assert _ask(client, "when was the moon landing")["reply"] == "1969."
+    assert asked == ["local", "claude-haiku-5-5"] * 2
+
+
+def test_both_hard_request_goes_straight_to_claude(client, owner, upstream):
+    asked = _both(client, upstream, [], [_text("def f(): …"), _text("QED")])
+    _ask(client, "write a python script that renames my photos")
+    _ask(client, "prove that the algorithm is optimal, in depth")
+    assert asked == ["claude-sonnet-5-6", "claude-opus-5-6"]
+
+
+def test_both_does_not_repeat_what_was_already_done(client, owner, upstream):
+    asked = _both(client, upstream, [_call("create_note", '{"title": "Paint", "body": "blue"}'), _call("hand_over")],
+                  [_text("Noted, and here's the rest.")])
+    r = _ask(client, "jot down blue paint and then tell me about pigments")
+    assert r["reply"] == "Noted, and here's the rest." and asked == ["local", "local", "claude-haiku-5-5"]
+    sent = json_body(upstream.calls[-1])["system"]
+    assert "Do not do these again: create_note" in sent and len(client.get("/api/v1/notes").json()) == 1
+
+
+def test_both_uses_claude_when_the_device_model_is_down_and_vice_versa(client, owner, upstream):
+    _both(client, upstream, [], [_text("Hi from Claude")])
+    upstream.on("127.0.0.1", lambda req: (_ for _ in ()).throw(httpx.ConnectError("refused")))
+    assert _ask(client, "say hi")["reply"] == "Hi from Claude"
+    client.delete("/api/v1/assistant/key")
+    upstream.on("127.0.0.1", lambda req: httpx.Response(200, json=_msg("Hi from here")))
+    assert _ask(client, "write an essay about bees")["reply"] == "Hi from here"      # no key: device only
+
+
+def test_claude_moves_up_a_size_only_when_needed(client, owner, upstream):
+    asked = _both(client, upstream, [], [
+        {"content": [{"type": "tool_use", "id": "t", "name": "hand_over", "input": {}}]}, _text("Better answer"),
+        httpx.Response(529, json={}), _text("Sonnet stepped in"), httpx.Response(401, json={})])
+    client.put("/api/v1/system/settings/assistant.provider", json={"value": "anthropic"})
+    assert _ask(client, "what is a monad")["answered_by"] == "Claude Sonnet"
+    assert _ask(client, "what is a functor")["reply"] == "Sonnet stepped in"
+    assert "rejected the API key" in _ask(client, "what is a groupoid")["reply"]       # doesn't try the others
+    assert asked == ["claude-haiku-5-5", "claude-sonnet-5-6"] * 2 + ["claude-haiku-5-5"]
+
+
+def test_a_fixed_model_is_respected(client, owner, upstream):
+    asked = _both(client, upstream, [], [_text("ok")])
+    client.put("/api/v1/system/settings/assistant.provider", json={"value": "anthropic"})
+    client.put("/api/v1/system/settings/assistant.model", json={"value": "claude-opus-5-6"})
+    _ask(client, "say hi")
+    assert asked == ["claude-opus-5-6"]
+    assert "hand_over" not in {t["name"] for t in json_body(upstream.calls[-1])["tools"]}
+
+
+def test_key_is_checked_before_it_is_saved(client, owner, upstream):
+    upstream.on("api.anthropic.com", lambda req: httpx.Response(200 if req.headers["x-api-key"] == KEY else 401, json={}))
+    bad = client.put("/api/v1/assistant/key", json={"api_key": "sk-ant-wrong-key-000"})
+    assert bad.status_code == 422 and not client.get("/api/v1/assistant/config").json()["has_key"]
+    assert client.put("/api/v1/assistant/key", json={"api_key": KEY}).json() == {"has_key": True, "verified": True}
+    assert client.post("/api/v1/assistant/key/check").json()["verified"] is True
+
+
+@pytest.mark.parametrize("raw", [KEY.encode() + b"\r\n", b"\xef\xbb\xbf" + KEY.encode(), KEY.encode("utf-16"), b"my key: " + KEY.encode()])
+def test_key_from_the_usb_stick(client, owner, upstream, raw):
+    import asyncio
+    a = client.app.state.core.modules["assistant"]
+    f = client.app.state.core.config.data_dir / "claude-key.incoming"
+    f.write_bytes(raw)
+    take = lambda: asyncio.run(a.take_incoming_key())
+    assert take() == "wait" and f.exists()                    # no answer from Anthropic: keep it for later
+    upstream.on("api.anthropic.com", lambda req: httpx.Response(200 if req.headers["x-api-key"] == KEY else 401, json={}))
+    assert take() == "ok" and not f.exists() and take() == "none"
+    cfg = client.get("/api/v1/assistant/config").json()
+    assert cfg["has_key"] and cfg["provider"] == "both"
+    assert client.get("/api/v1/notifications").json()[0]["title"] == "Claude is connected"
+    f.write_text("sk-ant-api03-this-one-is-revoked-000")
+    assert take() == "bad" and not f.exists()
+    assert "doesn't work" in client.get("/api/v1/notifications").json()[0]["title"]

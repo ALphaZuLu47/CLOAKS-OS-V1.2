@@ -1170,6 +1170,26 @@
         }
       }
     },
+    "/api/v1/system/input": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Get Input",
+        "description": "Connected keyboards, mice, touchpads and touchscreens. Public: the sign-in and\nwelcome screens need it too, and it says nothing about the household.",
+        "operationId": "get_input_api_v1_system_input_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/system/display": {
       "get": {
         "tags": [
@@ -2058,6 +2078,7 @@
           "assistant"
         ],
         "summary": "Set Key",
+        "description": "Save the key, but only if Anthropic accepts it (or can't be asked right now).",
         "operationId": "set_key_api_v1_assistant_key_put",
         "requestBody": {
           "content": {
@@ -2116,6 +2137,108 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/v1/assistant/key/check": {
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Recheck Key",
+        "operationId": "recheck_key_api_v1_assistant_key_check_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/apps/store": {
+      "get": {
+        "tags": [
+          "apps"
+        ],
+        "summary": "List Store",
+        "operationId": "list_store_api_v1_apps_store_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/apps/store/{app}/{action}": {
+      "post": {
+        "tags": [
+          "apps"
+        ],
+        "summary": "Act",
+        "operationId": "act_api_v1_apps_store__app___action__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "App"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Action"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/apps": {

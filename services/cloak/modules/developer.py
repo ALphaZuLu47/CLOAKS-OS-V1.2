@@ -71,7 +71,7 @@ class Developer:
         last = None
         for attempt in range(MAX_ATTEMPTS):
             try:
-                text, calls = await provider.complete(conv, [SUBMIT], max_tokens=8000)
+                text, calls = await provider.complete(conv, [SUBMIT], max_tokens=16000)
             except ProviderError as e:
                 raise ExtensionError(str(e)) from e
             call = next((c for c in calls if c.name == "submit_extension"), None)
