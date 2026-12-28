@@ -1,0 +1,6 @@
+[Unit]
+Description=Power off or restart, asked for on the CLOAK screen
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/cloak/cloak-power

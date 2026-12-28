@@ -1,0 +1,6 @@
+#!/bin/sh
+# Desktop mode's Power menu: ask cloak-power (root) to turn off or restart.
+D=${CLOAK_SESSION_DIR:-/run/cloak/session}
+case "${1:-}" in poweroff|restart) ;; *) exit 2 ;; esac
+/usr/lib/cloak/cloak-session-end
+echo "$1" > "$D/.power.tmp" && mv "$D/.power.tmp" "$D/power"

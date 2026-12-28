@@ -1,0 +1,11 @@
+#!/bin/sh
+# Turns the device off or restarts it when the CLOAK screen asked for it. Runs as root and
+# accepts exactly these two words. The request is in /run, so it can't survive a restart.
+F=/run/cloak/session/power
+[ -f "$F" ] && [ ! -L "$F" ] || exit 0
+what=$(head -c 20 "$F")
+rm -f "$F"
+case "$what" in
+    poweroff) exec systemctl poweroff ;;
+    restart)  exec systemctl reboot ;;
+esac

@@ -24,6 +24,19 @@ safe_graphics() {
 grep -qw cloak.safe_graphics=1 /proc/cmdline && safe_graphics
 crashes=0
 
+# This service's programs run in the login session, outside the service itself, so stopping
+# or restarting the service must stop the display session too.
+wm=
+trap '[ -n "$wm" ] && kill "$wm" 2>/dev/null; exit 0' TERM INT HUP
+
+# Versions before 0.1.6 left theirs running when an update restarted this service: close it
+if pgrep -x -u "$(id -u)" labwc >/dev/null; then
+    /usr/lib/cloak/cloak-session-end
+    pkill -u "$(id -u)" -f 'cloak\.session_agent'
+    pkill -x -u "$(id -u)" labwc
+    sleep 1
+fi
+
 fails=0
 while :; do
     mode=$(cat "$SESSION_DIR/mode" 2>/dev/null || echo home)
@@ -32,8 +45,8 @@ while :; do
         desktop)
             export XDG_CURRENT_DESKTOP=CLOAK:wlroots
             export QT_IM_MODULE=
-            labwc -C /usr/share/cloak/labwc
-            status=$?
+            labwc -C /usr/share/cloak/labwc & wm=$!
+            wait "$wm"; status=$?
             ;;
         *)
             # CLOAK HOME: the shell fills the screen and app windows (Spotify, YouTube,
@@ -41,8 +54,8 @@ while :; do
             # keeps playing. See docs/adr/0004-home-session-labwc.md.
             export XDG_CURRENT_DESKTOP=CLOAK:wlroots
             export CLOAK_QML="$QML" CLOAK_SHELL_QML="$SHELL_QML"
-            labwc -C /usr/share/cloak/labwc-home
-            status=$?
+            labwc -C /usr/share/cloak/labwc-home & wm=$!
+            wait "$wm"; status=$?
             ;;
     esac
     ran=$(( $(date +%s) - started ))

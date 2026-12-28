@@ -88,12 +88,15 @@ class Store:
             raise ValueError(f"{cur['name']} is already being {'removed' if cur['state'] == 'removing' else 'installed'}")
         if action == "remove" and not cur["can_remove"]:
             raise ValueError(f"{cur['name']} can't be removed: other apps need it")
+        self._ask(app, action)
+        self.core.bus.publish("apps.changed", {"id": app})
+
+    def _ask(self, app: str, action: str) -> None:
         q = self.dir / "requests"
         q.mkdir(parents=True, exist_ok=True)
         tmp = self.dir / f".{app}.tmp"
         tmp.write_text(json.dumps({"app": app, "action": action}))
         os.replace(tmp, q / f"{app}.json")          # cloak-store.path starts the installer
-        self.core.bus.publish("apps.changed", {"id": app})
 
     # -- background ----------------------------------------------------------
     def clear_interrupted(self) -> None:
@@ -134,12 +137,18 @@ class Store:
             self.clear_interrupted()
         except OSError as e:
             log.warning("store: %s", e)
-        seen, tries, wait = self._status(), 0, 0.0
+        seen, tries, wait, tools = self._status(), 0, 0.0, 0.0
         while True:
             try:
                 now = self._status()
                 self.announce(seen, now)
                 seen = now
+                if (not shutil.which("wl-copy") and time.monotonic() >= tools and not self.core.config.offline
+                        and "tools" not in self._queued()):
+                    tools = time.monotonic() + 900
+                    r = await self.core.http.get("https://deb.debian.org/debian/dists/trixie/Release", timeout=15)
+                    if r.status_code == 200:
+                        self._ask("tools", "install")
                 if (tries < AUTO_TRIES and time.monotonic() >= wait and not self.core.config.offline
                         and self.core.identity.has_users() and not installed("chrome")
                         and next(a for a in self.list() if a["id"] == "chrome")["state"] in ("available", "failed")):

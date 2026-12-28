@@ -83,10 +83,17 @@ def test_home_assistant_appears_once_added(client, owner, tmp_path, monkeypatch)
 
 def test_agent_opens_home_assistant_only_at_its_own_address(tmp_path):
     which = lambda b: "/usr/bin/" + b if b == "chromium" else None
-    ok = build_command("home-assistant", "http://127.0.0.1:8123/", tmp_path, which)
+    ok = build_command("home-assistant", "http://127.0.0.1:8123/", which)
     assert ok and "--app=http://127.0.0.1:8123/" in ok
-    assert build_command("home-assistant", "http://192.168.1.9/", tmp_path, which) is None
-    assert build_command("youtube", "http://127.0.0.1:8123/", tmp_path, which) is None
+    assert build_command("home-assistant", "http://192.168.1.9/", which) is None
+    assert build_command("youtube", "http://127.0.0.1:8123/", which) is None
+
+
+def test_missing_tools_are_asked_for_but_are_not_an_app(client, owner, tmp_path):
+    s = client.app.state.core.modules["store"]
+    s._ask("tools", "install")
+    assert "tools" in s._queued() and "tools" not in {a["id"] for a in s.list()}
+    assert client.post("/api/v1/apps/store/tools/install").status_code == 404
 
 
 def test_app_widgets_are_allowed_in_the_layout(client, owner):

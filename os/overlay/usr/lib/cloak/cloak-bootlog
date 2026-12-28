@@ -9,6 +9,7 @@ f="$D/boot-latest.txt"
 {
   echo "CLOAK start-up report"
   cat /etc/cloak-release 2>/dev/null
+  echo "CLOAK version in use: $(cat /opt/cloak/current/python/cloak/VERSION 2>/dev/null)"
   echo "Written $(date -u '+%Y-%m-%d %H:%M:%S UTC'), $(cut -d. -f1 /proc/uptime) s after start"
   echo "Kernel: $(uname -r)   Boot options: $(cat /proc/cmdline)"
   echo
@@ -29,7 +30,11 @@ f="$D/boot-latest.txt"
   done
   for s in /sys/class/drm/card*-*; do [ -e "$s/status" ] && echo "$(basename "$s"): $(cat "$s/status")"; done
   echo
-  echo "== Session messages (this start-up)"; journalctl -b -u cloak-session.service --no-pager -o short-monotonic 2>&1 | tail -150
+  echo "== Session messages (this start-up)"; journalctl -b _UID="$(id -u cloak)" --no-pager -o short-monotonic 2>&1 | grep -v " python3\[" | tail -200
+  echo
+  echo "== Programs that crashed (this start-up)"; journalctl -b --no-pager -o short-monotonic 2>&1 | grep -iE "segfault|trap int3|general protection|SIGSEGV|SIGABRT|SIGTRAP|dumped core|Out of memory|oom-kill|cloak-chrome:" | tail -40
+  echo
+  echo "== Memory and disk"; free -m 2>&1; df -h / /run /dev/shm 2>&1
   echo
   echo "== Kernel graphics messages"; journalctl -b -k --no-pager -o short-monotonic 2>&1 | grep -iE "drm|i915|amdgpu|nouveau|nvidia|simpledrm|efifb|firmware" | tail -80
   echo

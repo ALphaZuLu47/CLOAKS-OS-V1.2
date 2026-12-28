@@ -1,0 +1,4 @@
+#!/bin/sh
+# Desktop mode: back to CLOAK HOME.
+/usr/lib/cloak/cloak-session-end
+exec cloak-mode home

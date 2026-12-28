@@ -6,7 +6,7 @@
   <keyboard>
     <keybind key="W-Return"><action name="Execute" command="foot"/></keybind>
     <keybind key="W-space"><action name="Execute" command="fuzzel"/></keybind>
-    <keybind key="W-h"><action name="Execute" command="cloak-mode home"/></keybind>
+    <keybind key="W-h"><action name="Execute" command="/usr/lib/cloak/cloak-go-home"/></keybind>
     <keybind key="A-Tab"><action name="NextWindow"/></keybind>
   </keyboard>
   <touch mapToOutput="" />

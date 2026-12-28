@@ -199,15 +199,12 @@ def test_session_agent_commands(tmp_path):
     from cloak import session_agent as sa
     only_chromium = {"chromium": "/usr/bin/chromium"}.get
     with_chrome = {"google-chrome-stable": "/usr/bin/google-chrome-stable", "chromium": "/usr/bin/chromium"}.get
-    prof = tmp_path / "profile"
-    assert sa.build_command("spotify", "https://open.spotify.com/", prof, only_chromium) is None     # needs DRM
-    yt = sa.build_command("youtube", "https://www.youtube.com/", prof, only_chromium)
-    assert yt[0] == "chromium" and "--app=https://www.youtube.com/" in yt and f"--user-data-dir={prof}" in yt
-    sp = sa.build_command("spotify", "https://open.spotify.com/", prof, with_chrome)
-    assert sp[0] == "google-chrome-stable" and sp[-1] == "--app=https://open.spotify.com/"
-    assert sa.build_command("chrome", "https://www.google.com/", prof, with_chrome)[-1] == "https://www.google.com/"
+    assert sa.build_command("spotify", "https://open.spotify.com/", only_chromium) is None     # needs DRM
+    assert sa.build_command("youtube", "https://www.youtube.com/", only_chromium) == [sa.RUNNER, "--app=https://www.youtube.com/"]
+    assert sa.build_command("spotify", "https://open.spotify.com/", with_chrome) == [sa.RUNNER, "--app=https://open.spotify.com/"]
+    assert sa.build_command("chrome", "https://www.google.com/", with_chrome) == [sa.RUNNER]     # with the tabs from last time
     # Only known apps and https URLs: a stray file can't launch anything else
-    assert sa.build_command("bash", "https://x.example/", prof, with_chrome) is None
-    assert sa.build_command("youtube", "file:///etc/passwd", prof, with_chrome) is None
-    assert sa.build_command("youtube", "javascript:alert(1)", prof, with_chrome) is None
+    assert sa.build_command("bash", "https://x.example/", with_chrome) is None
+    assert sa.build_command("youtube", "file:///etc/passwd", with_chrome) is None
+    assert sa.build_command("youtube", "javascript:alert(1)", with_chrome) is None
     assert sa.app_id_for("https://open.spotify.com/") == "chrome-open.spotify.com__-Default"

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Closes Chrome properly before the display session ends (changing mode, restarting the
+# shell), so it keeps its tabs. Without this it was cut off and looked like a crash.
+# Chrome's own lock in its profile names its main process: SingletonLock -> host-pid
+pid=$(readlink "${CLOAK_BROWSER_PROFILE:-$HOME/.config/cloak-browser}/SingletonLock" 2>/dev/null | sed 's/.*-//')
+case "$pid" in ''|*[!0-9]*) exit 0 ;; esac
+kill -TERM "$pid" 2>/dev/null || exit 0
+i=0
+while [ $i -lt 25 ] && kill -0 "$pid" 2>/dev/null; do sleep 0.2; i=$((i + 1)); done
+exit 0

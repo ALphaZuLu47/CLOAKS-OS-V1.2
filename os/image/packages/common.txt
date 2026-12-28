@@ -16,7 +16,7 @@ fonts-manrope fonts-adobe-sourcesans3 fonts-sora fonts-roboto fonts-open-sans fo
 fonts-league-spartan fonts-quicksand fonts-cantarell fonts-noto-core fonts-ebgaramond fonts-atkinson-hyperlegible
 fonts-comic-neue fonts-jetbrains-mono fonts-firacode fonts-inconsolata
 # Media: CLOAK's own audio player, media controls for every player, window focus, touch keyboard
-mpv playerctl wlrctl squeekboard qml6-module-qtquick-dialogs
+mpv playerctl wlrctl wl-clipboard squeekboard qml6-module-qtquick-dialogs
 # CLOAK DESKTOP: labwc, taskbar, launcher, browser, files, terminal, XWayland apps, Flatpak
 labwc waybar fuzzel swaybg foot chromium pcmanfm-qt xwayland flatpak adwaita-icon-theme
 # Smart home: MQTT broker for Zigbee2MQTT, Bluetooth stack, Python libraries

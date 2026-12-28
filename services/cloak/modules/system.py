@@ -11,7 +11,7 @@ import json
 import os
 import re
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
@@ -422,6 +422,26 @@ def set_mode(body: ModeIn, _: Principal = Depends(require("apps:launch")), core:
         raise HTTPException(503, f"Session control is not available here: {e.strerror}") from e
     core.bus.publish("session.mode.requested", {"mode": body.mode})
     return {"mode": body.mode}
+
+
+class PowerIn(BaseModel):
+    action: Literal["poweroff", "restart"]
+
+
+@router.post("/power", status_code=202)
+def power(body: PowerIn, p: Principal = Depends(require("system:basic")), core: Core = Depends(get_core)):
+    """Turn the device off or restart it. cloak-power (root) does it; see cloak-power.path."""
+    if (p.label or "").startswith("phone:"):
+        raise HTTPException(403, "Do this on the CLOAK screen")
+    f = session_dir() / "power"
+    try:
+        tmp = f.with_name(".power.tmp")
+        tmp.write_text(body.action + "\n")
+        tmp.replace(f)
+    except OSError as e:
+        raise HTTPException(503, "This device can't be turned off from here") from e
+    core.bus.publish("system.power", {"action": body.action})
+    return {"ok": True}
 
 
 # ---------------------------------------------------------------------------

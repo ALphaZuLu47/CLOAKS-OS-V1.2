@@ -53,17 +53,17 @@ Window {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onPointChanged: {
             var p = point.position
-            if (was.x >= 0 && Math.abs(p.x - was.x) + Math.abs(p.y - was.y) > 2) { Input.lastPointer = "mouse"; Input.mouse = true; Input.keyNav = false }
+            if (was.x >= 0 && Math.abs(p.x - was.x) + Math.abs(p.y - was.y) > 2) { Input.lastPointer = "mouse"; Input.mouse = true; Input.keyNav = false; rest.activity() }
             was = p
         }
     }
     PointHandler {
         acceptedDevices: PointerDevice.TouchScreen
-        onActiveChanged: if (active) { Input.lastPointer = "touch"; Input.keyNav = false }
+        onActiveChanged: { rest.activity(); if (active) { Input.lastPointer = "touch"; Input.keyNav = false } }
     }
     PointHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onActiveChanged: if (active) Input.keyNav = false
+        onActiveChanged: { rest.activity(); if (active) Input.keyNav = false }
     }
     // Tab and Shift+Tab move between buttons, rows and fields; focus rings show from then on
     Shortcut { sequences: ["Tab"]; onActivated: win.tabTo(true) }
@@ -104,7 +104,7 @@ Window {
         function onUnauthorized() { if (win.view === "home") win.view = "signin" }
         function onTokenChanged() { if (!Api.token && win.view === "home") win.view = "signin" }
         function onEvent(topic, data) {
-            if (topic === "notify.created" && data.priority === "high") toast.show(data.title)
+            if (topic === "notify.created" && data.priority === "high") { rest.wake(); toast.show(data.title) }
             // The session launcher restarts into the other mode once this shell exits.
             if (topic === "session.mode.requested" && data.mode === "desktop") Qt.quit()
             // Settings › Developer › "Restart CLOAK": the session launcher starts the shell again.
@@ -186,11 +186,23 @@ Window {
                 if (shell.section && item.section !== undefined) item.section = shell.section
                 if (item.openApp) item.openApp.connect(function(id) { shell.open(id) })
                 if (item.openDesktopApp) item.openDesktopApp.connect(function(id, name) { shell.switchMode("desktop", id) })
+                if (item.sleepNow) item.sleepNow.connect(function() { rest.sleep() })
                 if (item.switchToDesktop) item.switchToDesktop.connect(function() { shell.switchMode("desktop", "") })
             }
         }
         AssistantSheet { id: assistant; objectName: "assistant" }
     }
+
+    // Resting screen (Settings › Display and Settings › Power). Not while an app such as
+    // YouTube is on top: then this window isn't the active one.
+    SleepScreen {
+        id: rest
+        anchors.fill: parent
+        minutes: Api.settings && Api.settings["display.sleep_minutes"] !== undefined ? Api.settings["display.sleep_minutes"] : 0
+        allowed: win.active && win.view !== "loading"
+    }
+    Connections { target: Qt.inputMethod; function onCursorRectangleChanged() { rest.activity() } }   // typing
+    onActiveFocusItemChanged: rest.activity()
 
     Toast { id: toast }
 

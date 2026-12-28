@@ -5,6 +5,7 @@ cloakd (unprivileged) drops a request into /var/lib/cloak/store/requests/; cloak
 notices and starts this. It trusts nothing in the request except the name of an app from
 the fixed list below, so cloakd can never make it install or run anything else.
 
+  tools            wl-clipboard, so that copied text survives a change of mode
   chrome           Google Chrome, from Google's own signed apt repository
   home-assistant   Home Assistant's official container, run by podman, data in
                    /var/lib/cloak-homeassistant
@@ -27,7 +28,7 @@ STATE = Path(os.environ.get("CLOAK_STORE_STATE", "/var/lib/cloak/store"))
 HERE = Path(__file__).resolve().parent
 HA_IMAGE = "ghcr.io/home-assistant/home-assistant:stable"
 HA_MARK = ROOT / "etc/cloak/homeassistant.installed"
-NEED_MB = {"chrome": 900, "home-assistant": 4500, "local-ai": 5000}
+NEED_MB = {"tools": 50, "chrome": 900, "home-assistant": 4500, "local-ai": 5000}
 ENV = {**os.environ, "DEBIAN_FRONTEND": "noninteractive", "HOME": "/root"}
 
 
@@ -147,7 +148,15 @@ def remove_ai():
     shutil.rmtree(ROOT / "var/lib/cloak-llm/models", ignore_errors=True)
 
 
-ACTIONS = {("chrome", "install"): install_chrome, ("chrome", "remove"): remove_chrome,
+def install_tools():
+    """Small programs newer versions of CLOAK use that older images didn't include. Not an app:
+    cloakd asks for it by itself."""
+    apt("update")
+    apt("install", "--no-install-recommends", "wl-clipboard")
+
+
+ACTIONS = {("tools", "install"): install_tools,
+           ("chrome", "install"): install_chrome, ("chrome", "remove"): remove_chrome,
            ("home-assistant", "install"): install_ha, ("home-assistant", "remove"): remove_ha,
            ("local-ai", "install"): install_ai, ("local-ai", "remove"): remove_ai}
 

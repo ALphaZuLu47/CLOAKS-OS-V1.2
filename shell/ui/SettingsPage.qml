@@ -7,6 +7,7 @@ import "../client"
 Item {
     id: p
     signal back()
+    signal sleepNow()
     signal switchToDesktop()
     property string section: "appearance"
     // Development: "--section=assistant" opens a section directly.
@@ -33,7 +34,7 @@ Item {
         { id: "network", name: "Wi-Fi", icon: "wifi" }, { id: "time", name: "Date and time", icon: "clock" },
         { id: "weather", name: "Weather", icon: "location" }, { id: "assistant", name: "Assistant", icon: "assistant" },
         { id: "users", name: "Household", icon: "user" }, { id: "phones", name: "Phones", icon: "bell" }, { id: "updates", name: "Updates", icon: "download" }, { id: "developer", name: "Developer", icon: "apps" },
-        { id: "about", name: "About CLOAK", icon: "info" } ])
+        { id: "power", name: "Power", icon: "power" }, { id: "about", name: "About CLOAK", icon: "info" } ])
 
     Rectangle { anchors.fill: parent; color: Theme.background }
     PageHeader { id: hdr; title: "Settings"; onBack: p.back(); x: Theme.s6; width: parent.width - Theme.s6 * 2
@@ -54,7 +55,7 @@ Item {
         anchors.right: parent.right; anchors.rightMargin: Theme.s6; anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.s6
         Loader { id: body; anchors.fill: parent; anchors.bottomMargin: 32
                  sourceComponent: ({ appearance: appearance, display: display, sound: sound, network: network, time: time, weather: weather,
-                                     assistant: assistant, users: users, phones: phones, updates: updates, install: install, input: inputPage, developer: developer, about: about })[p.section] }
+                                     assistant: assistant, users: users, phones: phones, updates: updates, install: install, input: inputPage, developer: developer, power: power, about: about })[p.section] }
         CText { anchors.bottom: parent.bottom; text: p.message; color: Theme.warning; role: "small"; width: parent.width; wrapMode: Text.WordWrap }
     }
 
@@ -221,7 +222,7 @@ Item {
                                   onClicked: Api.setSetting("display.text_size", modelData[0]) } } } }
             SettingRow { label: "Brightness"
                 CSlider { width: 360; from: 5; to: 100; value: p.s["display.brightness"] || 80; onReleased: (v) => p.save("display.brightness", v) } }
-            SettingRow { label: "Turn screen off after"; hint: "0 keeps the screen on"
+            SettingRow { label: "Sleep after"; hint: "Shows a dim clock. Tap, click or press a key to wake"
                 Row { spacing: Theme.s2
                     Repeater { model: [0, 5, 10, 30]
                         CButton { text: modelData === 0 ? "Never" : modelData + " min"; kind: p.s["display.sleep_minutes"] === modelData ? "primary" : "secondary"
@@ -375,6 +376,7 @@ Item {
                 SettingRow { label: "API key"; hint: ac.cfg && ac.cfg.has_key ? "Saved" : "Not set"
                     Row { spacing: Theme.s2; visible: ac.owner
                         Field { id: key; width: 280; placeholderText: "Paste key"; echoMode: TextInput.Password }
+                        CButton { text: "Paste"; onClicked: { key.text = ""; key.paste() } }
                         CButton { id: saveKey; text: "Check and save"; kind: "primary"; enabled: key.text.length > 10
                             onClicked: { busy = true; Api.put("/assistant/key", { api_key: key.text }, function(ok, d) {
                                 saveKey.busy = false; if (ok) key.text = ""
@@ -712,6 +714,28 @@ Item {
                                   onClicked: pinSheet.ask("Remove " + modelData.name, "/developer/extensions/" + modelData.id + "/remove") } } } }
             CButton { visible: dc.exts.length > 0; text: "Restart CLOAK screen"; kind: "quiet"
                       onClicked: Api.post("/developer/restart-shell", {}) }
+        } }
+
+    Component { id: power
+        Column { spacing: Theme.s3
+            Heading { text: "Power" }
+            SettingRow { label: "Sleep"; hint: "Rests the screen. CLOAK keeps running, so lights, alerts and your phone still work"
+                CButton { text: "Sleep now"; onClicked: p.sleepNow() } }
+            SettingRow { label: "Restart"; hint: "Takes about a minute"
+                CButton { text: "Restart"; onClicked: { off.action = "restart"; off.open() } } }
+            SettingRow { label: "Power off"; hint: "Turn it on again with the button on the device"
+                CButton { text: "Power off"; onClicked: { off.action = "poweroff"; off.open() } } }
+            CText { width: parent.width; wrapMode: Text.WordWrap; secondary: true; role: "small"
+                    text: "While it's off, automations, reminders and the phone app don't work." }
+            Popup { id: off; objectName: "powerConfirm"; parent: Overlay.overlay; anchors.centerIn: parent; modal: true; width: 420; padding: Theme.s5
+                property string action: "poweroff"
+                background: Rectangle { color: Theme.raised; radius: Theme.radiusCard; border.width: 1; border.color: Theme.divider }
+                Column { width: parent.width; spacing: Theme.s4
+                    CText { text: off.action === "restart" ? "Restart CLOAK?" : "Power off CLOAK?"; role: "heading" }
+                    Row { spacing: Theme.s2; anchors.right: parent.right
+                        CButton { text: "Cancel"; onClicked: off.close() }
+                        CButton { objectName: "powerYes"; text: off.action === "restart" ? "Restart now" : "Turn off now"; kind: "primary"
+                                  onClicked: Api.post("/system/power", { action: off.action }, function(ok, d) { off.close(); p.message = ok ? "Goodbye…" : d.detail }) } } } }
         } }
 
     Component { id: about

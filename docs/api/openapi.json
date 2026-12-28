@@ -1460,6 +1460,51 @@
         ]
       }
     },
+    "/api/v1/system/power": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Power",
+        "description": "Turn the device off or restart it. cloak-power (root) does it; see cloak-power.path.",
+        "operationId": "power_api_v1_system_power_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PowerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/system/looks": {
       "get": {
         "tags": [
@@ -5248,6 +5293,23 @@
           "guid"
         ],
         "title": "PlayIn"
+      },
+      "PowerIn": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "poweroff",
+              "restart"
+            ],
+            "title": "Action"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "PowerIn"
       },
       "SceneIn": {
         "properties": {

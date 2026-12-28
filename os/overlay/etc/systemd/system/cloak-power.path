@@ -1,0 +1,5 @@
+[Unit]
+Description=Watch for Power off and Restart on the CLOAK screen
+
+[Path]
+PathExists=/run/cloak/session/power
