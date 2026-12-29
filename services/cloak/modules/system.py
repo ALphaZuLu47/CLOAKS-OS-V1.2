@@ -8,6 +8,7 @@ says plainly if the hardware is not available.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from pathlib import Path
@@ -222,6 +223,7 @@ class Settings:
         core.storage.migrate("system", MIGRATIONS)
         # tell the session what the screen should be (it may have restarted since)
         self.display().request(self.get("display.resolution"), self.get("display.scale"), None, self.get("display.rotation"))
+        self._tell_osk()
 
     def get(self, key: str) -> Any:
         if key not in SETTINGS:
@@ -261,7 +263,17 @@ class Settings:
             "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')",
             (key, json.dumps(value)),
         )
+        if key == "input.onscreen_keyboard":
+            self._tell_osk()
         self.core.bus.publish("system.setting.changed", {"key": key, "value": value})
+
+    def _tell_osk(self) -> None:
+        """For the session agent, which runs the keyboard for Chrome and other apps (cloak/osk.py)."""
+        try:
+            session_dir().mkdir(parents=True, exist_ok=True)
+            (session_dir() / "osk").write_text(self.get("input.onscreen_keyboard") + "\n")
+        except OSError as e:
+            log.warning("on-screen keyboard setting: %s", e)
 
     def display(self) -> display.DisplayControl:
         return display.DisplayControl(session_dir())
@@ -306,6 +318,7 @@ def session_dir() -> Path:
     return Path(os.environ.get("CLOAK_SESSION_DIR", "/run/cloak/session"))
 
 
+log = logging.getLogger("cloak.system")
 router = APIRouter(prefix="/system", tags=["system"])
 
 

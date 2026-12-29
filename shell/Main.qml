@@ -47,12 +47,16 @@ Window {
     Binding { target: Input; property: "oskSetting"; value: (Api.settings && Api.settings["input.onscreen_keyboard"]) || "auto" }
     // Whatever was used last decides: moving the mouse shows the pointer and hover
     // highlights; touching the screen hides them again.
-    // (Only real movement counts: a window gets one hover event when it opens.)
+    // (Only real movement counts: a window gets one hover event when it opens, and after every
+    // touch one that puts a "mouse" where the finger was.)
+    property real touchedAt: 0
+    property point touchedWhere: Qt.point(-1, -1)
     HoverHandler {
         property point was: Qt.point(-1, -1)
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onPointChanged: {
             var p = point.position
+            if (Date.now() - win.touchedAt < 700 || Math.abs(p.x - win.touchedWhere.x) + Math.abs(p.y - win.touchedWhere.y) < 3) { was = p; return }
             if (was.x >= 0 && Math.abs(p.x - was.x) + Math.abs(p.y - was.y) > 2) { Input.lastPointer = "mouse"; Input.mouse = true; Input.keyNav = false; rest.activity() }
             was = p
         }
@@ -122,7 +126,7 @@ Window {
     }
 
     Loader {
-        anchors.fill: parent
+        width: parent.width; height: parent.height; y: -win.lift
         active: win.view === "setup"
         sourceComponent: Onboarding { onFinished: { win.view = "home"; Api.connectEvents() } }
     }
@@ -136,7 +140,9 @@ Window {
     Item {
         id: shell
         objectName: "shell"
-        anchors.fill: parent
+        width: parent.width; height: parent.height
+        y: -win.lift
+        Behavior on y { NumberAnimation { duration: Theme.panel; easing.type: Easing.OutCubic } }
         visible: win.view === "home"
 
         Loader {
@@ -206,8 +212,45 @@ Window {
 
     Toast { id: toast }
 
+    // Typing: move the page up when the keyboard would cover the field, and close the keyboard
+    // with a tap anywhere outside the field and the keyboard, as phones do. The tap still does
+    // what it normally does, and scrolling doesn't count.
+    readonly property bool typing: Qt.inputMethod.visible && Input.onScreenKeyboard
+    readonly property Item typingIn: activeFocusItem && activeFocusItem.cursorRectangle !== undefined ? activeFocusItem : null
+    property real lift: 0
+    function relift() {
+        if (!typing || !typingIn) { lift = 0; return }
+        var bottom = typingIn.mapToItem(null, 0, typingIn.height).y - shell.y      // where it is without any lift
+        lift = Math.max(0, Math.min(keyboard.height, bottom + Theme.s6 - (height - keyboard.height)))
+    }
+    onTypingChanged: relift()
+    onTypingInChanged: relift()
+    // Sees every press first and lets it through. (A PointHandler on the window misses the
+    // touches that a button or a field takes for itself.)
+    MouseArea {
+        objectName: "pressWatch"
+        anchors.fill: parent; z: 999
+        onPressed: (m) => {
+            m.accepted = false
+            if (m.source !== Qt.MouseEventNotSynthesized) {
+                win.touchedAt = Date.now(); win.touchedWhere = Qt.point(m.x, m.y)
+                Input.lastPointer = "touch"; Input.keyNav = false }
+            rest.activity()
+            if (!win.typing || !win.typingIn || m.y >= keyboard.y) return
+            var f = win.typingIn, q = f.mapFromItem(null, m.x, m.y)
+            if (q.x < 0 || q.y < 0 || q.x > f.width || q.y > f.height) { away.field = f; away.restart() }
+        }
+    }
+    // A moment later, so that a button that was tapped doesn't move away under the finger
+    Timer { id: away; interval: 300
+            property Item field: null
+            onTriggered: {
+                if (!field || win.typingIn !== field) return                          // the tap went to another field
+                for (var i = field.parent; i; i = i.parent) if (i.dragging === true) return      // scrolling
+                field.focus = false; win.contentItem.forceActiveFocus() } }
+
     // On-screen keyboard for the touchscreen (Qt Virtual Keyboard). Kept out of the way
-    // while a real keyboard is connected (Settings › Keyboard and mouse can change that).
+    // while a real keyboard is used (Settings › Keyboard, mouse, touch can change that).
     InputPanel {
         id: keyboard
         objectName: "osk"

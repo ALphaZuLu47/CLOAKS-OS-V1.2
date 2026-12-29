@@ -22,6 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from ..common.auth import Principal
 from ..core import Core, get_core, require
+from ..osk import svg_icons
 
 log = logging.getLogger("cloak.store")
 HELPER = Path("/usr/lib/cloak/cloak-store")
@@ -137,17 +138,18 @@ class Store:
             self.clear_interrupted()
         except OSError as e:
             log.warning("store: %s", e)
-        seen, tries, wait, tools = self._status(), 0, 0.0, 0.0
+        seen, tries, wait, tools, asked = self._status(), 0, 0.0, 0.0, 0
         while True:
             try:
                 now = self._status()
                 self.announce(seen, now)
                 seen = now
-                if (not shutil.which("wl-copy") and time.monotonic() >= tools and not self.core.config.offline
+                if (not (shutil.which("wl-copy") and svg_icons()) and asked < 4 and time.monotonic() >= tools and not self.core.config.offline
                         and "tools" not in self._queued()):
                     tools = time.monotonic() + 900
                     r = await self.core.http.get("https://deb.debian.org/debian/dists/trixie/Release", timeout=15)
                     if r.status_code == 200:
+                        asked += 1
                         self._ask("tools", "install")
                 if (tries < AUTO_TRIES and time.monotonic() >= wait and not self.core.config.offline
                         and self.core.identity.has_users() and not installed("chrome")

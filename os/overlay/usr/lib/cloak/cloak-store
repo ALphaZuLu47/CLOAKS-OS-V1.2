@@ -5,7 +5,8 @@ cloakd (unprivileged) drops a request into /var/lib/cloak/store/requests/; cloak
 notices and starts this. It trusts nothing in the request except the name of an app from
 the fixed list below, so cloakd can never make it install or run anything else.
 
-  tools            wl-clipboard, so that copied text survives a change of mode
+  tools            wl-clipboard, so that copied text survives a change of mode, and
+                   librsvg2-common, for the icons on the on-screen keyboard
   chrome           Google Chrome, from Google's own signed apt repository
   home-assistant   Home Assistant's official container, run by podman, data in
                    /var/lib/cloak-homeassistant
@@ -152,7 +153,7 @@ def install_tools():
     """Small programs newer versions of CLOAK use that older images didn't include. Not an app:
     cloakd asks for it by itself."""
     apt("update")
-    apt("install", "--no-install-recommends", "wl-clipboard")
+    apt("install", "--no-install-recommends", "wl-clipboard", "librsvg2-common")
 
 
 ACTIONS = {("tools", "install"): install_tools,

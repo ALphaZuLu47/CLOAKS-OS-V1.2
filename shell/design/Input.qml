@@ -17,6 +17,6 @@ QtObject {
     // Pointer, hover highlights and right-click: a mouse is plugged in and was used last
     // (or it's the only way to point)
     readonly property bool pointerMode: mouse && (lastPointer === "mouse" || !touchscreen)
-    // The on-screen keyboard: off while a real keyboard is connected, unless set otherwise
-    readonly property bool onScreenKeyboard: oskSetting === "always" || (oskSetting === "auto" && !keyboard)
+    // The on-screen keyboard: when a finger was used last, or no real keyboard is connected
+    readonly property bool onScreenKeyboard: oskSetting === "always" || (oskSetting === "auto" && (!keyboard || (touchscreen && lastPointer === "touch")))
 }

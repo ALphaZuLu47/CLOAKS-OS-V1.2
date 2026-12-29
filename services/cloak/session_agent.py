@@ -31,6 +31,7 @@ from cloak.browser_profile import Profile
 from cloak.chrome import compositor_alive, profile_dir
 from cloak.clipboard import Clipboard
 from cloak.display import DisplayAgent
+from cloak.osk import OnScreenKeyboard
 
 # Home Assistant is the one app served by this device itself, so it's the one http:// address allowed
 LOCAL_URLS = {"home-assistant": "http://127.0.0.1:8123/"}
@@ -118,6 +119,7 @@ def main() -> None:
     queue = sdir / "launch"
     screens = DisplayAgent(sdir, run_cmd)   # resolution and size, see cloak/display.py
     clip = Clipboard(sdir)
+    osk = OnScreenKeyboard(sdir, run_cmd)
     if browser_for("chrome"):               # so that it's ready by the time someone opens Chrome
         threading.Thread(target=Profile(profile_dir()).prepare, daemon=True).start()
     last = 0.0
@@ -142,10 +144,12 @@ def main() -> None:
             try:
                 clip.tick()
                 share_chrome(Path.home())
+                osk.tick()
             except Exception as e:  # noqa: BLE001
                 print(f"cloak-session-agent: {e}", file=sys.stderr)
         time.sleep(0.25)
     clip.stop()
+    osk.stop()
 
 
 if __name__ == "__main__":

@@ -683,7 +683,7 @@ Item {
                 PointHandler { id: finger; acceptedDevices: PointerDevice.TouchScreen
                                onActiveChanged: if (active) { pad.count++; pad.at = point.position }
                                onPointChanged: if (active) pad.at = point.position } }
-            ChoiceRow { label: "On-screen keyboard"; hint: "Automatic shows it only when no keyboard is connected"
+            ChoiceRow { label: "On-screen keyboard"; hint: "Automatic: comes up when you tap a text field, in Chrome and other apps too. Tap outside to close it"
                 Repeater { model: [["auto", "Automatic"], ["always", "Always"], ["never", "Never"]]
                     CButton { text: modelData[1]; kind: (Api.settings["input.onscreen_keyboard"] || "auto") === modelData[0] ? "primary" : "secondary"
                               onClicked: Api.setSetting("input.onscreen_keyboard", modelData[0], function(ok, d) { p.message = ok ? "" : d.detail }) } } }
