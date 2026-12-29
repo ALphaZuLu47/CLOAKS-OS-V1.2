@@ -140,7 +140,8 @@ class Browser:
                     told += 1
                     log(x)
 
-        threading.Thread(target=read, daemon=True).start()
+        reader = threading.Thread(target=read, daemon=True)
+        reader.start()
         wait = SAVE_FIRST
         while True:
             try:
@@ -151,7 +152,7 @@ class Browser:
                     log("graphics: " + graphics(p.pid))
                 wait = SAVE_EVERY
                 self.save()
-        time.sleep(0.2)
+        reader.join(2)                      # its last words; helpers that outlive it can keep the pipe open
         return status, list(last)
 
     def save(self) -> None:
