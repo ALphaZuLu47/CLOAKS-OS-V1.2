@@ -11,7 +11,7 @@ QtObject {
     property bool mouse: false
     property bool touchscreen: false
     property string lastPointer: "touch"         // "touch" | "mouse"
-    property string oskSetting: "auto"           // Settings › Keyboard and mouse
+    property string oskSetting: "auto"           // Settings › Keyboard, mouse, touch
     property bool keyNav: false                  // Tab was used: show focus rings
 
     // Pointer, hover highlights and right-click: a mouse is plugged in and was used last

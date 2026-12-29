@@ -22,11 +22,13 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from urllib.parse import urlparse
 
-from cloak.chrome import compositor_alive
+from cloak.browser_profile import Profile
+from cloak.chrome import compositor_alive, profile_dir
 from cloak.clipboard import Clipboard
 from cloak.display import DisplayAgent
 
@@ -116,6 +118,8 @@ def main() -> None:
     queue = sdir / "launch"
     screens = DisplayAgent(sdir, run_cmd)   # resolution and size, see cloak/display.py
     clip = Clipboard(sdir)
+    if browser_for("chrome"):               # so that it's ready by the time someone opens Chrome
+        threading.Thread(target=Profile(profile_dir()).prepare, daemon=True).start()
     last = 0.0
     queue.mkdir(parents=True, exist_ok=True)
     # One agent for each display session: without this, every change of mode left one behind,

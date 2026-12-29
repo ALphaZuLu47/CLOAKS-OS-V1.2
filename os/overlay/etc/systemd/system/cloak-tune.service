@@ -1,0 +1,7 @@
+[Unit]
+Description=Keep CLOAK responsive when it runs from a USB stick or SD card
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/cloak/cloak-tune

@@ -15,7 +15,11 @@ FocusScope {
     visible: asleep
     z: 900
 
-    function activity() { if (!asleep) idle.restart() }
+    // restart() and stop() rather than a binding on running: restart() would undo the binding
+    readonly property bool counting: minutes > 0 && allowed && !asleep
+    onCountingChanged: activity()
+    onMinutesChanged: activity()
+    function activity() { if (counting) idle.restart(); else idle.stop() }
     function sleep() {
         if (asleep) return
         Qt.inputMethod.hide()
@@ -28,7 +32,6 @@ FocusScope {
     function wake() {
         if (!asleep) return
         asleep = false
-        idle.restart()
         if (before) before.forceActiveFocus()
         before = null
     }
@@ -38,7 +41,7 @@ FocusScope {
         face.y = Theme.s6 + Math.random() * Math.max(0, height - face.height - Theme.s6 * 2)
     }
 
-    Timer { id: idle; interval: Math.max(1, s.minutes) * 60000; running: s.minutes > 0 && s.allowed && !s.asleep; onTriggered: s.sleep() }
+    Timer { id: idle; interval: Math.max(1, s.minutes) * 60000; onTriggered: if (s.counting) s.sleep() }
     Timer { interval: 1000; running: s.asleep; repeat: true
             onTriggered: { var n = new Date(); if (n.getMinutes() !== s.now.getMinutes()) { s.now = n; s.move() } } }
     // The tap that chose "Sleep now" is still lifting: don't let it wake the screen again

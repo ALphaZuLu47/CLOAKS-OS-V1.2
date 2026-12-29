@@ -14,7 +14,8 @@ Request flow:
    user could do by tapping. Tools marked ``sensitive`` (deleting things) are not
    run straight away: they return a pending action the user confirms on screen.
 
-The API key lives in the encrypted vault and is never returned by any endpoint.
+The API key lives in the encrypted vault. Screens see only a hint of it (its start and last
+four characters); the whole key is returned only to the owner, on the device, with their PIN.
 """
 from __future__ import annotations
 
@@ -30,14 +31,16 @@ from typing import Any, Awaitable, Callable
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from ..common.auth import Principal
+from ..common.auth import AuthError, Principal
 from ..core import Core, get_core, require
 
 log = logging.getLogger("cloak.assistant")
 
 VAULT_KEY = "assistant.anthropic.api_key"
+WORKSPACE = "assistant.anthropic.workspace"      # only for a key that works in several workspaces
 INCOMING_KEY = "claude-key.incoming"    # left by cloak-keydrop from the USB stick
 KEY_RE = re.compile(r"sk-ant-[A-Za-z0-9_-]{16,250}")
 # Smallest, fastest and cheapest first.
@@ -592,14 +595,51 @@ class ToolCall:
     error: str | None = None   # set when the model produced arguments we can't parse
 
 
+def clean_key(text: str) -> str:
+    """A pasted key without the spaces, line breaks and invisible characters that come along."""
+    return "".join(c for c in text if c.isascii() and c.isprintable() and not c.isspace()).strip("\"'`")
+
+
+def key_hint(key: str) -> str:
+    """Enough to recognise a key by, never enough to use it: sk-ant-api03-…wXyZ."""
+    m = re.match(r"sk-ant-[a-z0-9]{2,8}-", key)
+    return f"{m.group(0) if m else key[:3]}…{key[-4:]} ({len(key)} characters)"
+
+
+def key_advice(key: str) -> str:
+    if key.startswith("sk-ant-admin"):
+        return "That's an Admin key. It manages an account but can't talk to Claude: make a normal API key."
+    if key.startswith(("sk-ant-oat", "sk-ant-ort")):
+        return "That's a sign-in token, not an API key."
+    if not key.startswith("sk-ant-"):
+        return "Claude keys start with sk-ant-, and this one doesn't."
+    return (f"Anthropic doesn't know the key CLOAK received: {key_hint(key)}. Compare it with yours: the eye button shows what was entered. "
+            "If it's the same, it has expired, or was switched off or deleted.")
+
+
+def claude_headers(key: str, workspace: str = "") -> dict[str, str]:
+    h = {"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
+    return {**h, "anthropic-workspace-id": workspace} if workspace else h
+
+
+@dataclass
+class KeyResult:
+    ok: bool | None                  # None: couldn't be checked just now
+    reason: str = ""
+    needs_workspace: bool = False
+
+    def as_dict(self) -> dict:
+        return {"verified": self.ok, "reason": self.reason, "needs_workspace": self.needs_workspace}
+
+
 class AnthropicProvider:
     """Claude via the Anthropic Messages API (cloud)."""
 
     URL = "https://api.anthropic.com/v1/messages"
     kind = "cloud"
 
-    def __init__(self, http: httpx.AsyncClient, api_key: str, model: str):
-        self.http, self.api_key, self.model = http, api_key, model
+    def __init__(self, http: httpx.AsyncClient, api_key: str, model: str, workspace: str = ""):
+        self.http, self.api_key, self.model, self.workspace = http, api_key, model, workspace
 
     @property
     def label(self) -> str:
@@ -612,7 +652,7 @@ class AnthropicProvider:
         try:
             r = await self.http.post(
                 self.URL,
-                headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                headers=claude_headers(self.api_key, self.workspace),
                 json={"model": self.model, "max_tokens": max_tokens, "system": conv["system"], "messages": conv["messages"],
                       "tools": [{"name": t.name, "description": t.description, "input_schema": t.schema} for t in tools]},
                 timeout=90 if max_tokens <= 4096 else 300,
@@ -620,7 +660,7 @@ class AnthropicProvider:
         except httpx.HTTPError as e:
             raise ProviderError(f"The AI service could not be reached ({type(e).__name__})") from e
         if r.status_code == 401:
-            raise ProviderError("The AI provider rejected the API key. Check it in Settings.")
+            raise ProviderError("Anthropic doesn't accept the saved key any more. Open Settings › Assistant and tap Test to see why.")
         if r.status_code in (404, 529):      # this model isn't offered to the account, or is swamped
             raise ModelUnavailable(f"{self.label} isn't available right now")
         if r.status_code >= 400:
@@ -778,7 +818,7 @@ class Assistant:
             return []
         chosen = self.core.modules["settings"].get("assistant.model")
         ids = [chosen] if chosen != "auto" else [m for m, _ in MODELS[level:]]
-        return [AnthropicProvider(self.core.http, key, m) for m in ids]
+        return [AnthropicProvider(self.core.http, key, m, self.core.vault.get(WORKSPACE) or "") for m in ids]
 
     def chain(self, text: str) -> list:
         """Who should try this request, in order. Each one may hand over to the next."""
@@ -805,15 +845,38 @@ class Assistant:
         return self._local() if choice in ("local", "both") else None
 
     # ---- the Claude key -----------------------------------------------------
-    async def check_key(self, key: str) -> bool | None:
-        """True: Anthropic accepts it. False: it doesn't. None: couldn't ask just now.
-        Listing the models costs nothing."""
+    async def try_key(self, key: str, workspace: str = "") -> KeyResult:
+        """Send Claude one tiny message, the way a real question goes, and say what came back.
+        It costs far less than a cent, and unlike listing models it also notices a missing
+        workspace, no credit, or a role that isn't allowed to use Claude."""
+        for model, _ in MODELS:
+            try:
+                r = await self.core.http.post(AnthropicProvider.URL, timeout=30, headers=claude_headers(key, workspace),
+                                              json={"model": model, "max_tokens": 1, "messages": [{"role": "user", "content": "Hi"}]})
+            except httpx.HTTPError:
+                return KeyResult(None, "CLOAK couldn't reach Anthropic to check it. Is it online?")
+            if r.status_code != 404 or "orkspace" in r.text:
+                break                            # 404: this model isn't offered to the account, so try the next
+        if r.status_code == 200:
+            return KeyResult(True)
         try:
-            r = await self.core.http.get("https://api.anthropic.com/v1/models?limit=1", timeout=20,
-                                         headers={"x-api-key": key, "anthropic-version": "2023-06-01"})
-        except httpx.HTTPError:
-            return None
-        return True if r.status_code == 200 else False if r.status_code in (401, 403) else None
+            said = str(r.json()["error"]["message"])[:300]
+        except (ValueError, KeyError, TypeError):
+            said = ""
+        log.warning("Claude key check: %s %s", r.status_code, said)      # never holds the key
+        answer = f" Anthropic's answer: “{said}” ({r.status_code})" if said else f" Anthropic answered with error {r.status_code}."
+        if "workspace" in said.lower():
+            return KeyResult(False, "This key works in several workspaces, so CLOAK also needs to know which one. "
+                             "Enter the workspace ID, or make a key for one workspace." + answer, needs_workspace=True)
+        if r.status_code == 401:
+            return KeyResult(False, key_advice(key) + answer)
+        if r.status_code == 403:
+            return KeyResult(False, "Anthropic knows this key but doesn't let it use Claude." + answer)
+        if r.status_code in (429, 529):
+            return KeyResult(True)               # busy, but it knows the key
+        if r.status_code == 400:
+            return KeyResult(True, "The key is right, but Claude can't answer with it yet." + answer)
+        return KeyResult(None, "Anthropic has a problem right now, so CLOAK couldn't check the key." + answer)
 
     async def take_incoming_key(self) -> str:
         """Load a key that cloak-keydrop found on the USB stick. Returns none|wait|ok|bad."""
@@ -824,17 +887,18 @@ class Assistant:
             return "none"
         text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", "ignore")
         m = KEY_RE.search(text)
-        ok = await self.check_key(m.group(0)) if m else False
-        if ok is None:
+        got = await self.try_key(m.group(0)) if m else KeyResult(False, "The file doesn't hold a key that starts with sk-ant-.")
+        if got.ok is None:
             return "wait"                    # no internet yet: try again shortly
         f.unlink(missing_ok=True)
         notify = self.core.modules["notify"]
-        if not ok:
+        if not got.ok:
             notify.create("assistant", "That Claude key doesn't work",
-                          "Anthropic didn't accept the key from the USB stick. Make a new one at console.anthropic.com, "
-                          "or enter it in Settings › Assistant.", "high")
+                          "The key from the USB stick wasn't saved. " + got.reason +
+                          (" You can do that in Settings › Assistant." if got.needs_workspace else ""), "high")
             return "bad"
         self.core.vault.put(VAULT_KEY, m.group(0))
+        self.core.vault.delete(WORKSPACE)
         s = self.core.modules["settings"]
         if s.get("assistant.provider") in ("none", "local"):
             s.store("assistant.provider", "both")
@@ -970,7 +1034,12 @@ class ConfirmIn(BaseModel):
 
 
 class KeyIn(BaseModel):
-    api_key: str = Field(min_length=10, max_length=300)
+    api_key: str = Field(min_length=10, max_length=600)
+    workspace_id: str = Field("", max_length=100)
+
+
+class PinIn(BaseModel):
+    pin: str = Field(max_length=20)
 
 
 @router.post("/message")
@@ -994,12 +1063,14 @@ def clear_history(p: Principal = Depends(require("assistant:use")), core: Core =
 
 
 @router.get("/config")
-def get_config(_: Principal = Depends(require("assistant:use")), core: Core = Depends(get_core)):
+def get_config(p: Principal = Depends(require("assistant:use")), core: Core = Depends(get_core)):
     s = core.modules["settings"]
     return {"provider": s.get("assistant.provider"), "model": s.get("assistant.model"),
             "models": [{"id": "auto", "name": "Automatic"}, *({"id": m, "name": n} for m, n in MODELS)],
             "local_url": s.get("assistant.local_url"), "local_model": s.get("assistant.local_model"),
-            "has_key": core.vault.has(VAULT_KEY), "tools": [t.name for t in TOOLS]}
+            "has_key": core.vault.has(VAULT_KEY),
+            "key_hint": key_hint(core.vault.get(VAULT_KEY)) if p.can("assistant:configure") and core.vault.has(VAULT_KEY) else "",
+            "tools": [t.name for t in TOOLS]}
 
 
 @router.get("/local/status")
@@ -1013,21 +1084,42 @@ async def local_status(_: Principal = Depends(require("assistant:use")), core: C
 @router.put("/key")
 async def set_key(body: KeyIn, _: Principal = Depends(require("assistant:configure")), core: Core = Depends(get_core)):
     """Save the key, but only if Anthropic accepts it (or can't be asked right now)."""
-    key = body.api_key.strip()
-    ok = await core.modules["assistant"].check_key(key)
-    if ok is False:
-        raise HTTPException(422, "Anthropic didn't accept that key, so it wasn't saved. Check it was copied in full.")
+    key, workspace = clean_key(body.api_key), clean_key(body.workspace_id)
+    if workspace and not re.fullmatch(r"wrkspc_[A-Za-z0-9]{8,64}", workspace):
+        raise HTTPException(422, "A workspace ID starts with wrkspc_. Find it at platform.claude.com under Settings › Workspaces.")
+    if len(key) < 10:
+        raise HTTPException(422, "That's too short to be a key.")
+    got = await core.modules["assistant"].try_key(key, workspace)
+    if got.ok is False:
+        return JSONResponse({"detail": "Not saved. " + got.reason, "needs_workspace": got.needs_workspace}, status_code=422)
     core.vault.put(VAULT_KEY, key)
-    return {"has_key": True, "verified": ok}
+    core.vault.put(WORKSPACE, workspace) if workspace else core.vault.delete(WORKSPACE)
+    return {"has_key": True, "key_hint": key_hint(key), **got.as_dict()}
 
 
 @router.post("/key/check")
 async def recheck_key(_: Principal = Depends(require("assistant:configure")), core: Core = Depends(get_core)):
     key = core.vault.get(VAULT_KEY)
-    return {"has_key": bool(key), "verified": await core.modules["assistant"].check_key(key) if key else None}
+    if not key:
+        return {"has_key": False, "verified": None, "reason": "No key is saved."}
+    return {"has_key": True, **(await core.modules["assistant"].try_key(key, core.vault.get(WORKSPACE) or "")).as_dict()}
+
+
+@router.post("/key/show")
+def show_key(body: PinIn, p: Principal = Depends(require("assistant:configure")), core: Core = Depends(get_core)):
+    """The whole saved key, for the owner at the CLOAK screen who enters their PIN. Phones don't have this route."""
+    try:
+        core.identity.verify_pin(p.user_id, body.pin)
+    except AuthError as e:
+        raise HTTPException(403 if e.status == 401 else e.status, "Wrong PIN" if e.status == 401 else str(e)) from e
+    key = core.vault.get(VAULT_KEY)
+    if not key:
+        raise HTTPException(404, "No key is saved.")
+    return JSONResponse({"api_key": key, "workspace_id": core.vault.get(WORKSPACE) or ""}, headers={"Cache-Control": "no-store"})
 
 
 @router.delete("/key")
 def delete_key(_: Principal = Depends(require("assistant:configure")), core: Core = Depends(get_core)):
     core.vault.delete(VAULT_KEY)
+    core.vault.delete(WORKSPACE)
     return {"has_key": False}

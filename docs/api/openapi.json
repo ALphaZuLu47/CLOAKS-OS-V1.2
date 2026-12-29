@@ -2208,6 +2208,51 @@
         ]
       }
     },
+    "/api/v1/assistant/key/show": {
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Show Key",
+        "description": "The whole saved key, for the owner at the CLOAK screen who enters their PIN. Phones don't have this route.",
+        "operationId": "show_key_api_v1_assistant_key_show_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cloak__modules__assistant__PinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/apps/store": {
       "get": {
         "tags": [
@@ -2557,7 +2602,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PinIn"
+                "$ref": "#/components/schemas/cloak__modules__developer__PinIn"
               }
             }
           }
@@ -2636,7 +2681,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PinIn"
+                "$ref": "#/components/schemas/cloak__modules__developer__PinIn"
               }
             }
           }
@@ -2691,7 +2736,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PinIn"
+                "$ref": "#/components/schemas/cloak__modules__developer__PinIn"
               }
             }
           }
@@ -2791,7 +2836,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PinIn"
+                "$ref": "#/components/schemas/cloak__modules__developer__PinIn"
               }
             }
           }
@@ -5032,9 +5077,15 @@
         "properties": {
           "api_key": {
             "type": "string",
-            "maxLength": 300,
+            "maxLength": 600,
             "minLength": 10,
             "title": "Api Key"
+          },
+          "workspace_id": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Workspace Id",
+            "default": ""
           }
         },
         "type": "object",
@@ -5262,19 +5313,6 @@
           "title"
         ],
         "title": "NotificationIn"
-      },
-      "PinIn": {
-        "properties": {
-          "pin": {
-            "type": "string",
-            "title": "Pin"
-          }
-        },
-        "type": "object",
-        "required": [
-          "pin"
-        ],
-        "title": "PinIn"
       },
       "PlayIn": {
         "properties": {
@@ -5743,6 +5781,33 @@
           "approve"
         ],
         "title": "ConfirmIn"
+      },
+      "cloak__modules__assistant__PinIn": {
+        "properties": {
+          "pin": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Pin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pin"
+        ],
+        "title": "PinIn"
+      },
+      "cloak__modules__developer__PinIn": {
+        "properties": {
+          "pin": {
+            "type": "string",
+            "title": "Pin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pin"
+        ],
+        "title": "PinIn"
       },
       "cloak__modules__system__ConfirmIn": {
         "properties": {

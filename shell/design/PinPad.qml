@@ -7,7 +7,9 @@ Column {
     property int maxLength: 8
     property string error: ""
     signal submitted(string pin)
-    function reset() { pin = "" }
+    property bool shown: false             // digits instead of dots
+    function reset() { pin = ""; shown = false }
+    onVisibleChanged: if (!visible) shown = false
     function press(k) {
         error = ""
         if (k === "⌫") pin = pin.slice(0, -1)
@@ -23,16 +25,25 @@ Column {
         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { press("OK"); e.accepted = true }
     }
     spacing: Theme.s5
-    Row {
+    Item {
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: Theme.s3
-        height: 16
-        Repeater {
-            model: Math.max(4, pad.pin.length)
-            Rectangle { width: 14; height: 14; radius: 7
-                        color: index < pad.pin.length ? Theme.textPrimary : "transparent"
-                        border.color: Theme.textMuted; border.width: index < pad.pin.length ? 0 : 1.5 }
+        width: 276; height: 16
+        Row {
+            anchors.centerIn: parent
+            spacing: Theme.s3
+            Repeater {
+                model: Math.max(4, pad.pin.length)
+                Item { width: 14; height: 16
+                    readonly property bool typed: index < pad.pin.length
+                    Rectangle { visible: !(pad.shown && typed); y: 1; width: 14; height: 14; radius: 7
+                                color: typed ? Theme.textPrimary : "transparent"
+                                border.color: Theme.textMuted; border.width: typed ? 0 : 1.5 }
+                    CText { visible: pad.shown && typed; anchors.centerIn: parent; role: "heading"; text: pad.pin.charAt(index) } }
+            }
         }
+        IconButton { objectName: "eye"; anchors.right: parent.right; anchors.rightMargin: -Theme.s4; anchors.verticalCenter: parent.verticalCenter
+                     icon: pad.shown ? "eye-off" : "eye"; Accessible.name: pad.shown ? "Hide PIN" : "Show PIN"
+                     onClicked: { pad.shown = !pad.shown; pad.forceActiveFocus() } }
     }
     CText { text: pad.error; color: Theme.critical; role: "small"; height: 16
             anchors.horizontalCenter: parent.horizontalCenter }

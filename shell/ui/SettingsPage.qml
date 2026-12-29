@@ -30,7 +30,7 @@ Item {
     property bool live: false
     Timer { running: true; interval: 10; onTriggered: Api.get("/system/install", function(ok, d) { if (ok) p.live = d.live }) }
     readonly property var sections: (p.live ? [{ id: "install", name: "Install on this PC", icon: "download" }] : []).concat([
-        { id: "appearance", name: "Appearance", icon: "palette" }, { id: "display", name: "Display", icon: "display" }, { id: "input", name: "Keyboard and mouse", icon: "keyboard" }, { id: "sound", name: "Sound", icon: "sound" },
+        { id: "appearance", name: "Appearance", icon: "palette" }, { id: "display", name: "Display", icon: "display" }, { id: "input", name: "Keyboard, mouse, touch", icon: "keyboard" }, { id: "sound", name: "Sound", icon: "sound" },
         { id: "network", name: "Wi-Fi", icon: "wifi" }, { id: "time", name: "Date and time", icon: "clock" },
         { id: "weather", name: "Weather", icon: "location" }, { id: "assistant", name: "Assistant", icon: "assistant" },
         { id: "users", name: "Household", icon: "user" }, { id: "phones", name: "Phones", icon: "bell" }, { id: "updates", name: "Updates", icon: "download" }, { id: "developer", name: "Developer", icon: "apps" },
@@ -275,7 +275,7 @@ Item {
                           detail: modelData.connected ? "Connected" : modelData.signal + "%" + (modelData.secure ? " · Secured" : "")
                           onClicked: netCol.joining = modelData.ssid } }
             Row { visible: netCol.joining !== "" && Api.can("system:admin"); spacing: Theme.s3
-                Field { id: pw; width: 320; placeholderText: "Password for " + netCol.joining; echoMode: TextInput.Password }
+                Field { id: pw; width: 320; placeholderText: "Password for " + netCol.joining; secret: true }
                 CButton { text: "Join"; kind: "primary"
                     onClicked: Api.post("/system/network/wifi", { ssid: netCol.joining, password: pw.text || null }, function(ok, d) {
                         p.message = ok ? "" : d.detail; if (ok) { netCol.joining = ""; netCol.scan() } }) } }
@@ -319,6 +319,15 @@ Item {
         Flickable { contentHeight: ac.height + Theme.s5; clip: true; boundsBehavior: Flickable.StopAtBounds
         Column { id: ac; width: parent.width; spacing: Theme.s3
             property var cfg: null
+            property string fullKey: ""
+            property bool needsWorkspace: false
+            property string result: ""
+            property bool resultGood: true
+            function said(text, good) { result = text; resultGood = good }
+            function answer(ok, d, works, before) {
+                if (!ok) said(d.detail, false)
+                else said(d.verified === true && !d.reason ? works : (before || "") + d.reason, d.verified === true && !d.reason)
+            }
             property var local: null
             property var store: null
             function refresh() {
@@ -371,22 +380,43 @@ Item {
             Column { visible: ac.usesClaude; width: parent.width; spacing: Theme.s2
                 CText { text: "CLAUDE"; role: "small"; secondary: true; font.letterSpacing: 1.2 }
                 CText { width: parent.width; wrapMode: Text.WordWrap; role: "small"; secondary: true
-                        text: "Requests go to Anthropic. Your API key is stored encrypted on this device and never shown again. " +
+                        text: "Requests go to Anthropic. Your API key is stored encrypted on this device. " +
                               "To load it without typing, put it in a file called claude-key.txt on the CLOAK-LIVE drive of the USB stick." }
-                SettingRow { label: "API key"; hint: ac.cfg && ac.cfg.has_key ? "Saved" : "Not set"
-                    Row { spacing: Theme.s2; visible: ac.owner
-                        Field { id: key; width: 280; placeholderText: "Paste key"; echoMode: TextInput.Password }
-                        CButton { text: "Paste"; onClicked: { key.text = ""; key.paste() } }
-                        CButton { id: saveKey; text: "Check and save"; kind: "primary"; enabled: key.text.length > 10
-                            onClicked: { busy = true; Api.put("/assistant/key", { api_key: key.text }, function(ok, d) {
-                                saveKey.busy = false; if (ok) key.text = ""
-                                p.message = !ok ? d.detail : d.verified ? "The key works and is saved." : "Saved, but CLOAK couldn't reach Anthropic to check it."
-                                ac.refresh() }) } }
-                        CButton { id: testKey; text: "Test"; visible: !!ac.cfg && ac.cfg.has_key && key.text === ""
-                            onClicked: { busy = true; Api.post("/assistant/key/check", {}, function(ok, d) { testKey.busy = false
-                                p.message = !ok ? d.detail : d.verified === true ? "The key works." : d.verified === false ? "Anthropic doesn't accept this key any more." : "Couldn't reach Anthropic." }) } }
-                        CButton { text: "Remove"; kind: "quiet"; visible: !!ac.cfg && ac.cfg.has_key
-                            onClicked: Api.del("/assistant/key", function() { ac.refresh() }) } } }
+                SettingRow { label: "Key in use"; objectName: "keyInUse"
+                    hint: !ac.cfg || !ac.cfg.has_key ? "None saved" : ac.cfg.key_hint || "Saved"
+                    Row { spacing: Theme.s2; visible: ac.owner && !!ac.cfg && ac.cfg.has_key
+                        CButton { text: ac.fullKey ? "Hide key" : "Show key"
+                                  onClicked: { if (ac.fullKey) ac.fullKey = ""; else { kpin.reset(); askPin.open(); kpin.forceActiveFocus() } } }
+                        CButton { id: testKey; text: "Test"
+                            onClicked: { busy = true; ac.said("", true); Api.post("/assistant/key/check", {}, function(ok, d) { testKey.busy = false; ac.answer(ok, d, "The key works.") }) } }
+                        CButton { text: "Remove"; kind: "quiet"
+                            onClicked: Api.del("/assistant/key", function() { ac.fullKey = ""; ac.said("", true); ac.refresh() }) } } }
+                TextEdit { objectName: "fullKey"; visible: ac.fullKey !== ""; width: parent.width; wrapMode: TextEdit.WrapAnywhere; text: ac.fullKey
+                           readOnly: true; selectByMouse: true; color: Theme.textPrimary; selectionColor: Theme.accent; font.family: "monospace"; font.pixelSize: Theme.sizeBody }
+                Timer { interval: 60000; running: ac.fullKey !== ""; onTriggered: ac.fullKey = "" }       // not left on a screen in the house
+                Row { visible: ac.owner; spacing: Theme.s2; width: parent.width
+                    Field { id: key; objectName: "keyField"; width: parent.width - pasteKey.width - saveKey.width - Theme.s2 * 2; secret: true
+                            placeholderText: ac.cfg && ac.cfg.has_key ? "Paste a new key to replace it" : "Paste key"; onTextEdited: ac.said("", true) }
+                    CButton { id: pasteKey; text: "Paste"; onClicked: { key.text = ""; key.paste(); ac.said("", true) } }
+                    CButton { id: saveKey; text: "Check and save"; kind: "primary"; enabled: key.text.trim().length > 10
+                        onClicked: { busy = true; ac.said("", true)
+                            Api.put("/assistant/key", { api_key: key.text, workspace_id: wsp.visible ? wsp.text : "" }, function(ok, d) {
+                                saveKey.busy = false; ac.needsWorkspace = !!(d && d.needs_workspace)
+                                if (ok) { key.text = ""; wsp.text = ""; ac.fullKey = "" }
+                                ac.answer(ok, d, "The key works and is saved.", "Saved. "); ac.refresh() }) } } }
+                // The whole key on several lines, so every character can be compared
+                CText { visible: key.shown && key.text !== ""; width: parent.width; wrapMode: Text.WrapAnywhere; font.family: "monospace"; text: key.text }
+                CText { visible: key.text !== "" && ac.owner; role: "small"; secondary: true; text: key.text.trim().length + " characters" }
+                Field { id: wsp; visible: ac.owner && ac.needsWorkspace; width: parent.width; placeholderText: "Workspace ID, starts with wrkspc_" }
+                CText { objectName: "keyResult"; visible: text !== ""; width: parent.width; wrapMode: Text.WordWrap
+                        text: ac.result; color: ac.resultGood ? Theme.textPrimary : Theme.warning }
+                Popup { id: askPin; parent: Overlay.overlay; anchors.centerIn: parent; modal: true; focus: true; padding: Theme.s5
+                    background: Rectangle { color: Theme.raised; radius: Theme.radiusCard; border.width: 1; border.color: Theme.divider }
+                    Column { spacing: Theme.s4
+                        CText { text: "Enter your PIN to see the key"; role: "heading"; anchors.horizontalCenter: parent.horizontalCenter }
+                        PinPad { id: kpin; anchors.horizontalCenter: parent.horizontalCenter
+                            onSubmitted: (pin) => Api.post("/assistant/key/show", { pin: pin }, function(ok, d) {
+                                kpin.reset(); if (ok) { ac.fullKey = d.api_key; askPin.close() } else kpin.error = d.detail }) } } }
                 ChoiceRow { label: "Claude model"
                     hint: "Automatic uses the fastest, cheapest model that suits each question, and a bigger one only when it's needed."
                     Repeater { model: ac.cfg ? ac.cfg.models : []
@@ -409,7 +439,7 @@ Item {
                                     onClicked: Api.del("/users/" + modelData.id, function(ok, d) { p.message = ok ? "" : d.detail; uc.load() }) } } }
             Row { visible: Api.can("users:admin"); spacing: Theme.s2
                 Field { id: nn; width: 200; placeholderText: "Name" }
-                Field { id: np; width: 130; placeholderText: "PIN"; echoMode: TextInput.Password; inputMethodHints: Qt.ImhDigitsOnly }
+                Field { id: np; width: 170; placeholderText: "PIN"; secret: true; inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhSensitiveData }
                 Repeater { id: roles; model: ["adult", "child", "guest"]
                     CButton { text: modelData; kind: uc.role === modelData ? "primary" : "secondary"; onClicked: uc.role = modelData } }
                 CButton { text: "Add"; enabled: nn.text.trim() !== "" && np.text.length >= 4
@@ -633,7 +663,7 @@ Item {
             property var info: null
             Component.onCompleted: Api.get("/system/input", function(ok, d) { if (ok) inc.info = d })
             Timer { interval: 3000; running: true; repeat: true; onTriggered: Api.get("/system/input", function(ok, d) { if (ok) inc.info = d }) }
-            Heading { text: "Keyboard and mouse" }
+            Heading { text: "Keyboard, mouse and touch" }
             CText { width: parent.width; wrapMode: Text.WordWrap; secondary: true
                     text: "CLOAK works by touch, mouse and keyboard, and switches by itself: move the mouse and the pointer appears, touch the screen and it hides. Plug devices in or out at any time." }
             CText { text: "Connected now"; role: "heading" }
@@ -641,6 +671,18 @@ Item {
                 ListRow { width: inc.width; clickable: false; icon: modelData.kind === "keyboard" ? "keyboard" : modelData.kind === "touchscreen" ? "display" : "apps"
                           title: modelData.name; detail: ({ keyboard: "Keyboard", mouse: "Mouse", touchpad: "Touchpad", touchscreen: "Touchscreen" })[modelData.kind] } }
             CText { visible: !!inc.info && inc.info.devices.length === 0; secondary: true; text: "No keyboard, mouse or touchscreen found." }
+            CText { text: "Touch test"; role: "heading" }
+            CText { visible: !!inc.info && !inc.info.touchscreen; width: parent.width; wrapMode: Text.WordWrap; color: Theme.warning
+                    text: "CLOAK doesn't see a touch screen. HDMI and DisplayPort carry only the picture: touch needs its own USB cable from the screen's touch port to this computer. If that's plugged in, try another cable (some only charge) or another USB port." }
+            Rectangle { id: pad; objectName: "touchTest"; width: parent.width; height: 140; radius: Theme.radiusControl; color: Theme.raised
+                property int count: 0
+                property point at: Qt.point(0, 0)
+                CText { anchors.centerIn: parent; secondary: pad.count === 0
+                        text: pad.count === 0 ? "Touch here with a finger" : "Touch works (" + pad.count + (pad.count === 1 ? " touch)" : " touches)") + ". The dot should be under your finger." }
+                Rectangle { visible: pad.count > 0; x: pad.at.x - 12; y: pad.at.y - 12; width: 24; height: 24; radius: 12; color: "transparent"; border.width: 2; border.color: Theme.accent }
+                PointHandler { id: finger; acceptedDevices: PointerDevice.TouchScreen
+                               onActiveChanged: if (active) { pad.count++; pad.at = point.position }
+                               onPointChanged: if (active) pad.at = point.position } }
             ChoiceRow { label: "On-screen keyboard"; hint: "Automatic shows it only when no keyboard is connected"
                 Repeater { model: [["auto", "Automatic"], ["always", "Always"], ["never", "Never"]]
                     CButton { text: modelData[1]; kind: (Api.settings["input.onscreen_keyboard"] || "auto") === modelData[0] ? "primary" : "secondary"

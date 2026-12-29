@@ -22,12 +22,14 @@ def fake(tmp_path, monkeypatch):
 echo "$@" >> {tmp_path}/calls
 echo "last words" >&2
 act=$(head -1 {tmp_path}/plan); sed -i 1d {tmp_path}/plan
-case "$act" in crash) kill -SEGV $$ ;; term) kill -TERM $$ ;; *) exit 0 ;; esac
+case "$act" in closing) touch "$XDG_RUNTIME_DIR/cloak-closing"; echo "Fatal Wayland" >&2 ;; screen) echo "Fatal Wayland communication error: Broken pipe." >&2 ;; sleep) exec sleep 5 ;; crash) kill -SEGV $$ ;; term) kill -TERM $$ ;; *) exit 0 ;; esac
 """)
     b.chmod(0o755)
     (tmp_path / "version").write_text("Chrome 1\n")
     monkeypatch.setattr(chrome.time, "sleep", lambda s: None)
     monkeypatch.delenv("LABWC_PID", raising=False)
+    monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
+    monkeypatch.setenv("CLOAK_BROWSER_RAM", "0")
 
     def run(plan, *args):
         (tmp_path / "plan").write_text("\n".join(plan) + "\n")
@@ -38,20 +40,26 @@ case "$act" in crash) kill -SEGV $$ ;; term) kill -TERM $$ ;; *) exit 0 ;; esac
     return run
 
 
-def test_chrome_opens_again_after_a_crash_without_the_gpu(fake, capfd):
+def test_chrome_opens_again_after_a_crash(fake, capfd):
     code, calls = fake(["crash", "ok"])
     assert code == 0 and len(calls) == 2
-    assert "--restore-last-session" in calls[0] and "--disable-gpu" not in calls[0]
-    assert "--restore-last-session" in calls[1] and "--disable-gpu" in calls[1]
+    assert all("--restore-last-session" in c for c in calls)
+    assert "--disable-gpu" not in calls[1]                          # one crash doesn't make Chrome slow
     assert "last words" in capfd.readouterr().err
-    assert "--disable-gpu" in fake(["ok"])[1][0]                    # and it stays that way
+    calls = fake(["crash", "ok"])[1]                                # a second one within the hour does
+    assert "--disable-gpu" not in calls[0] and "--disable-gpu" in calls[1]
     (fake.dir / "version").write_text("Chrome 2\n")
     assert "--disable-gpu" not in fake(["ok"])[1][0]                # until Chrome is updated
 
 
+def test_losing_the_screen_counts_as_a_crash(fake, capfd):
+    code, calls = fake(["screen", "ok"])                            # Chrome says 0, "all is well", when this happens
+    assert code == 0 and len(calls) == 2 and "lost its connection" in capfd.readouterr().err
+
+
 def test_chrome_gives_up_after_a_few_crashes(fake):
     code, calls = fake(["crash"] * 9)
-    assert code == 1 and len(calls) == 3
+    assert code == 1 and len(calls) == 4
 
 
 def test_web_app_comes_back_as_itself(fake):
@@ -65,7 +73,14 @@ def test_changing_mode_is_not_a_crash(fake, monkeypatch):
     gone.wait()
     monkeypatch.setenv("LABWC_PID", str(gone.pid))                  # the display session has ended
     assert len(fake(["crash", "ok"])[1]) == 1
-    assert not (fake.dir / "profile.no-gpu").exists()
+    assert not (fake.dir / "profile.crashes").exists()
+    monkeypatch.delenv("LABWC_PID")
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(fake.dir))
+    note = fake.dir / "cloak-closing"
+    note.touch()
+    os.utime(note, (note.stat().st_mtime - 5,) * 2)
+    assert len(fake(["screen", "ok"])[1]) == 2                      # that note was for an earlier Chrome
+    assert len(fake(["closing", "ok"])[1]) == 1                     # cloak-session-end closed this one
 
 
 def test_an_address_opens_in_the_chrome_that_is_running(fake):

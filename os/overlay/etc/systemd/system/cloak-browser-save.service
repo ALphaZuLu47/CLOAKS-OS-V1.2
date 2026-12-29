@@ -1,0 +1,14 @@
+[Unit]
+Description=Save Chrome's profile from memory at shutdown (CLOAK on a USB stick or SD card)
+# Stops in the reverse order: after every login session, and Chrome with it, has ended
+Before=systemd-user-sessions.service cloak-session.service
+RequiresMountsFor=/var/lib/cloak-home /dev/shm
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=cloak
+Environment=HOME=/var/lib/cloak-home
+ExecStart=/bin/true
+ExecStop=-/usr/lib/cloak/cloak-chrome --save
+TimeoutStopSec=90

@@ -19,10 +19,11 @@ async def serve() -> None:
     config = Config.from_env()
     app = create_app(config)
     phone_app = create_companion_app(app.state.core)
-    main = uvicorn.Server(uvicorn.Config(app, host=config.host, port=config.port, log_level="info", access_log=False))
+    main = uvicorn.Server(uvicorn.Config(app, host=config.host, port=config.port, log_level="info", access_log=False,
+                                         timeout_graceful_shutdown=3))
     phone = uvicorn.Server(uvicorn.Config(phone_app, host=os.environ.get("CLOAK_PHONE_HOST", "127.0.0.1"),
                                           port=int(os.environ.get("CLOAK_PHONE_PORT", "8472")), log_level="warning",
-                                          access_log=False, proxy_headers=True, lifespan="off"))
+                                          access_log=False, proxy_headers=True, lifespan="off", timeout_graceful_shutdown=3))
     await asyncio.gather(main.serve(), phone.serve())
 
 

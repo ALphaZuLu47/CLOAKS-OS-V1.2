@@ -109,7 +109,7 @@ def test_provider_errors_are_reported_not_hidden(client, owner, upstream):
     _configure_cloud(client, upstream, [])
     upstream.on("api.anthropic.com", lambda req: httpx.Response(401, json={"error": {"message": "bad key"}}))
     r = client.post("/api/v1/assistant/message", json={"text": "hello there"}).json()
-    assert "rejected the API key" in r["reply"]
+    assert "accept the saved key" in r["reply"]
 
 
 # ---- on-device model (OpenAI-compatible server such as llama.cpp's llama-server) ----
@@ -274,7 +274,7 @@ def test_claude_moves_up_a_size_only_when_needed(client, owner, upstream):
     client.put("/api/v1/system/settings/assistant.provider", json={"value": "anthropic"})
     assert _ask(client, "what is a monad")["answered_by"] == "Claude Sonnet"
     assert _ask(client, "what is a functor")["reply"] == "Sonnet stepped in"
-    assert "rejected the API key" in _ask(client, "what is a groupoid")["reply"]       # doesn't try the others
+    assert "accept the saved key" in _ask(client, "what is a groupoid")["reply"]       # doesn't try the others
     assert asked == ["claude-haiku-5-5", "claude-sonnet-5-6"] * 2 + ["claude-haiku-5-5"]
 
 
@@ -291,7 +291,7 @@ def test_key_is_checked_before_it_is_saved(client, owner, upstream):
     upstream.on("api.anthropic.com", lambda req: httpx.Response(200 if req.headers["x-api-key"] == KEY else 401, json={}))
     bad = client.put("/api/v1/assistant/key", json={"api_key": "sk-ant-wrong-key-000"})
     assert bad.status_code == 422 and not client.get("/api/v1/assistant/config").json()["has_key"]
-    assert client.put("/api/v1/assistant/key", json={"api_key": KEY}).json() == {"has_key": True, "verified": True}
+    assert client.put("/api/v1/assistant/key", json={"api_key": KEY}).json()["verified"] is True
     assert client.post("/api/v1/assistant/key/check").json()["verified"] is True
 
 
@@ -311,3 +311,65 @@ def test_key_from_the_usb_stick(client, owner, upstream, raw):
     f.write_text("sk-ant-api03-this-one-is-revoked-000")
     assert take() == "bad" and not f.exists()
     assert "doesn't work" in client.get("/api/v1/notifications").json()[0]["title"]
+
+
+def _refuse(status, message):
+    return lambda req: httpx.Response(status, json={"type": "error", "error": {"type": "x", "message": message}})
+
+
+@pytest.mark.parametrize("status,message,says", [
+    (401, "invalid x-api-key", "it has expired"),
+    (403, "The account linked to this API key does not have permission for this endpoint.", "doesn't let it use Claude"),
+])
+def test_a_refused_key_says_why(client, owner, upstream, status, message, says):
+    upstream.on("api.anthropic.com", _refuse(status, message))
+    d = client.put("/api/v1/assistant/key", json={"api_key": KEY})
+    assert d.status_code == 422 and says in d.json()["detail"] and message in d.json()["detail"] and KEY not in d.text
+
+
+def test_admin_keys_and_other_keys_are_named(client, owner, upstream):
+    upstream.on("api.anthropic.com", _refuse(401, "x-api-key header is required"))
+    assert "Admin key" in client.put("/api/v1/assistant/key", json={"api_key": "sk-ant-admin01-abcdefghijkl"}).json()["detail"]
+    assert "start with sk-ant-" in client.put("/api/v1/assistant/key", json={"api_key": "sk-proj-abcdefghijkl"}).json()["detail"]
+
+
+def test_key_for_several_workspaces(client, owner, upstream):
+    ws, seen = "wrkspc_01AbCdEfGhJkLmNpQrStUvWx", []
+
+    def on(req):
+        seen.append(req.headers.get("anthropic-workspace-id"))
+        if seen[-1] != ws:
+            return _refuse(400, "This API key is not scoped to a workspace, so this request must include the anthropic-workspace-id header")(req)
+        return httpx.Response(200, json=_text("ok"))
+    upstream.on("api.anthropic.com", on)
+    d = client.put("/api/v1/assistant/key", json={"api_key": KEY})
+    assert d.status_code == 422 and d.json()["needs_workspace"]
+    assert client.put("/api/v1/assistant/key", json={"api_key": KEY, "workspace_id": "main"}).status_code == 422
+    assert client.put("/api/v1/assistant/key", json={"api_key": KEY, "workspace_id": ws}).json()["verified"] is True
+    client.put("/api/v1/system/settings/assistant.provider", json={"value": "anthropic"})
+    _ask(client, "say hi")
+    assert seen[-1] == ws                                                    # real questions send it too
+
+
+def test_a_key_without_credit_is_saved_with_the_reason(client, owner, upstream):
+    upstream.on("api.anthropic.com", _refuse(400, "Your credit balance is too low to access the Anthropic API."))
+    d = client.put("/api/v1/assistant/key", json={"api_key": KEY}).json()
+    assert d["has_key"] and "credit balance is too low" in d["reason"]
+
+
+def test_a_pasted_key_is_tidied(client, owner, upstream):
+    upstream.on("api.anthropic.com", lambda req: httpx.Response(200 if req.headers["x-api-key"] == KEY else 401, json={}))
+    messy = " \u200b" + KEY[:20] + "\r\n  " + KEY[20:] + "\u00a0\n"
+    assert client.put("/api/v1/assistant/key", json={"api_key": messy}).json()["verified"] is True
+
+
+def test_the_saved_key_can_be_seen_by_its_owner_only(client, owner):
+    client.put("/api/v1/assistant/key", json={"api_key": KEY})
+    hint = client.get("/api/v1/assistant/config").json()["key_hint"]
+    assert hint == f"sk-ant-api03-…{KEY[-4:]} ({len(KEY)} characters)"
+    assert client.post("/api/v1/assistant/key/show", json={"pin": "9999"}).status_code == 403
+    r = client.post("/api/v1/assistant/key/show", json={"pin": "1234"})
+    assert r.json()["api_key"] == KEY and r.headers["cache-control"] == "no-store"
+    kid = as_user(client, "Kid", "adult")
+    assert client.get("/api/v1/assistant/config", headers=kid).json()["key_hint"] == ""
+    assert client.post("/api/v1/assistant/key/show", json={"pin": "1234"}, headers=kid).status_code == 403

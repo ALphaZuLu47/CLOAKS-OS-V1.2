@@ -27,7 +27,7 @@ crashes=0
 # This service's programs run in the login session, outside the service itself, so stopping
 # or restarting the service must stop the display session too.
 wm=
-trap '[ -n "$wm" ] && kill "$wm" 2>/dev/null; exit 0' TERM INT HUP
+trap '[ -n "$wm" ] && { /usr/lib/cloak/cloak-session-end; kill "$wm" 2>/dev/null; }; exit 0' TERM INT HUP
 
 # Versions before 0.1.6 left theirs running when an update restarted this service: close it
 if pgrep -x -u "$(id -u)" labwc >/dev/null; then

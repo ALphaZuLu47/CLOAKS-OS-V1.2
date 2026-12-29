@@ -3,7 +3,7 @@ Description=CLOAK core services (cloakd)
 Documentation=file:///usr/share/doc/cloak/ARCHITECTURE.md
 After=network.target
 # Started with cloakd (rather than enabled one by one) so that an update can add them
-Wants=network.target cloak-store.path cloak-keydrop.service cloak-power.path
+Wants=network.target cloak-store.path cloak-keydrop.service cloak-power.path cloak-browser-save.service cloak-tune.service
 
 [Service]
 Type=exec
@@ -16,6 +16,7 @@ Environment=PYTHONPATH=/opt/cloak/current/python
 ExecStart=/usr/bin/python3 -m cloak
 Restart=always
 RestartSec=2
+TimeoutStopSec=15
 StateDirectory=cloak
 StateDirectoryMode=0700
 # Hardening: cloakd only needs its own state, the session directory and the network.

@@ -1,0 +1,11 @@
+#!/bin/sh
+# On a USB stick or SD card, Linux by default lets gigabytes of writes pile up in memory and
+# then everything that touches the disk waits until the slow stick has caught up. Write small
+# amounts early instead, and don't write to the disk every time a file is only read.
+# Nothing here is permanent: it is set again at each start.
+dev=$(findmnt -no MAJ:MIN / | tr -d " ")
+case "$(readlink -f "/sys/dev/block/$dev")" in */usb*|*/mmcblk*) ;; *) exit 0 ;; esac
+echo $((16 * 1024 * 1024)) > /proc/sys/vm/dirty_background_bytes
+echo $((64 * 1024 * 1024)) > /proc/sys/vm/dirty_bytes
+mount -o remount,noatime,commit=30 /
+echo "cloak-tune: set for a USB stick or SD card"

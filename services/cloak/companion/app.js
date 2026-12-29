@@ -177,7 +177,7 @@ function vSheet() {
     <button class="btn p w" data-a="closeSheet">Got it</button></div></div>`;
   }
   if (S.sheet === 'pin') return `<div class="sheet" data-a="closeSheet"><div><h3 style="margin-top:0">${esc(S.pin.title)}</h3><div class="c2 sm" style="margin-bottom:12px">Enter your CLOAK PIN. ${S.pin.error ? `<span style="color:var(--bad)">${esc(S.pin.error)}</span>` : ''}</div>
-    <input class="fld" id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="font-size:24px;letter-spacing:.4em;text-align:center"><div class="row" style="margin-top:12px"><button class="btn q sp" data-a="closeSheet">Cancel</button><button class="btn p sp" data-a="pinOk">${S.pin.go === 'Unlocking' ? 'Unlock' : 'Open'}</button></div></div></div>`;
+    <input class="fld" id="pin" type="${S.pin.show ? 'text' : 'password'}" value="${esc(S.pin.typed || '')}" inputmode="numeric" maxlength="8" autocomplete="off" style="font-size:24px;letter-spacing:.4em;text-align:center"><button class="btn q w" data-a="showPin" style="margin-top:8px">${S.pin.show ? 'Hide PIN' : 'Show PIN'}</button><div class="row" style="margin-top:12px"><button class="btn q sp" data-a="closeSheet">Cancel</button><button class="btn p sp" data-a="pinOk">${S.pin.go === 'Unlocking' ? 'Unlock' : 'Open'}</button></div></div></div>`;
   if (S.sheet === 'newList') return `<div class="sheet" data-a="closeSheet"><div><h3 style="margin-top:0">New list</h3><input class="fld" id="listName" placeholder="Name, e.g. Garden"><div class="row" style="margin-top:12px"><button class="btn q sp" data-a="closeSheet">Cancel</button><button class="btn p sp" data-a="saveList">Create</button></div></div></div>`;
   return '';
 }
@@ -225,6 +225,7 @@ async function startCam() {
 }
 const A = {
   scan() { startCam(); }, stopScan() { stopCam(); }, cancelPair() { S.wait?.cancel(); S.wait = null; }, pairHere() { const c = S.first; S.first = null; pair(c); },
+  showPin() { S.pin.show = !S.pin.show; S.pin.typed = document.getElementById('pin').value; },
   pinOk() { const p = S.pin, v = (document.getElementById('pin').value || '').trim(); if (v) return command(p.d, p.changes, p.title, p.go, v); },
   cover(v) { const d = S.home.devices.find(x => x.id === v), open = isOpen(d), ch = d.caps.cover ? { cover: open ? 'close' : 'open' } : { position: open ? 0 : 100 }; return command(d, ch, 'Open ' + d.name + '?', open ? 'Closing' : 'Opening'); },
   tab(v) { S.tab = v; history.replaceState(null, '', '#' + v); scrollTo(0, 0); },

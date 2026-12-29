@@ -88,8 +88,7 @@ Item {
         Column {
             anchors.fill: parent; spacing: Theme.s4
             CText { text: "Join " + wifiSheet.ssid; role: "heading" }
-            Field { id: wpass; width: parent.width; visible: wifiSheet.secure; placeholderText: "Password"
-                    echoMode: TextInput.Password }
+            Field { id: wpass; width: parent.width; visible: wifiSheet.secure; placeholderText: "Password"; secret: true }
             CText { id: wifiErr; color: Theme.critical; role: "small"; text: "" }
             CButton { text: "Join"; kind: "primary"; busy: ob.busy
                 onClicked: { ob.busy = true; wifiErr.text = ""

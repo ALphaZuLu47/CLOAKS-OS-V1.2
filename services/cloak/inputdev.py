@@ -3,7 +3,7 @@
 Read from /proc/bus/input/devices (no privileges needed), so plugging in a USB or
 Bluetooth keyboard or mouse is noticed within a few seconds. The shell uses this to
 show a pointer and hover highlights when there's a mouse, and to keep the on-screen
-keyboard out of the way when there's a real keyboard (Settings › Keyboard and mouse).
+keyboard out of the way when there's a real keyboard (Settings › Keyboard, mouse, touch).
 """
 from __future__ import annotations
 
