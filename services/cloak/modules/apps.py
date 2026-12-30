@@ -19,6 +19,7 @@ from . import store
 
 BUILTIN = [
     {"id": "cloak.home", "name": "Home", "icon": "home", "kind": "cloak"},
+    {"id": "cloak.live", "name": "Live Home", "icon": "radar", "kind": "cloak"},
     {"id": "cloak.media", "name": "Media", "icon": "music", "kind": "cloak"},
     {"id": "spotify", "name": "Spotify", "icon": "music", "kind": "web"},
     {"id": "apple-music", "name": "Apple Music", "icon": "music", "kind": "web"},

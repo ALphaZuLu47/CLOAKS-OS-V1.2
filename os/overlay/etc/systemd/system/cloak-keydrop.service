@@ -1,5 +1,5 @@
 [Unit]
-Description=Load a Claude key left on the CLOAK USB stick
+Description=Load a Claude key or house file left on the CLOAK USB stick
 RequiresMountsFor=/var/lib/cloak-logs
 
 [Service]

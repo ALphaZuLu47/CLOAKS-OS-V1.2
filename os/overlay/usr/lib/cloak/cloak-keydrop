@@ -7,6 +7,15 @@ set -u
 SRC=${CLOAK_KEYDROP_SRC:-/var/lib/cloak-logs}
 DST=${CLOAK_KEYDROP_DST:-/var/lib/cloak/claude-key.incoming}
 [ -d "$SRC" ] || exit 0
+# A house file for Live Home (name ending in .cloakhouse) is taken the same way. It shows the
+# inside of a home, so it doesn't stay on the part of the stick that any computer can read.
+HOUSE=${CLOAK_HOUSEDROP_DST:-/var/lib/cloak/house.incoming}
+for f in "$SRC"/*.[Cc][Ll][Oo][Aa][Kk][Hh][Oo][Uu][Ss][Ee]; do
+    [ -f "$f" ] && [ ! -L "$f" ] && [ "$(wc -c < "$f")" -le 41943040 ] || continue
+    umask 077
+    cat "$f" > "$HOUSE.tmp" && { [ "$(id -u)" != 0 ] || chown cloak:cloak "$HOUSE.tmp"; } && mv "$HOUSE.tmp" "$HOUSE" || continue
+    rm -f "$f"; sync
+done
 for f in "$SRC"/[Cc][Ll][Aa][Uu][Dd][Ee]-[Kk][Ee][Yy]*; do      # also claude-key.txt.txt, as Windows likes to make
     [ -f "$f" ] && [ ! -L "$f" ] || continue
     n=$(wc -c < "$f")

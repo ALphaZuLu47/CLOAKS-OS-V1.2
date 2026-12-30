@@ -310,6 +310,29 @@ async def _activate_scene(core, p, a):
         msg += " Some devices didn't respond: " + "; ".join(out["errors"][:3])
     return {"say": msg}
 
+
+async def _home_report(core, p, a):
+    return {"say": core.modules["live"].report(p.can("home:locks"))["say"]}
+
+
+async def _open_live_home(core, p, a):
+    from .live import LiveError
+    try:
+        core.modules["live"].open(p)
+    except LiveError as e:
+        return {"error": str(e)}
+    return {"say": "Opening Live Home."}
+
+
+async def _set_house_mode(core, p, a):
+    from .live import LiveError
+    try:
+        mode = core.modules["live"].set_mode(a["mode"], p)["mode"]
+    except LiveError as e:
+        return {"error": str(e)}
+    return {"say": {"away": "The house is set to Away. You have a minute to leave; after that I'll tell you if anyone moves or a door opens.",
+                    "night": "Good night. I'll tell you if a door opens.", "home": "Welcome back. The house is set to Home."}[mode]}
+
 TOOLS: list[Tool] = [
     Tool("create_task", "Add a task to the household to-do list.",
          S({"title": STR, "due_date": {"type": "string", "description": "YYYY-MM-DD, optional"}}, ["title"]),
@@ -359,6 +382,12 @@ TOOLS: list[Tool] = [
          "home:read", _device_status),
     Tool("activate_scene", "Turn on a saved smart-home scene by name.", S({"name": STR}, ["name"]),
          "home:control", _activate_scene),
+    Tool("home_report", "Sum up the house right now: people moving about, lights, locks, temperature, anything that needs attention.",
+         S({}), "home:read", _home_report),
+    Tool("open_live_home", "Open Live Home on the screen: the live 3D view of the house with devices, people and cameras.",
+         S({}), "home:read", _open_live_home),
+    Tool("set_house_mode", "Set the house to home, night (alerts about doors) or away (alerts about doors, movement and people).",
+         S({"mode": {"type": "string", "enum": ["home", "night", "away"]}}, ["mode"]), "home:locks", _set_house_mode),
     Tool("build_extension", "Write a new CLOAK feature (dashboard widget and/or small backend) that the owner "
          "asked for. It is only proposed: the owner reviews and installs it with their PIN.",
          S({"request": {"type": "string", "description": "What the feature should do, in detail"}}, ["request"]),
@@ -481,6 +510,13 @@ def parse_local(text: str, now: datetime | None = None) -> tuple[str, dict] | No
     if m:
         return "play_podcast", {"query": t[m.start(1):m.end(1)]}
     # --- smart home ---
+    if re.match(r"^(?:give me |read me |what(?:'s| is) )?(?:my |the |a )?(?:home|house) (?:report|status)$|^what(?:'s| is) (?:going on|happening) (?:at|in|around) (?:my |the )?(?:home|house)$", low):
+        return "home_report", {}
+    if re.match(r"^(?:open|show(?: me)?|pull up|bring up|go to)\s+(?:up\s+)?(?:my |the )?(?:live (?:home|house|view|home dashboard|dashboard)|home dashboard|god'?s'?[- ]eye(?:s)?(?: view)?|3d (?:home|house|view)|(?:home|house) (?:view|overview|map))$|^(?:live home|god'?s'?[- ]eye(?:s)?(?: view)?)$", low):
+        return "open_live_home", {}
+    m = re.match(r"^(?:set|put|switch) (?:the )?(?:house|home) (?:to|in|into) (home|night|away)(?: mode)?$", low)
+    if m:
+        return "set_house_mode", {"mode": m.group(1)}
     m = re.match(r"^(?:turn|switch|put)\s+(on|off)\s+(?:the\s+)?(.+)$", low)
     if m:
         return "control_device", {"target": m.group(2), "power": m.group(1) == "on"}

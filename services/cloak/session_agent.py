@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -35,7 +36,10 @@ from cloak.osk import OnScreenKeyboard
 
 # Home Assistant is the one app served by this device itself, so it's the one http:// address allowed
 LOCAL_URLS = {"home-assistant": "http://127.0.0.1:8123/"}
-ALLOWED = {"spotify", "apple-music", "youtube", "chrome", *LOCAL_URLS}
+# Live Home (modules/live.py) is CLOAK's own page. Its address carries a one-time code that signs the window in.
+LIVE_HOME = "live-home"
+LIVE_URL = re.compile(r"http://127\.0\.0\.1:\d{2,5}/live/(#t=[\w-]{20,80})?")
+ALLOWED = {"spotify", "apple-music", "youtube", "chrome", LIVE_HOME, *LOCAL_URLS}
 DRM_APPS = {"spotify", "apple-music"}
 RUNNER = "/usr/lib/cloak/cloak-chrome"       # starts the browser, see cloak/chrome.py
 
@@ -51,27 +55,37 @@ def browser_for(app: str, which=shutil.which) -> str | None:
 
 def app_id_for(url: str) -> str:
     """The Wayland app_id Chrome gives an --app window for this site (default profile)."""
-    return f"chrome-{urlparse(url).hostname}__-Default"
+    u = urlparse(url)
+    return f"chrome-{u.hostname}_{(u.path or '/').replace('/', '_')}-Default"
 
 
 def build_command(app: str, url: str, which=shutil.which) -> list[str] | None:
-    if app not in ALLOWED or (url != LOCAL_URLS[app] if app in LOCAL_URLS else urlparse(url).scheme != "https"):
+    ok = LIVE_URL.fullmatch(url) if app == LIVE_HOME else url == LOCAL_URLS[app] if app in LOCAL_URLS else urlparse(url).scheme == "https"
+    if app not in ALLOWED or not ok:
         return None
     if not browser_for(app, which):
         return None
     return [RUNNER] if app == "chrome" else [RUNNER, f"--app={url}"]
 
 
-def focus(app_id: str) -> bool:
-    """Bring an open window forward (wlr-foreign-toplevel, supported by labwc)."""
+def toplevel(action: str, app_id: str) -> bool:
+    """focus, minimize or close an open window (wlr-foreign-toplevel, supported by labwc)."""
     if not shutil.which("wlrctl"):
         return False
-    return subprocess.run(["wlrctl", "toplevel", "focus", f"app_id:{app_id}"], capture_output=True).returncode == 0
+    return subprocess.run(["wlrctl", "toplevel", action, f"app_id:{app_id}"], capture_output=True).returncode == 0
+
+
+def focus(app_id: str) -> bool:
+    return toplevel("focus", app_id)
 
 
 def handle(req: dict) -> str:
     app, url = str(req.get("app", "")), str(req.get("url", ""))
-    if focus("google-chrome" if app == "chrome" else app_id_for(url)):
+    if app == LIVE_HOME and req.get("hide") is True:
+        return "hidden" if toplevel("minimize", app_id_for("http://127.0.0.1/live/")) else "not open"
+    if req.get("fresh") is True:            # someone else signed in, or the window's sign-in ended: start over
+        toplevel("close", app_id_for(url))
+    elif focus("google-chrome" if app == "chrome" else app_id_for(url)):
         return "focused"
     cmd = build_command(app, url)
     if not cmd:

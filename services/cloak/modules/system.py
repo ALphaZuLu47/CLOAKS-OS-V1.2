@@ -68,7 +68,7 @@ def _location(v: Any) -> dict | None:
 
 def _layout(v: Any) -> list:
     allowed = {"clock", "weather", "calendar", "tasks", "notes", "timers", "notifications", "media", "home",
-               "nowplaying", "podcasts"}
+               "nowplaying", "podcasts", "live"}
     # widgets from installed extensions, and a shortcut widget for any installed app
     ext = re.compile(r"^(ext:[a-z][a-z0-9-]{2,31}:[a-z][a-z0-9-]{2,31}|app:[\w.+-]{1,120})$")
     if not isinstance(v, list) or len(v) > 48:
@@ -116,6 +116,14 @@ def _public_url(v: Any) -> str:
     v = str(v or "").strip().rstrip("/")
     if v and not re.fullmatch(r"https://[a-z0-9.-]+\.[a-z]{2,}(:\d+)?", v, re.I):
         raise ValueError("Use the full https:// address of your tunnel, like https://cloak.example.com")
+    return v
+
+
+def _radar_address(v: Any) -> str:
+    from .live import _own_test_house, home_address
+    v = str(v or "").strip()
+    if v:
+        home_address(v.split(":")[0] if _own_test_house() else v)
     return v
 
 
@@ -214,6 +222,10 @@ SETTINGS: dict[str, tuple[Any, Callable, str, Callable | None]] = {
     "phones.away": (False, _bool, "system:admin", None),
     "phones.public_url": ("", _public_url, "system:admin", None),
     "developer.ai_changes": (False, _bool, "users:admin", None),
+    # Live Home (modules/live.py): the watch, a day of movement for the replay, where the radar is
+    "live.mode": ("home", _choice("home", "night", "away"), "home:locks", None),
+    "live.history": (True, _bool, "home:admin", None),
+    "live.radar_address": ("", _radar_address, "home:admin", None),
 }
 
 

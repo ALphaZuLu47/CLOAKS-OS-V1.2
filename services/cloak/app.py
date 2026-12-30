@@ -13,7 +13,7 @@ from .common.auth import AuthError
 from .common.config import Config
 from .core import Core
 from .link.hub import Link
-from .modules import apps, assistant, developer, home, identity, installer, media, notify, phones, pim, store, system, updates, weather
+from .modules import apps, assistant, developer, home, identity, installer, live, media, notify, phones, pim, store, system, updates, weather
 from .version import VERSION
 
 API = "/api/v1"
@@ -32,6 +32,7 @@ def create_app(config: Config, transport: httpx.AsyncBaseTransport | None = None
     core.modules["media"] = media.Media(core)
     core.modules["home"] = home.Home(core, adapters=None if start_background else [])
     core.modules["phones"] = phones.Phones(core)
+    core.modules["live"] = live.Live(core)
     core.modules["link"] = Link(core)
     core.modules["updates"] = updates.Updates(core)
     core.modules["store"] = store.Store(core)
@@ -45,6 +46,7 @@ def create_app(config: Config, transport: httpx.AsyncBaseTransport | None = None
                      asyncio.create_task(core.modules["notify"].run(), name="notify")]
             await core.modules["home"].start()
             tasks.append(asyncio.create_task(core.modules["phones"].run(), name="phones"))
+            tasks.append(asyncio.create_task(core.modules["live"].run(), name="live"))
             tasks.append(asyncio.create_task(core.modules["link"].run(), name="link"))
             tasks.append(asyncio.create_task(core.modules["updates"].run(), name="updates"))
             tasks.append(asyncio.create_task(core.modules["install"].watch(), name="install"))
@@ -68,9 +70,11 @@ def create_app(config: Config, transport: httpx.AsyncBaseTransport | None = None
 
     for r in (identity.router, pim.router, system.router, weather.router, notify.router,
               assistant.router, store.router, apps.router, developer.router, media.router, home.router, phones.router,
-              updates.router, installer.router):
+              updates.router, installer.router, live.router):
         app.include_router(r, prefix=API)
     core.modules["developer"].attach(app)   # installed extension backends under /api/v1/ext/<id>
+
+    live.attach(app, core)                  # the 3D overview's page at /live/
 
     @app.get(f"{API}/health", tags=["system"])
     def health():

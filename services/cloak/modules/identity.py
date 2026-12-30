@@ -74,6 +74,8 @@ def me(p: Principal = Depends(principal)):
 def logout(request: Request, p: Principal = Depends(principal), core: Core = Depends(get_core)):
     token = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
     core.identity.revoke(token)
+    if p.label == "shell":
+        core.modules["live"].sign_out()         # the 3D view belongs to whoever is signed in on the screen
     return {"ok": True}
 
 

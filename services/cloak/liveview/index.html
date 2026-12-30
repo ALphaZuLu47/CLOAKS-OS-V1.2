@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live Home</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="The house in 3D. Drag to turn, pinch or scroll to zoom, tap a room or a device."></canvas>
+<canvas id="flat" hidden aria-label="The house from above. Drag to move, pinch or scroll to zoom, tap a room or a device."></canvas>
+<div id="marks"></div>
+<div id="scrim"></div>
+
+<header>
+  <button id="leave" aria-label="Back to CLOAK"></button>
+  <div id="head"><h1 id="headline">Live Home</h1><p id="sub"></p></div>
+  <div class="seg" id="mode" role="group" aria-label="The house is set to"><button data-v="home">Home</button><button data-v="night">Night</button><button data-v="away">Away</button></div>
+  <div id="clock"><b></b><span></span></div>
+</header>
+
+<nav id="floors" aria-label="Floors"></nav>
+<nav id="layers" aria-label="What to show"></nav>
+
+<aside id="panel" aria-label="What’s going on">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="body"></div>
+</aside>
+<button id="fold" aria-expanded="true"></button>
+
+<section id="sheet" hidden aria-live="polite"></section>
+
+<footer id="time" hidden>
+  <button id="live" class="on">Live</button>
+  <button id="play" aria-label="Play back"></button>
+  <div id="track"><canvas></canvas><i id="head2"></i><output id="when"></output></div>
+</footer>
+
+<div id="example" hidden><span>Example. These people, devices and cameras are made up.</span><button id="unexample">Stop the example</button></div>
+<div id="note" role="status"></div>
+<div id="cover" class="cover"><div><div class="mark"></div><h2 id="ch">Opening your house…</h2><p id="cp"></p><div id="cb"></div></div></div>
+<input id="file" type="file" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
