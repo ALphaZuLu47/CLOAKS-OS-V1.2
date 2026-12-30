@@ -3,7 +3,7 @@
 
 Development tool: needs PySide6 and a running cloakd. Usage:
     python3 shell/tools/render.py OUT_DIR [screen ...]
-Screens: home launcher calendar tasks notes timers weather settings assistant
+Screens: home launcher calendar tasks notes timers weather settings assistant sleep
 """
 import sys
 import os
@@ -35,7 +35,11 @@ def step():
         print("\n".join(sorted(set(errors))) or "no QML warnings"); app.quit(); return
     name = queue.pop(0)
     target = {"home": "", "assistant": "cloak.assistant", "smarthome": "cloak.home"}.get(name, name if name == "launcher" else "cloak." + name)
-    QMetaObject.invokeMethod(shell, "open", Q_ARG("QVariant", target)) if target else shell.setProperty("current", "")
+    if name == "sleep":
+        QMetaObject.invokeMethod(win.findChild(object, "sleep"), "sleep")
+    else:
+        QMetaObject.invokeMethod(win.findChild(object, "sleep"), "wake")
+        QMetaObject.invokeMethod(shell, "open", Q_ARG("QVariant", target)) if target else shell.setProperty("current", "")
     def shot():
         try:
             win.grabWindow().save(str(out / f"{name}.png")); print("saved", name, flush=True)

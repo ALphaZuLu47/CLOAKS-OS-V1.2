@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import "../design"
 
 // Smart-home state for every screen: devices, rooms, scenes, radios. Loaded once,
 // then kept current from cloakd's live events (home.device.state etc.).
@@ -60,17 +61,46 @@ QtObject {
     }
     function protocol(p) { for (var i = 0; i < protocols.length; i++) if (protocols[i].protocol === p) return protocols[i]; return null }
 
+    // Devices report Celsius; people see their own unit
+    readonly property bool imperial: Api.settings["locale.units"] === "imperial"
+    function deg(c, plain) { return (imperial ? Math.round(c * 9 / 5 + 32) : Math.round(c * 2) / 2) + (plain ? "" : "°") }
+    function toShown(c) { return imperial ? Math.round(c * 9 / 5 + 32) : Math.round(c * 2) / 2 }
+    function fromShown(v) { return imperial ? Math.round((v - 32) * 5 / 9 * 2) / 2 : v }
+    function kind(k, room) { return devices.filter(function(d) { return d.kind === k && (room === undefined || d.room === room) }) }
+    function lit(room) { return kind("light", room).filter(function(d) { return d.available && d.state.power }) }
+    function allLights(on, room) { kind("light", room).forEach(function(d) { if (d.available && !!d.state.power !== on) set(d.id, { power: on }) }) }
+    // The colour a lamp is really giving
+    function lampColor(d) {
+        var s = d.state
+        if (s.color && !/^#(fff|ffffff)$/i.test(s.color)) return s.color
+        var k = s.color_temp || 2900
+        return k < 3000 ? "#FFC774" : k < 4200 ? "#FFE0B0" : "#DDE9FF"
+    }
+    // A tile's colour while the device is on (null: off)
+    function glow(d) {
+        if (alarm(d)) return Theme.critical
+        if (!d.available || !isOn(d)) return null
+        if (Theme.restrained) return Theme.accent
+        if (d.kind === "light") return lampColor(d)
+        if (d.state.lock) return Theme.warning                    // unlocked
+        if (d.kind === "cover" || d.caps.contact) return Theme.hue(5)
+        if (d.caps.motion) return Theme.hue(0)
+        return Theme.accent
+    }
+    function calm(d) { return d.available && d.state.lock === "locked" }
+    function percent(d) { return d.state.brightness !== undefined ? d.state.brightness : d.state.position !== undefined ? d.state.position : d.state.fan_speed !== undefined ? d.state.fan_speed : (d.state.power ? 100 : 0) }
+
     // What a device is doing, in a few words, for tiles and lists.
     function summary(d) {
         var s = d.state
         if (!d.available) return "Offline"
         if (s.lock) return s.lock === "locked" ? "Locked" : "Unlocked"
-        if (d.kind === "thermostat") return (s.temperature !== undefined ? s.temperature + "°" : "") + (s.target_temp !== undefined ? "  → " + s.target_temp + "°" : "")
+        if (d.kind === "thermostat") return (s.temperature !== undefined ? deg(s.temperature) : "") + (s.target_temp !== undefined && s.mode !== "off" ? ", set to " + deg(s.target_temp) : "")
         if (s.position !== undefined) return s.position === 0 ? "Closed" : s.position === 100 ? "Open" : s.position + "% open"
         if (s.connected !== undefined) return s.connected ? "Connected" : "Not connected"
         if (s.power !== undefined) return s.power ? (s.brightness !== undefined ? s.brightness + "%" : "On") + (s.power_w !== undefined ? " · " + s.power_w + " W" : "") : "Off"
         var bits = []
-        if (s.temperature !== undefined) bits.push(s.temperature + "°")
+        if (s.temperature !== undefined) bits.push(deg(s.temperature))
         if (s.humidity !== undefined) bits.push(s.humidity + "%")
         if (s.motion !== undefined) bits.push(s.motion ? "Motion" : "Clear")
         if (s.contact !== undefined) bits.push(s.contact ? "Open" : "Closed")

@@ -11,6 +11,7 @@ QtObject {
     property string token: store.token
     property var me: null                 // {id, name, role, scopes}
     property bool reachable: false
+    property bool resting: false          // the resting screen is showing: nothing behind it needs to move
     property var settings: ({})
     property var extensions: []            // installed AI-built extensions (see Settings › Developer)
     property var looks: null               // themes, fonts, accents, wallpapers (services/cloak/data/themes.json)

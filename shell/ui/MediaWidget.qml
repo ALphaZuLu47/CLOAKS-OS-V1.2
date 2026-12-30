@@ -4,7 +4,7 @@ import "../client"
 
 WidgetFrame {
     id: w
-    title: "Media"
+    title: "Watch and listen"
     icon: "music"
     signal openApp(string id)
     Row {

@@ -1,0 +1,2416 @@
+{
+"categories": [
+{
+"id": "landscape",
+"name": "Landscapes"
+},
+{
+"id": "city-day",
+"name": "City by day"
+},
+{
+"id": "city-night",
+"name": "City by night"
+},
+{
+"id": "seascape",
+"name": "Seascapes"
+},
+{
+"id": "space",
+"name": "Earth and space"
+},
+{
+"id": "life",
+"name": "Life"
+},
+{
+"id": "abstract",
+"name": "Abstract"
+},
+{
+"id": "geometric",
+"name": "Geometric"
+},
+{
+"id": "textures",
+"name": "Textures"
+},
+{
+"id": "art",
+"name": "Art"
+}
+],
+"items": [
+{
+"id": "landscape-matterhorn-sunset-2016-unsplash",
+"cat": "landscape",
+"title": "Matterhorn at sunset",
+"by": "Sam Ferrara samferrara",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_(Unsplash).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Matterhorn_sunset_2016_%28Unsplash%29.jpg/1920px-Matterhorn_sunset_2016_%28Unsplash%29.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-parque-nacional-serra-da-capivara-thiago-cam",
+"cat": "landscape",
+"title": "Milky Way over Serra da Capivara",
+"by": "Thiagomarcelcampi",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Parque_nacional_serra_da_capivara-THIAGO_CAMPI-03.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Parque_nacional_serra_da_capivara-THIAGO_CAMPI-03.jpg/1920px-Parque_nacional_serra_da_capivara-THIAGO_CAMPI-03.jpg",
+"tone": "dark"
+},
+{
+"id": "landscape-verkhoyansk-range-republic-of-sakha-yakutia",
+"cat": "landscape",
+"title": "Red peaks, Verkhoyansk Range",
+"by": "Ilya Varlamov",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Verkhoyansk_Range,_Republic_of_Sakha_(Yakutia),_Russia_-_2019.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Verkhoyansk_Range%2C_Republic_of_Sakha_%28Yakutia%29%2C_Russia_-_2019.jpg/1920px-Verkhoyansk_Range%2C_Republic_of_Sakha_%28Yakutia%29%2C_Russia_-_2019.jpg",
+"tone": "dark"
+},
+{
+"id": "landscape-isaac-lake-during-golden-hour-moments-before",
+"cat": "landscape",
+"title": "Isaac Lake before the storm",
+"by": "Trougnouf",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Isaac_Lake_during_golden_hour,_moments_before_a_storm_(DSCF2631).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Isaac_Lake_during_golden_hour%2C_moments_before_a_storm_%28DSCF2631%29.jpg/1920px-Isaac_Lake_during_golden_hour%2C_moments_before_a_storm_%28DSCF2631%29.jpg",
+"tone": "dark"
+},
+{
+"id": "landscape-schenna-it-abendd-mmerung-2026-4135",
+"cat": "landscape",
+"title": "Afterglow over Schenna",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Schenna_(IT),_Abendd%C3%A4mmerung_--_2026_--_4135.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Schenna_%28IT%29%2C_Abendd%C3%A4mmerung_--_2026_--_4135.jpg/1920px-Schenna_%28IT%29%2C_Abendd%C3%A4mmerung_--_2026_--_4135.jpg",
+"tone": "dark"
+},
+{
+"id": "landscape-red-clouds-over-mekong-banks-with-dwellings",
+"cat": "landscape",
+"title": "Red clouds over the Mekong",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Red_clouds_over_Mekong_banks_with_dwellings_and_pirogues_at_sunrise_in_Don_Det_Laos.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Red_clouds_over_Mekong_banks_with_dwellings_and_pirogues_at_sunrise_in_Don_Det_Laos.jpg/1920px-Red_clouds_over_Mekong_banks_with_dwellings_and_pirogues_at_sunrise_in_Don_Det_Laos.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-c_landscape-52",
+"cat": "landscape",
+"title": "Striped hills at dawn, Kazakhstan",
+"by": "Максат79",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:%D0%9A%D1%8B%D0%B7%D1%8B%D0%BB%D0%BA%D1%83%D0%BF_%D0%BD%D0%B0_%D1%80%D0%B0%D1%81%D1%81%D0%B2%D0%B5%D1%82%D0%B5.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/%D0%9A%D1%8B%D0%B7%D1%8B%D0%BB%D0%BA%D1%83%D0%BF_%D0%BD%D0%B0_%D1%80%D0%B0%D1%81%D1%81%D0%B2%D0%B5%D1%82%D0%B5.jpg/1920px-%D0%9A%D1%8B%D0%B7%D1%8B%D0%BB%D0%BA%D1%83%D0%BF_%D0%BD%D0%B0_%D1%80%D0%B0%D1%81%D1%81%D0%B2%D0%B5%D1%82%D0%B5.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-c_landscape-74",
+"cat": "landscape",
+"title": "Chalk towers, Karakiya",
+"by": "Максат79",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B5%D0%BB%D0%BE%D0%B2%D1%8B%D0%B5_%D1%87%D0%B8%D0%BD%D0%BA%D0%B8_%D0%B2%D0%BE_%D0%B2%D0%BF%D0%B0%D0%B4%D0%B8%D0%BD%D0%B5_%D0%9A%D0%B0%D1%80%D0%B0%D0%BA%D0%B8%D1%8F.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/%D0%9C%D0%B5%D0%BB%D0%BE%D0%B2%D1%8B%D0%B5_%D1%87%D0%B8%D0%BD%D0%BA%D0%B8_%D0%B2%D0%BE_%D0%B2%D0%BF%D0%B0%D0%B4%D0%B8%D0%BD%D0%B5_%D0%9A%D0%B0%D1%80%D0%B0%D0%BA%D0%B8%D1%8F.jpg/1920px-%D0%9C%D0%B5%D0%BB%D0%BE%D0%B2%D1%8B%D0%B5_%D1%87%D0%B8%D0%BD%D0%BA%D0%B8_%D0%B2%D0%BE_%D0%B2%D0%BF%D0%B0%D0%B4%D0%B8%D0%BD%D0%B5_%D0%9A%D0%B0%D1%80%D0%B0%D0%BA%D0%B8%D1%8F.jpg",
+"tone": "dark"
+},
+{
+"id": "landscape-c_landscape-53",
+"cat": "landscape",
+"title": "Bozzhyra cliffs, Kazakhstan",
+"by": "Максат79",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B8%D0%BD%D0%BA%D0%B8_%D0%BF%D0%BB%D0%B0%D1%82%D0%BE_%D0%A3%D1%81%D1%82%D1%8E%D1%80%D1%82._%D0%A3%D1%80%D0%BE%D1%87%D0%B8%D1%89%D0%B5_%D0%91%D0%BE%D0%B7%D0%B6%D1%8B%D1%80%D0%B0.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/%D0%A7%D0%B8%D0%BD%D0%BA%D0%B8_%D0%BF%D0%BB%D0%B0%D1%82%D0%BE_%D0%A3%D1%81%D1%82%D1%8E%D1%80%D1%82._%D0%A3%D1%80%D0%BE%D1%87%D0%B8%D1%89%D0%B5_%D0%91%D0%BE%D0%B7%D0%B6%D1%8B%D1%80%D0%B0.jpg/3840px-%D0%A7%D0%B8%D0%BD%D0%BA%D0%B8_%D0%BF%D0%BB%D0%B0%D1%82%D0%BE_%D0%A3%D1%81%D1%82%D1%8E%D1%80%D1%82._%D0%A3%D1%80%D0%BE%D1%87%D0%B8%D1%89%D0%B5_%D0%91%D0%BE%D0%B7%D0%B6%D1%8B%D1%80%D0%B0.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-scuol-motta-naluns-15-09-2023-actm-09",
+"cat": "landscape",
+"title": "Peaks in the clouds, Scuol",
+"by": "Agnes Monkelbaan",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Scuol-Motta_Naluns,_15-09-2023._(actm.)_09.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Scuol-Motta_Naluns%2C_15-09-2023._%28actm.%29_09.jpg/1920px-Scuol-Motta_Naluns%2C_15-09-2023._%28actm.%29_09.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-c_landscape-39",
+"cat": "landscape",
+"title": "After the storm",
+"by": "Михайло Пецкович",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D1%96%D1%81%D0%BB%D1%8F_%D0%B1%D1%83%D0%BD%D1%82%D1%83.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/%D0%9F%D1%96%D1%81%D0%BB%D1%8F_%D0%B1%D1%83%D0%BD%D1%82%D1%83.jpg/1920px-%D0%9F%D1%96%D1%81%D0%BB%D1%8F_%D0%B1%D1%83%D0%BD%D1%82%D1%83.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-colorful-sky-with-pink-and-orange-clouds-ref",
+"cat": "landscape",
+"title": "Sunset in a rice paddy",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Colorful_sky_with_pink_and_orange_clouds_reflecting_in_the_water_of_a_paddy_field_at_dusk_in_Don_Det_Laos.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Colorful_sky_with_pink_and_orange_clouds_reflecting_in_the_water_of_a_paddy_field_at_dusk_in_Don_Det_Laos.jpg/1920px-Colorful_sky_with_pink_and_orange_clouds_reflecting_in_the_water_of_a_paddy_field_at_dusk_in_Don_Det_Laos.jpg",
+"tone": "dark"
+},
+{
+"id": "landscape-trees-surrounded",
+"cat": "landscape",
+"title": "Trees between green hills",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Trees_surrounded_by_grassy_tumuli_at_sunset_in_Daereungwon_Tomb_Complex_of_Gyeongju_in_South_Korea.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Trees_surrounded_by_grassy_tumuli_at_sunset_in_Daereungwon_Tomb_Complex_of_Gyeongju_in_South_Korea.jpg/1920px-Trees_surrounded_by_grassy_tumuli_at_sunset_in_Daereungwon_Tomb_Complex_of_Gyeongju_in_South_Korea.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-view-of-mount-phou-si-and-mekong-bank-at-sun",
+"cat": "landscape",
+"title": "Mount Phou Si at dusk",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:View_of_Mount_Phou_Si_and_Mekong_bank_at_sunset_seen_from_Wat_Chomphet_in_Luang_Prabang_Laos.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/View_of_Mount_Phou_Si_and_Mekong_bank_at_sunset_seen_from_Wat_Chomphet_in_Luang_Prabang_Laos.jpg/1920px-View_of_Mount_Phou_Si_and_Mekong_bank_at_sunset_seen_from_Wat_Chomphet_in_Luang_Prabang_Laos.jpg",
+"tone": "dark"
+},
+{
+"id": "landscape-monastery-of-rousanou-in-mist-meteora-greece",
+"cat": "landscape",
+"title": "Monastery in the mist, Meteora",
+"by": "Nikolaos Dresos",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Monastery_of_Rousanou_in_mist,_Meteora,_Greece.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Monastery_of_Rousanou_in_mist%2C_Meteora%2C_Greece.jpg/1920px-Monastery_of_Rousanou_in_mist%2C_Meteora%2C_Greece.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-sunset-over-the-tumuli-park-in-gyeongju-hist",
+"cat": "landscape",
+"title": "Sunset over Gyeongju",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sunset_over_the_Tumuli_Park_in_Gyeongju_Historic_Site_Wolseong_District_South_Korea.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Sunset_over_the_Tumuli_Park_in_Gyeongju_Historic_Site_Wolseong_District_South_Korea.jpg/1920px-Sunset_over_the_Tumuli_Park_in_Gyeongju_Historic_Site_Wolseong_District_South_Korea.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-sk-tu-valley-seen-from-siglufj-r-ur",
+"cat": "landscape",
+"title": "Fog in an Icelandic valley",
+"by": "ThibautRe",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sk%C3%BAtu%C3%A1_valley_seen_from_Siglufj%C3%B6r%C3%B0ur_(2024).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Sk%C3%BAtu%C3%A1_valley_seen_from_Siglufj%C3%B6r%C3%B0ur_%282024%29.jpg/1920px-Sk%C3%BAtu%C3%A1_valley_seen_from_Siglufj%C3%B6r%C3%B0ur_%282024%29.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-panixersee-lag-da-pigniu-boven-andiast-26-09",
+"cat": "landscape",
+"title": "Panixer lake, Switzerland",
+"by": "Dominicus Johannes Bergsma.",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Panixersee_(Lag_da_Pigniu)_boven_Andiast._26-09-2025._(d.j.b.)_14.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Panixersee_%28Lag_da_Pigniu%29_boven_Andiast._26-09-2025._%28d.j.b.%29_14.jpg/1920px-Panixersee_%28Lag_da_Pigniu%29_boven_Andiast._26-09-2025._%28d.j.b.%29_14.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-meadow-in-the-smoky-mountains-41665h",
+"cat": "landscape",
+"title": "Smoky Mountains meadow",
+"by": "Rhododendrites",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Meadow_in_the_Smoky_Mountains_(41665h).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Meadow_in_the_Smoky_Mountains_%2841665h%29.jpg/1920px-Meadow_in_the_Smoky_Mountains_%2841665h%29.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-grand-erg-occidental-01",
+"cat": "landscape",
+"title": "Sahara dunes",
+"by": "Bernard Gagnon",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Grand_Erg_Occidental_01.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Grand_Erg_Occidental_01.jpg/1920px-Grand_Erg_Occidental_01.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-mount-shasta-lake-siskiyou-sw-view",
+"cat": "landscape",
+"title": "Mount Shasta",
+"by": "Radomianin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mount_Shasta,_Lake_Siskiyou,_SW_view.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Mount_Shasta%2C_Lake_Siskiyou%2C_SW_view.jpg/1920px-Mount_Shasta%2C_Lake_Siskiyou%2C_SW_view.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-t-te-de-lauranoure-france-2020",
+"cat": "landscape",
+"title": "French Alps in snow",
+"by": "Radek Kucharski from Warsaw, Poland",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:T%C3%AAte_de_Lauranoure_-_France_-_2020.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/T%C3%AAte_de_Lauranoure_-_France_-_2020.jpg/1920px-T%C3%AAte_de_Lauranoure_-_France_-_2020.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-forrest-gump-point-monument-valley-november",
+"cat": "landscape",
+"title": "Road to Monument Valley",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Forrest_Gump_Point_Monument_Valley_November_2018_001.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Forrest_Gump_Point_Monument_Valley_November_2018_001.jpg/1920px-Forrest_Gump_Point_Monument_Valley_November_2018_001.jpg",
+"tone": "light"
+},
+{
+"id": "landscape-q_city-night-85",
+"cat": "landscape",
+"title": "Snowy forest at dusk",
+"by": "Михайло Пецкович",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE_%D1%81%D0%B2%D1%96%D1%82%D0%B0%D0%BD%D0%BA%D1%83.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/%D0%94%D0%BE_%D1%81%D0%B2%D1%96%D1%82%D0%B0%D0%BD%D0%BA%D1%83.jpg/1920px-%D0%94%D0%BE_%D1%81%D0%B2%D1%96%D1%82%D0%B0%D0%BD%D0%BA%D1%83.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-skyline-frankfurt-am-main-2015",
+"cat": "city-day",
+"title": "Frankfurt",
+"by": "Christian Wolf (www.c-w-design.de)",
+"lic": "CC BY-SA 3.0 de",
+"page": "https://commons.wikimedia.org/wiki/File:Skyline_Frankfurt_am_Main_2015.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Skyline_Frankfurt_am_Main_2015.jpg/1920px-Skyline_Frankfurt_am_Main_2015.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-pudong-shanghai-november-2017-panorama",
+"cat": "city-day",
+"title": "Shanghai at dusk",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pudong_Shanghai_November_2017_panorama.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Pudong_Shanghai_November_2017_panorama.jpg/3840px-Pudong_Shanghai_November_2017_panorama.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-rio-de-janeiro-skyline-and-sugarloaf-mountai",
+"cat": "city-day",
+"title": "Rio and Sugarloaf at sunset",
+"by": "Wilfredo Rodríguez (Wilfredor)",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro_skyline_and_Sugarloaf_Mountain_at_sunset,_Brazil_3.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Rio_de_Janeiro_skyline_and_Sugarloaf_Mountain_at_sunset%2C_Brazil_3.jpg/1920px-Rio_de_Janeiro_skyline_and_Sugarloaf_Mountain_at_sunset%2C_Brazil_3.jpg",
+"tone": "dark"
+},
+{
+"id": "city-day-skyline-of-the-central-business-district-of",
+"cat": "city-day",
+"title": "Singapore in the evening",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Skyline_of_the_Central_Business_District_of_Singapore_with_Esplanade_Bridge_in_the_evening.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Skyline_of_the_Central_Business_District_of_Singapore_with_Esplanade_Bridge_in_the_evening.jpg/1920px-Skyline_of_the_Central_Business_District_of_Singapore_with_Esplanade_Bridge_in_the_evening.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-battery-park-city-new-york-january-2018-002",
+"cat": "city-day",
+"title": "New York on ice",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Battery_Park_City_New_York_January_2018_002.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Battery_Park_City_New_York_January_2018_002.jpg/1920px-Battery_Park_City_New_York_January_2018_002.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-philadelphia-from-south-street-bridge-july-2",
+"cat": "city-day",
+"title": "Philadelphia, golden hour",
+"by": "King of Hearts",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Philadelphia_from_South_Street_Bridge_July_2016_panorama_1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Philadelphia_from_South_Street_Bridge_July_2016_panorama_1.jpg/3840px-Philadelphia_from_South_Street_Bridge_July_2016_panorama_1.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-philadelphia-from-south-street-bridge-july-2-b",
+"cat": "city-day",
+"title": "Philadelphia, pink sky",
+"by": "King of Hearts",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Philadelphia_from_South_Street_Bridge_July_2016_panorama_2.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Philadelphia_from_South_Street_Bridge_July_2016_panorama_2.jpg/3840px-Philadelphia_from_South_Street_Bridge_July_2016_panorama_2.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-boston-skyline-from-longfellow-bridge-septem",
+"cat": "city-day",
+"title": "Boston from the river",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Boston_skyline_from_Longfellow_Bridge_September_2017_panorama_2.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Boston_skyline_from_Longfellow_Bridge_September_2017_panorama_2.jpg/3840px-Boston_skyline_from_Longfellow_Bridge_September_2017_panorama_2.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-seattle-from-space-needle-june-2018-003",
+"cat": "city-day",
+"title": "Seattle from the Space Needle",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Seattle_from_Space_Needle_June_2018_003.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Seattle_from_Space_Needle_June_2018_003.jpg/1920px-Seattle_from_Space_Needle_June_2018_003.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-charles-river-esplanade-boston-may-2018-pano",
+"cat": "city-day",
+"title": "Boston reflections",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Charles_River_Esplanade_Boston_May_2018_panorama.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Charles_River_Esplanade_Boston_May_2018_panorama.jpg/1920px-Charles_River_Esplanade_Boston_May_2018_panorama.jpg",
+"tone": "dark"
+},
+{
+"id": "city-day-union-street-gowanus-new-york-october-2021-p",
+"cat": "city-day",
+"title": "Gowanus canal, Brooklyn",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Union_Street_Gowanus_New_York_October_2021_panorama_1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Union_Street_Gowanus_New_York_October_2021_panorama_1.jpg/3840px-Union_Street_Gowanus_New_York_October_2021_panorama_1.jpg",
+"tone": "dark"
+},
+{
+"id": "city-day-lower-manhattan-from-jersey-city-november-20",
+"cat": "city-day",
+"title": "Lower Manhattan at dawn",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Lower_Manhattan_from_Jersey_City_November_2016_002.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Lower_Manhattan_from_Jersey_City_November_2016_002.jpg/1920px-Lower_Manhattan_from_Jersey_City_November_2016_002.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-pickhubenbr-cke-kleines-fleet-und-st-kathari",
+"cat": "city-day",
+"title": "Hamburg warehouses",
+"by": "Frank Schulenburg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pickhubenbr%C3%BCcke,_Kleines_Fleet_und_St._Katharinen_(2025)-L1000197.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Pickhubenbr%C3%BCcke%2C_Kleines_Fleet_und_St._Katharinen_%282025%29-L1000197.jpg/1920px-Pickhubenbr%C3%BCcke%2C_Kleines_Fleet_und_St._Katharinen_%282025%29-L1000197.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-saint-christopher-street-in-valletta",
+"cat": "city-day",
+"title": "Balconies of Valletta",
+"by": "Rhododendrites",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Saint_Christopher_Street_in_Valletta_(32711).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Saint_Christopher_Street_in_Valletta_%2832711%29.jpg/1920px-Saint_Christopher_Street_in_Valletta_%2832711%29.jpg",
+"tone": "dark"
+},
+{
+"id": "city-day-tallinna-vanalinn-p-ikeset-usu-ajal",
+"cat": "city-day",
+"title": "Tallinn in the morning mist",
+"by": "Hendrik Mändla",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tallinna_vanalinn_p%C3%A4ikeset%C3%B5usu_ajal.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Tallinna_vanalinn_p%C3%A4ikeset%C3%B5usu_ajal.jpg/1920px-Tallinna_vanalinn_p%C3%A4ikeset%C3%B5usu_ajal.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-road-er-109-at-trapiche-and-laranjal-in-sant",
+"cat": "city-day",
+"title": "Golden road, Madeira",
+"by": "Ximonic (Simo Räsänen)",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Road_ER_109_at_Trapiche_and_Laranjal_in_Santo_Ant%C3%B3nio,_Funchal,_Madeira,_2023_May.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Road_ER_109_at_Trapiche_and_Laranjal_in_Santo_Ant%C3%B3nio%2C_Funchal%2C_Madeira%2C_2023_May.jpg/1920px-Road_ER_109_at_Trapiche_and_Laranjal_in_Santo_Ant%C3%B3nio%2C_Funchal%2C_Madeira%2C_2023_May.jpg",
+"tone": "dark"
+},
+{
+"id": "city-day-floating-platform-and-illuminated-east-coast",
+"cat": "city-day",
+"title": "Singapore from above",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Floating_Platform_and_illuminated_East_Coast_Parkway_seen_from_the_sky_observation_deck_of_Marina_Bay_Sands_Singapore.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Floating_Platform_and_illuminated_East_Coast_Parkway_seen_from_the_sky_observation_deck_of_Marina_Bay_Sands_Singapore.jpg/1920px-Floating_Platform_and_illuminated_East_Coast_Parkway_seen_from_the_sky_observation_deck_of_Marina_Bay_Sands_Singapore.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-hoboken-terminal-june-2015-panorama-2",
+"cat": "city-day",
+"title": "Hoboken Terminal",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hoboken_Terminal_June_2015_panorama_2.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Hoboken_Terminal_June_2015_panorama_2.jpg/3840px-Hoboken_Terminal_June_2015_panorama_2.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-corner-between-s-dra-benickebrinken-and-ster",
+"cat": "city-day",
+"title": "Stockholm corner in snow",
+"by": "Ximonic (Simo Räsänen)",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Corner_between_S%C3%B6dra_Benickebrinken_and_%C3%96sterl%C3%A5nggatan_in_Gamla_Stan,_Stockholm,_Sweden,_2022_December.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Corner_between_S%C3%B6dra_Benickebrinken_and_%C3%96sterl%C3%A5nggatan_in_Gamla_Stan%2C_Stockholm%2C_Sweden%2C_2022_December.jpg/1920px-Corner_between_S%C3%B6dra_Benickebrinken_and_%C3%96sterl%C3%A5nggatan_in_Gamla_Stan%2C_Stockholm%2C_Sweden%2C_2022_December.jpg",
+"tone": "dark"
+},
+{
+"id": "city-day-view-of-rodez-14",
+"cat": "city-day",
+"title": "Rodez, France",
+"by": "Krzysztof Golik",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:View_of_Rodez_14.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/View_of_Rodez_14.jpg/1920px-View_of_Rodez_14.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-view-of-bellano",
+"cat": "city-day",
+"title": "Bellano on Lake Como",
+"by": "Tournasol7",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:View_of_Bellano_(3).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/View_of_Bellano_%283%29.jpg/1920px-View_of_Bellano_%283%29.jpg",
+"tone": "light"
+},
+{
+"id": "city-day-c_city-day-23",
+"cat": "city-day",
+"title": "Kyiv in the snow",
+"by": "Ryzhkov Oleksandr",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B5%D1%80%D0%B2%D0%BE%D0%BD%D0%B8%D0%B9_%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81_%D0%BD%D0%B0_%D0%B7%D0%B0%D1%85%D0%BE%D0%B4%D1%96_%D1%81%D0%BE%D0%BD%D1%86%D1%8F.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/%D0%A7%D0%B5%D1%80%D0%B2%D0%BE%D0%BD%D0%B8%D0%B9_%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81_%D0%BD%D0%B0_%D0%B7%D0%B0%D1%85%D0%BE%D0%B4%D1%96_%D1%81%D0%BE%D0%BD%D1%86%D1%8F.jpg/1920px-%D0%A7%D0%B5%D1%80%D0%B2%D0%BE%D0%BD%D0%B8%D0%B9_%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81_%D0%BD%D0%B0_%D0%B7%D0%B0%D1%85%D0%BE%D0%B4%D1%96_%D1%81%D0%BE%D0%BD%D1%86%D1%8F.jpg",
+"tone": "light"
+},
+{
+"id": "city-night-hong-kong-skyline-restitch-dec-2007",
+"cat": "city-night",
+"title": "Hong Kong",
+"by": "Diliff",
+"lic": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hong_Kong_Skyline_Restitch_-_Dec_2007.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Hong_Kong_Skyline_Restitch_-_Dec_2007.jpg/3840px-Hong_Kong_Skyline_Restitch_-_Dec_2007.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-pudong-shanghai-november-2017-panorama",
+"cat": "city-night",
+"title": "Shanghai",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pudong_Shanghai_November_2017_HDR_panorama.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Pudong_Shanghai_November_2017_HDR_panorama.jpg/3840px-Pudong_Shanghai_November_2017_HDR_panorama.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-skyline-of-the-central-business-district-of",
+"cat": "city-night",
+"title": "Singapore",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Skyline_of_the_Central_Business_District_of_Singapore_with_Esplanade_Bridge.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Skyline_of_the_Central_Business_District_of_Singapore_with_Esplanade_Bridge.jpg/1920px-Skyline_of_the_Central_Business_District_of_Singapore_with_Esplanade_Bridge.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-canary-wharf-from-limehouse-london-june-2016",
+"cat": "city-night",
+"title": "Canary Wharf, London",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_from_Limehouse_London_June_2016_HDR.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Canary_Wharf_from_Limehouse_London_June_2016_HDR.jpg/1920px-Canary_Wharf_from_Limehouse_London_June_2016_HDR.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-cape-town-za-sea-point-nachtansicht-2024-186",
+"cat": "city-night",
+"title": "Cape Town in motion",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Cape_Town_(ZA),_Sea_Point,_Nachtansicht_--_2024_--_1867-70_-_2.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Cape_Town_%28ZA%29%2C_Sea_Point%2C_Nachtansicht_--_2024_--_1867-70_-_2.jpg/1920px-Cape_Town_%28ZA%29%2C_Sea_Point%2C_Nachtansicht_--_2024_--_1867-70_-_2.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-sydney-opera-house-dec-2008",
+"cat": "city-night",
+"title": "Sydney Opera House",
+"by": "Diliff",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_-_Dec_2008.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Sydney_Opera_House_-_Dec_2008.jpg/1920px-Sydney_Opera_House_-_Dec_2008.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-ponte-estaiada-octavio-frias-sao-paulo",
+"cat": "city-night",
+"title": "Cable bridge, São Paulo",
+"by": "Marcosleal",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Ponte_estaiada_Octavio_Frias_-_Sao_Paulo.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Ponte_estaiada_Octavio_Frias_-_Sao_Paulo.jpg/1920px-Ponte_estaiada_Octavio_Frias_-_Sao_Paulo.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-castel-sant-angelo-at-dusk-rome-italy",
+"cat": "city-night",
+"title": "Castel Sant'Angelo, Rome",
+"by": "Jebulon",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Castel_Sant%27Angelo_at_dusk,_Rome,_Italy.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Castel_Sant%27Angelo_at_dusk%2C_Rome%2C_Italy.jpg/1920px-Castel_Sant%27Angelo_at_dusk%2C_Rome%2C_Italy.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-keizersgrachtreguliersgrachtamsterdam",
+"cat": "city-night",
+"title": "Amsterdam canal",
+"by": "Massimo Catarinella",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:KeizersgrachtReguliersgrachtAmsterdam.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/KeizersgrachtReguliersgrachtAmsterdam.jpg/1920px-KeizersgrachtReguliersgrachtAmsterdam.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-perth-au-elizabeth-quay-bridge-2019-0346-8-c",
+"cat": "city-night",
+"title": "Elizabeth Quay, Perth",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Perth_(AU),_Elizabeth_Quay_Bridge_--_2019_--_0346-8_(crop_2).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Perth_%28AU%29%2C_Elizabeth_Quay_Bridge_--_2019_--_0346-8_%28crop_2%29.jpg/3840px-Perth_%28AU%29%2C_Elizabeth_Quay_Bridge_--_2019_--_0346-8_%28crop_2%29.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-las-vegas-strip-from-resorts-world-february",
+"cat": "city-night",
+"title": "Las Vegas Strip",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Las_Vegas_Strip_from_Resorts_World_February_2023_HDR_1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Las_Vegas_Strip_from_Resorts_World_February_2023_HDR_1.jpg/1920px-Las_Vegas_Strip_from_Resorts_World_February_2023_HDR_1.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-vitorjubini-terceiraponte-vitoria-es",
+"cat": "city-night",
+"title": "Vitória, Brazil",
+"by": "Vitor Jubini/MTur",
+"lic": "Public domain",
+"page": "https://commons.wikimedia.org/wiki/File:VitorJubini_TerceiraPonte_Vitoria_ES_(27121005458).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/VitorJubini_TerceiraPonte_Vitoria_ES_%2827121005458%29.jpg/1920px-VitorJubini_TerceiraPonte_Vitoria_ES_%2827121005458%29.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-vista-de-seattle-washington-estados-unidos-0",
+"cat": "city-night",
+"title": "Seattle after sunset",
+"by": "Diego Delso",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Vista_de_Seattle,_Washington,_Estados_Unidos,_2017-09-02,_DD_07-08_HDR.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Vista_de_Seattle%2C_Washington%2C_Estados_Unidos%2C_2017-09-02%2C_DD_07-08_HDR.jpg/1920px-Vista_de_Seattle%2C_Washington%2C_Estados_Unidos%2C_2017-09-02%2C_DD_07-08_HDR.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-lower-manhattan-from-jersey-city-september-2",
+"cat": "city-night",
+"title": "Tribute lights, New York",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Lower_Manhattan_from_Jersey_City_September_2020_panorama.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Lower_Manhattan_from_Jersey_City_September_2020_panorama.jpg/3840px-Lower_Manhattan_from_Jersey_City_September_2020_panorama.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-international-commerce-centre-on-victoria-ha",
+"cat": "city-night",
+"title": "Victoria Harbour, Hong Kong",
+"by": "Wilfredo Rodríguez (Wilfredor)",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:International_Commerce_Centre_on_Victoria_Harbour.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/International_Commerce_Centre_on_Victoria_Harbour.jpg/1920px-International_Commerce_Centre_on_Victoria_Harbour.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-2018-may-salzach-river-at-night-in-salzburg",
+"cat": "city-night",
+"title": "Salzburg on the river",
+"by": "Max Dawncat",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:2018_-_May_-_Salzach_River_at_night_in_Salzburg.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/2018_-_May_-_Salzach_River_at_night_in_Salzburg.jpg/1920px-2018_-_May_-_Salzach_River_at_night_in_Salzburg.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-skylines-of-the-central-business-district-si",
+"cat": "city-night",
+"title": "Marina Bay, Singapore",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Skylines_of_the_Central_Business_District,_Singapore_at_dusk.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Skylines_of_the_Central_Business_District%2C_Singapore_at_dusk.jpg/1920px-Skylines_of_the_Central_Business_District%2C_Singapore_at_dusk.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-philadelphia-from-south-street-bridge-july-2",
+"cat": "city-night",
+"title": "Philadelphia at night",
+"by": "King of Hearts",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Philadelphia_from_South_Street_Bridge_July_2016_panorama_3.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Philadelphia_from_South_Street_Bridge_July_2016_panorama_3.jpg/3840px-Philadelphia_from_South_Street_Bridge_July_2016_panorama_3.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-boat-passing-under-elgin-bridge-during-blue",
+"cat": "city-night",
+"title": "Elgin Bridge, Singapore",
+"by": "Frank Schulenburg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Boat_passing_under_Elgin_Bridge_during_blue_hour_(2023)-L1003785.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Boat_passing_under_Elgin_Bridge_during_blue_hour_%282023%29-L1003785.jpg/1920px-Boat_passing_under_Elgin_Bridge_during_blue_hour_%282023%29-L1003785.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-tower-bridge-london-feb-2006",
+"cat": "city-night",
+"title": "Tower Bridge, London",
+"by": "Diliff",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_Feb_2006.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Tower_Bridge_London_Feb_2006.jpg/3840px-Tower_Bridge_London_Feb_2006.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-restaurants-place-du-tertre-paris-30-septemb",
+"cat": "city-night",
+"title": "Place du Tertre, Paris",
+"by": "Pierre Blaché from Paris, France",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Restaurants,_Place_du_Tertre,_Paris_30_September_2019.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Restaurants%2C_Place_du_Tertre%2C_Paris_30_September_2019.jpg/1920px-Restaurants%2C_Place_du_Tertre%2C_Paris_30_September_2019.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-frankfurt-skyline-2022-bei-nacht",
+"cat": "city-night",
+"title": "Frankfurt at night",
+"by": "Jörg Braukmann",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Frankfurt_Skyline_2022_bei_Nacht.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Frankfurt_Skyline_2022_bei_Nacht.jpg/1920px-Frankfurt_Skyline_2022_bei_Nacht.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-exterior-view-of-the-illuminated-facade-of-m",
+"cat": "city-night",
+"title": "Glass tower, Tokyo",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Exterior_view_of_the_illuminated_facade_of_Maison_Herm%C3%A8s,_Ginza,_Tokyo,_Japan.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Exterior_view_of_the_illuminated_facade_of_Maison_Herm%C3%A8s%2C_Ginza%2C_Tokyo%2C_Japan.jpg/1920px-Exterior_view_of_the_illuminated_facade_of_Maison_Herm%C3%A8s%2C_Ginza%2C_Tokyo%2C_Japan.jpg",
+"tone": "dark"
+},
+{
+"id": "city-night-rue-du-petit-fort-dinan-4472",
+"cat": "city-night",
+"title": "Lamplit lane, Dinan",
+"by": "Superbass",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:2025-07-28-rue_du_Petit-Fort_(Dinan)-4472.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/2025-07-28-rue_du_Petit-Fort_%28Dinan%29-4472.jpg/1920px-2025-07-28-rue_du_Petit-Fort_%28Dinan%29-4472.jpg",
+"tone": "dark"
+},
+{
+"id": "seascape-plaza-pustkowo-1",
+"cat": "seascape",
+"title": "Baltic sunset",
+"by": "Jar.ciurus",
+"lic": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Plaza_Pustkowo_1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Plaza_Pustkowo_1.jpg/1920px-Plaza_Pustkowo_1.jpg",
+"tone": "dark"
+},
+{
+"id": "seascape-chimney-rock-trail-point-reyes-december-2016",
+"cat": "seascape",
+"title": "Point Reyes, California",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Chimney_Rock_Trail_Point_Reyes_December_2016_009.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Chimney_Rock_Trail_Point_Reyes_December_2016_009.jpg/1920px-Chimney_Rock_Trail_Point_Reyes_December_2016_009.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-port-and-lighthouse-overnight-storm-with-lig",
+"cat": "seascape",
+"title": "Lightning over the lighthouse",
+"by": "Maxime Raynal from France",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg/1920px-Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg",
+"tone": "dark"
+},
+{
+"id": "seascape-2017-04-circumpolar-trails-sunset-at-la-hagu",
+"cat": "seascape",
+"title": "Star trails over the sea",
+"by": "Antoine Lamielle",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:2017-04_Circumpolar_trails_sunset_at_La_Hague_lighthouse.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/2017-04_Circumpolar_trails_sunset_at_La_Hague_lighthouse.jpg/1920px-2017-04_Circumpolar_trails_sunset_at_La_Hague_lighthouse.jpg",
+"tone": "dark"
+},
+{
+"id": "seascape-navagio-zante-02",
+"cat": "seascape",
+"title": "Navagio Bay, Greece",
+"by": "Wilnel José Verdú Guerrero",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Navagio,_Zante_02.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Navagio%2C_Zante_02.jpg/1920px-Navagio%2C_Zante_02.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-rea-de-prote-o-ambiental-da-baleia-franca-cl",
+"cat": "seascape",
+"title": "Orange dawn, Brazil",
+"by": "Ctseelig",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:%C3%81rea_de_Prote%C3%A7%C3%A3o_Ambiental_da_Baleia_Franca_Claudio_Seelig_(01).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/%C3%81rea_de_Prote%C3%A7%C3%A3o_Ambiental_da_Baleia_Franca_Claudio_Seelig_%2801%29.jpg/1920px-%C3%81rea_de_Prote%C3%A7%C3%A3o_Ambiental_da_Baleia_Franca_Claudio_Seelig_%2801%29.jpg",
+"tone": "dark"
+},
+{
+"id": "seascape-sunset-on-the-aresquiers-beach",
+"cat": "seascape",
+"title": "Last light on the beach",
+"by": "Christian Ferrer",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sunset_on_the_Aresquiers_beach.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Sunset_on_the_Aresquiers_beach.jpg/1920px-Sunset_on_the_Aresquiers_beach.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-costa-adeje-tenerife-spain-playa-del-veril-2",
+"cat": "seascape",
+"title": "Foam and black stones",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Costa_Adeje_(Tenerife,_Spain),_Playa_del_Veril_--_2026_--_5351.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Costa_Adeje_%28Tenerife%2C_Spain%29%2C_Playa_del_Veril_--_2026_--_5351.jpg/1920px-Costa_Adeje_%28Tenerife%2C_Spain%29%2C_Playa_del_Veril_--_2026_--_5351.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-costa-adeje-tenerife-spain-playa-del-veril-2-b",
+"cat": "seascape",
+"title": "Golden wave, Tenerife",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Costa_Adeje_(Tenerife,_Spain),_Playa_del_Veril_--_2026_--_5279.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Costa_Adeje_%28Tenerife%2C_Spain%29%2C_Playa_del_Veril_--_2026_--_5279.jpg/1920px-Costa_Adeje_%28Tenerife%2C_Spain%29%2C_Playa_del_Veril_--_2026_--_5279.jpg",
+"tone": "dark"
+},
+{
+"id": "seascape-surfer-in-santa-cruz-11-8-9-1",
+"cat": "seascape",
+"title": "Big surf, Santa Cruz",
+"by": "Brocken Inaglory",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Surfer_in_Santa_cruz_11-8-9_-1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Surfer_in_Santa_cruz_11-8-9_-1.jpg/1920px-Surfer_in_Santa_cruz_11-8-9_-1.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-hanstholm-danmark",
+"cat": "seascape",
+"title": "Storm at Hanstholm",
+"by": "LG Nyqvist",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hanstholm_-_Danmark.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Hanstholm_-_Danmark.jpg/1920px-Hanstholm_-_Danmark.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-second-beach-olympic-june-2018-008",
+"cat": "seascape",
+"title": "Second Beach, Washington",
+"by": "King of Hearts",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Second_Beach_Olympic_June_2018_008.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Second_Beach_Olympic_June_2018_008.jpg/1920px-Second_Beach_Olympic_June_2018_008.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-la-martre-lighthouse-la-martre-qc-ca-16-06-2",
+"cat": "seascape",
+"title": "La Martre lighthouse",
+"by": "Letartean",
+"lic": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:La_Martre_lighthouse_-_La_Martre,_QC,_CA_-_16-06-2013.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/La_Martre_lighthouse_-_La_Martre%2C_QC%2C_CA_-_16-06-2013.jpg/1920px-La_Martre_lighthouse_-_La_Martre%2C_QC%2C_CA_-_16-06-2013.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-torm-detsembris-meriv-lja-muul",
+"cat": "seascape",
+"title": "December storm, Tallinn",
+"by": "Aleksandr Abrosimov",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Torm_detsembris._Meriv%C3%A4lja_Muul.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Torm_detsembris._Meriv%C3%A4lja_Muul.jpg/1920px-Torm_detsembris._Meriv%C3%A4lja_Muul.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-black-sand-beach-north-of-kaikoura-canterbur",
+"cat": "seascape",
+"title": "Black sand beach, New Zealand",
+"by": "Michal Klajban",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Black_sand_beach_north_of_Kaikoura,_Canterbury,_New_Zealand.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Black_sand_beach_north_of_Kaikoura%2C_Canterbury%2C_New_Zealand.jpg/1920px-Black_sand_beach_north_of_Kaikoura%2C_Canterbury%2C_New_Zealand.jpg",
+"tone": "dark"
+},
+{
+"id": "seascape-rea-de-prote-o-ambiental-da-baleia-franca-cl-b",
+"cat": "seascape",
+"title": "Pink lagoon, Brazil",
+"by": "Ctseelig",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:%C3%81rea_de_Prote%C3%A7%C3%A3o_Ambiental_da_Baleia_Franca_Claudio_Seelig_(13).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/%C3%81rea_de_Prote%C3%A7%C3%A3o_Ambiental_da_Baleia_Franca_Claudio_Seelig_%2813%29.jpg/1920px-%C3%81rea_de_Prote%C3%A7%C3%A3o_Ambiental_da_Baleia_Franca_Claudio_Seelig_%2813%29.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-plage-du-bourg-st-anne",
+"cat": "seascape",
+"title": "Lone palm, Martinique",
+"by": "Tournasol7",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Plage_du_Bourg_St-Anne_(2).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Plage_du_Bourg_St-Anne_%282%29.jpg/3840px-Plage_du_Bourg_St-Anne_%282%29.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-princetown-au-port-campbell-national-park-tw",
+"cat": "seascape",
+"title": "Twelve Apostles, Australia",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Princetown_(AU),_Port_Campbell_National_Park,_Twelve_Apostles_--_2019_--_0969.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Princetown_%28AU%29%2C_Port_Campbell_National_Park%2C_Twelve_Apostles_--_2019_--_0969.jpg/1920px-Princetown_%28AU%29%2C_Port_Campbell_National_Park%2C_Twelve_Apostles_--_2019_--_0969.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-cuba-cayo-coco",
+"cat": "seascape",
+"title": "Calm water, Cuba",
+"by": "Didier Baertschiger",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Cuba_-_Cayo_Coco.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Cuba_-_Cayo_Coco.jpg/1920px-Cuba_-_Cayo_Coco.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-dike-in-frontignan",
+"cat": "seascape",
+"title": "Stone pier at dusk",
+"by": "Christian Ferrer",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dike_in_Frontignan.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Dike_in_Frontignan.jpg/1920px-Dike_in_Frontignan.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-rubjerg-knude-fyr-hj-rring-denmark-180707223",
+"cat": "seascape",
+"title": "Lighthouse in the dunes",
+"by": "Ansgar Koreng",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Rubjerg_Knude_Fyr,_Hj%C3%B8rring,_Denmark,_1807072231,_ako.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Rubjerg_Knude_Fyr%2C_Hj%C3%B8rring%2C_Denmark%2C_1807072231%2C_ako.jpg/1920px-Rubjerg_Knude_Fyr%2C_Hj%C3%B8rring%2C_Denmark%2C_1807072231%2C_ako.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-q_seascape-110",
+"cat": "seascape",
+"title": "Aniva lighthouse in fog",
+"by": "Yaroslav Shuraev",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%8F%D0%BA_%D0%90%D0%BD%D0%B8%D0%B2%D0%B0.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/%D0%9C%D0%B0%D1%8F%D0%BA_%D0%90%D0%BD%D0%B8%D0%B2%D0%B0.jpg/1920px-%D0%9C%D0%B0%D1%8F%D0%BA_%D0%90%D0%BD%D0%B8%D0%B2%D0%B0.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-habonim-dor-beach",
+"cat": "seascape",
+"title": "Wreck on the beach",
+"by": "טל שמע",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Habonim-Dor_Beach.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Habonim-Dor_Beach.jpg/1920px-Habonim-Dor_Beach.jpg",
+"tone": "light"
+},
+{
+"id": "seascape-sunset-kuta-bali-indonesia-20220825-1755-087",
+"cat": "seascape",
+"title": "Sunset, Bali",
+"by": "Jakub Hałun",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sunset,_Kuta,_Bali,_Indonesia,_20220825_1755_0879.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Sunset%2C_Kuta%2C_Bali%2C_Indonesia%2C_20220825_1755_0879.jpg/1920px-Sunset%2C_Kuta%2C_Bali%2C_Indonesia%2C_20220825_1755_0879.jpg",
+"tone": "dark"
+},
+{
+"id": "seascape-santorin-gr-exomytis-vlychada-beach-2017-299",
+"cat": "seascape",
+"title": "Misty rocks, Santorini",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Santorin_(GR),_Exomytis,_Vlychada_Beach_--_2017_--_2999_(bw).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Santorin_%28GR%29%2C_Exomytis%2C_Vlychada_Beach_--_2017_--_2999_%28bw%29.jpg/1920px-Santorin_%28GR%29%2C_Exomytis%2C_Vlychada_Beach_--_2017_--_2999_%28bw%29.jpg",
+"tone": "light"
+},
+{
+"id": "space-gsfc-20171208-archive-e002076",
+"cat": "space",
+"title": "Mystic Mountain, Carina Nebula",
+"by": "NASA/GSFC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e002076",
+"url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002076/GSFC_20171208_Archive_e002076~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-gsfc-20171208-archive-e001368",
+"cat": "space",
+"title": "Spiral galaxy in Antlia",
+"by": "NASA/GSFC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001368",
+"url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001368/GSFC_20171208_Archive_e001368~orig.jpg",
+"tone": "dark"
+},
+{
+"id": "space-iss043e072717",
+"cat": "space",
+"title": "Italy at night from orbit",
+"by": "Samantha Cristoforetti",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/iss043e072717",
+"url": "https://images-assets.nasa.gov/image/iss043e072717/iss043e072717~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-pia21984",
+"cat": "space",
+"title": "Clouds of Jupiter",
+"by": "NASA/JPL",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/PIA21984",
+"url": "https://images-assets.nasa.gov/image/PIA21984/PIA21984~orig.jpg",
+"tone": "dark"
+},
+{
+"id": "space-carina-nebula",
+"cat": "space",
+"title": "Cosmic Cliffs, Webb telescope",
+"by": "NASA ESA CSA STScI",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/carina_nebula",
+"url": "https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-iss040e117941",
+"cat": "space",
+"title": "Aurora from the Space Station",
+"by": "Alex Gerst",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/iss040e117941",
+"url": "https://images-assets.nasa.gov/image/iss040e117941/iss040e117941~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-pia21345",
+"cat": "space",
+"title": "Saturn from Cassini",
+"by": "NASA/JPL-Caltech/Space Science Institute",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/PIA21345",
+"url": "https://images-assets.nasa.gov/image/PIA21345/PIA21345~orig.jpg",
+"tone": "dark"
+},
+{
+"id": "space-gsfc-20171208-archive-e002154",
+"cat": "space",
+"title": "Barred spiral galaxy",
+"by": "NASA/GSFC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e002154",
+"url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002154/GSFC_20171208_Archive_e002154~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-iss068e068975",
+"cat": "space",
+"title": "Orbital sunrise",
+"by": "NASA/JSC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/iss068e068975",
+"url": "https://images-assets.nasa.gov/image/iss068e068975/iss068e068975~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-pia04200",
+"cat": "space",
+"title": "Doradus Nebula",
+"by": "NASA, N. Walborn and J. Ma`iz-Apell`aniz (Space Telescope Science Institute), R.",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/PIA04200",
+"url": "https://images-assets.nasa.gov/image/PIA04200/PIA04200~orig.jpg",
+"tone": "dark"
+},
+{
+"id": "space-gsfc-20171208-archive-e000877",
+"cat": "space",
+"title": "Galaxy bursting with stars",
+"by": "NASA/GSFC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000877",
+"url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000877/GSFC_20171208_Archive_e000877~orig.jpg",
+"tone": "dark"
+},
+{
+"id": "space-iss074e0796544",
+"cat": "space",
+"title": "Sunrise over the Pacific",
+"by": "NASA/JSC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/iss074e0796544",
+"url": "https://images-assets.nasa.gov/image/iss074e0796544/iss074e0796544~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-iss043e059141",
+"cat": "space",
+"title": "Northern lights and city lights",
+"by": "Samantha Cristoforetti",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/iss043e059141",
+"url": "https://images-assets.nasa.gov/image/iss043e059141/iss043e059141~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-gsfc-20171208-archive-e001016",
+"cat": "space",
+"title": "Blue Marble",
+"by": "NASA/GSFC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001016",
+"url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001016/GSFC_20171208_Archive_e001016~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-iss063e054340",
+"cat": "space",
+"title": "Milky Way above Earth",
+"by": "NASA/JSC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/iss063e054340",
+"url": "https://images-assets.nasa.gov/image/iss063e054340/iss063e054340~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-pia26077",
+"cat": "space",
+"title": "Jupiter's belts and zones",
+"by": "Image data: NASA/JPL-Caltech/SwRI/MSSS Image processing by Tanya Oleksuik CC BY ",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/PIA26077",
+"url": "https://images-assets.nasa.gov/image/PIA26077/PIA26077~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-pia03096",
+"cat": "space",
+"title": "Pink nebula",
+"by": "IRAC Image: NASA/JPL-Caltech/Harvard-Smithsonian CfA/ESA/STScI<br />Visible Ligh",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/PIA03096",
+"url": "https://images-assets.nasa.gov/image/PIA03096/PIA03096~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-iss074e0494675",
+"cat": "space",
+"title": "Earth's edge at sunrise",
+"by": "NASA/JSC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/iss074e0494675",
+"url": "https://images-assets.nasa.gov/image/iss074e0494675/iss074e0494675~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-gsfc-20171208-archive-e001172",
+"cat": "space",
+"title": "Edge-on galaxy",
+"by": "NASA/GSFC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001172",
+"url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001172/GSFC_20171208_Archive_e001172~orig.jpg",
+"tone": "dark"
+},
+{
+"id": "space-gsfc-20171208-archive-e000525",
+"cat": "space",
+"title": "Earth in shadow",
+"by": "NASA/GSFC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000525",
+"url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000525/GSFC_20171208_Archive_e000525~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-gsfc-20171208-archive-e002152",
+"cat": "space",
+"title": "Carina Nebula up close",
+"by": "NASA/GSFC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e002152",
+"url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002152/GSFC_20171208_Archive_e002152~large.jpg",
+"tone": "dark"
+},
+{
+"id": "space-pia22691",
+"cat": "space",
+"title": "Jupiter's white oval",
+"by": "NASA/JPL",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/PIA22691",
+"url": "https://images-assets.nasa.gov/image/PIA22691/PIA22691~orig.jpg",
+"tone": "light"
+},
+{
+"id": "space-gsfc-20171208-archive-e001789",
+"cat": "space",
+"title": "Ancient star cluster",
+"by": "NASA/GSFC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001789",
+"url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001789/GSFC_20171208_Archive_e001789~orig.jpg",
+"tone": "dark"
+},
+{
+"id": "space-gsfc-20171208-archive-e001955",
+"cat": "space",
+"title": "Heart of the Lagoon Nebula",
+"by": "NASA/GSFC",
+"lic": "Public domain",
+"page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001955",
+"url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001955/GSFC_20171208_Archive_e001955~large.jpg",
+"tone": "light"
+},
+{
+"id": "life-tortuga-verde-chelonia-mydas-san-pedro-belic",
+"cat": "life",
+"title": "Green sea turtle",
+"by": "Diego Delso",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tortuga_verde_(Chelonia_mydas),_San_Pedro,_Belice,_2025-12-17,_DD_195.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Tortuga_verde_%28Chelonia_mydas%29%2C_San_Pedro%2C_Belice%2C_2025-12-17%2C_DD_195.jpg/1920px-Tortuga_verde_%28Chelonia_mydas%29%2C_San_Pedro%2C_Belice%2C_2025-12-17%2C_DD_195.jpg",
+"tone": "dark"
+},
+{
+"id": "life-pez-payaso-de-madagascar-amphiprion-latifasc",
+"cat": "life",
+"title": "Clownfish",
+"by": "Diego Delso",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pez_payaso_de_Madagascar_(Amphiprion_latifasciatus),_Nosy_Sakatia,_Madagascar,_2025-09-18,_DD_34.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Pez_payaso_de_Madagascar_%28Amphiprion_latifasciatus%29%2C_Nosy_Sakatia%2C_Madagascar%2C_2025-09-18%2C_DD_34.jpg/1920px-Pez_payaso_de_Madagascar_%28Amphiprion_latifasciatus%29%2C_Nosy_Sakatia%2C_Madagascar%2C_2025-09-18%2C_DD_34.jpg",
+"tone": "dark"
+},
+{
+"id": "life-ben-bengalian-kitten",
+"cat": "life",
+"title": "Bengal kitten",
+"by": "Nickolas Titkov from Moscow, Russian Federation",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:BEN_Bengalian_kitten_(4492540155).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/BEN_Bengalian_kitten_%284492540155%29.jpg/1920px-BEN_Bengalian_kitten_%284492540155%29.jpg",
+"tone": "dark"
+},
+{
+"id": "life-medusa-aurelia-marginalis-san-pedro-belice-1",
+"cat": "life",
+"title": "Moon jellyfish",
+"by": "Diego Delso",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Medusa_(Aurelia_marginalis),_San_Pedro,_Belice,_2025-12-17,_DD_126.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Medusa_%28Aurelia_marginalis%29%2C_San_Pedro%2C_Belice%2C_2025-12-17%2C_DD_126.jpg/1920px-Medusa_%28Aurelia_marginalis%29%2C_San_Pedro%2C_Belice%2C_2025-12-17%2C_DD_126.jpg",
+"tone": "light"
+},
+{
+"id": "life-great-cormorant-landing",
+"cat": "life",
+"title": "Cormorant landing",
+"by": "Prasan Shrestha",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Great_cormorant_landing.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Great_cormorant_landing.jpg/1920px-Great_cormorant_landing.jpg",
+"tone": "dark"
+},
+{
+"id": "life-calamar-de-arrecifes-sepioteuthis-lessoniana",
+"cat": "life",
+"title": "Reef squid",
+"by": "Diego Delso",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Calamar_de_arrecifes_(Sepioteuthis_lessoniana),_Nosy_Iranja,_Madagascar,_2025-09-17,_DD_134.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Calamar_de_arrecifes_%28Sepioteuthis_lessoniana%29%2C_Nosy_Iranja%2C_Madagascar%2C_2025-09-17%2C_DD_134.jpg/1920px-Calamar_de_arrecifes_%28Sepioteuthis_lessoniana%29%2C_Nosy_Iranja%2C_Madagascar%2C_2025-09-17%2C_DD_134.jpg",
+"tone": "dark"
+},
+{
+"id": "life-purple-bibbed-whitetip",
+"cat": "life",
+"title": "Hummingbird",
+"by": "Andy Morffew from Itchen Abbas, Hampshire, UK",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Purple-bibbed_Whitetip_(54568837053).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Purple-bibbed_Whitetip_%2854568837053%29.jpg/1920px-Purple-bibbed_Whitetip_%2854568837053%29.jpg",
+"tone": "light"
+},
+{
+"id": "life-wiesen-pippau-crepis-biennis-20220624-rm-123",
+"cat": "life",
+"title": "Yellow hawksbeard",
+"by": "Ermell",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Wiesen_Pippau_(Crepis_biennis)-20220624-RM-123950.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Wiesen_Pippau_%28Crepis_biennis%29-20220624-RM-123950.jpg/1920px-Wiesen_Pippau_%28Crepis_biennis%29-20220624-RM-123950.jpg",
+"tone": "dark"
+},
+{
+"id": "life-open-wing-basking-of-iraota-timoleon-stoll-1",
+"cat": "life",
+"title": "Silverstreak blue butterfly",
+"by": "Anitava Roy",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Open_wing_Basking_of_Iraota_timoleon_(Stoll,1790)_-_Silverstreak_Blue_(Male)_WLB.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Open_wing_Basking_of_Iraota_timoleon_%28Stoll%2C1790%29_-_Silverstreak_Blue_%28Male%29_WLB.jpg/1920px-Open_wing_Basking_of_Iraota_timoleon_%28Stoll%2C1790%29_-_Silverstreak_Blue_%28Male%29_WLB.jpg",
+"tone": "light"
+},
+{
+"id": "life-grey-headed-flying-fox-skimming-water-andrew",
+"cat": "life",
+"title": "Flying fox over water",
+"by": "Andrew Mercer (www.baldwhiteguy.co.nz)",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Grey_headed_flying_fox_-_skimming_water_-_AndrewMercer_-_DSC00530.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Grey_headed_flying_fox_-_skimming_water_-_AndrewMercer_-_DSC00530.jpg/1920px-Grey_headed_flying_fox_-_skimming_water_-_AndrewMercer_-_DSC00530.jpg",
+"tone": "dark"
+},
+{
+"id": "life-20-51-30-macroglossum-stellatarum",
+"cat": "life",
+"title": "Hummingbird hawk-moth",
+"by": "Thomas Bresson",
+"lic": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:2015-07-27_20-51-30_Macroglossum-stellatarum.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/2015-07-27_20-51-30_Macroglossum-stellatarum.jpg/1920px-2015-07-27_20-51-30_Macroglossum-stellatarum.jpg",
+"tone": "dark"
+},
+{
+"id": "life-001-wild-golden-eagle-and-majinghorn-pfyn-fi",
+"cat": "life",
+"title": "Golden eagle in the Alps",
+"by": "Giles Laurent",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:001_Wild_Golden_Eagle_and_Majinghorn_Pfyn-Finges_Photo_by_Giles_Laurent.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/001_Wild_Golden_Eagle_and_Majinghorn_Pfyn-Finges_Photo_by_Giles_Laurent.jpg/1920px-001_Wild_Golden_Eagle_and_Majinghorn_Pfyn-Finges_Photo_by_Giles_Laurent.jpg",
+"tone": "light"
+},
+{
+"id": "life-bloemen-van-een-meidoorn-crataegus-08-05-202",
+"cat": "life",
+"title": "Hawthorn blossom",
+"by": "Dominicus Johannes Bergsma",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Bloemen_van_een_meidoorn_(Crataegus)_08-05-2022._(d.j.b).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Bloemen_van_een_meidoorn_%28Crataegus%29_08-05-2022._%28d.j.b%29.jpg/1920px-Bloemen_van_een_meidoorn_%28Crataegus%29_08-05-2022._%28d.j.b%29.jpg",
+"tone": "dark"
+},
+{
+"id": "life-open-wing-basking-position-of-lexias-cyanipa",
+"cat": "life",
+"title": "Archduke butterfly",
+"by": "Sumanbhowmik1992",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Open_wing_basking_position_of_Lexias_cyanipardus_(Butler,_(1869))_-_Great_Archduke_(Male)_M.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Open_wing_basking_position_of_Lexias_cyanipardus_%28Butler%2C_%281869%29%29_-_Great_Archduke_%28Male%29_M.jpg/1920px-Open_wing_basking_position_of_Lexias_cyanipardus_%28Butler%2C_%281869%29%29_-_Great_Archduke_%28Male%29_M.jpg",
+"tone": "light"
+},
+{
+"id": "life-dipsacus-fullonum-2026-g1",
+"cat": "life",
+"title": "Teasel in the dark",
+"by": "George Chernilevsky",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dipsacus_fullonum_2026_G1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Dipsacus_fullonum_2026_G1.jpg/1920px-Dipsacus_fullonum_2026_G1.jpg",
+"tone": "dark"
+},
+{
+"id": "life-003-olive-bellied-sunbird-in-flight-at-kibal",
+"cat": "life",
+"title": "Sunbird in flight",
+"by": "Giles Laurent",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:003_Olive-bellied_Sunbird_in_flight_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/003_Olive-bellied_Sunbird_in_flight_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg/1920px-003_Olive-bellied_Sunbird_in_flight_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg",
+"tone": "dark"
+},
+{
+"id": "life-pez-mariposa-de-meyer-chaetodon-meyeri-nosy",
+"cat": "life",
+"title": "Scrawled butterflyfish",
+"by": "Diego Delso",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pez_mariposa_de_Meyer_(Chaetodon_meyeri),_Nosy_Kalakajoro,_Madagascar,_2025-09-14,_DD_45.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Pez_mariposa_de_Meyer_%28Chaetodon_meyeri%29%2C_Nosy_Kalakajoro%2C_Madagascar%2C_2025-09-14%2C_DD_45.jpg/1920px-Pez_mariposa_de_Meyer_%28Chaetodon_meyeri%29%2C_Nosy_Kalakajoro%2C_Madagascar%2C_2025-09-14%2C_DD_45.jpg",
+"tone": "light"
+},
+{
+"id": "life-yellow-pansy-flower-raindrops-ooty-sep26-a7c",
+"cat": "life",
+"title": "Pansy in the rain",
+"by": "This Photo was taken by Timothy A. Gonsalves. Feel free to use my photos, but pl",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Yellow_Pansy_Flower_Raindrops_Ooty_Sep26_A7CR_13223-71_zsp.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Yellow_Pansy_Flower_Raindrops_Ooty_Sep26_A7CR_13223-71_zsp.jpg/1920px-Yellow_Pansy_Flower_Raindrops_Ooty_Sep26_A7CR_13223-71_zsp.jpg",
+"tone": "dark"
+},
+{
+"id": "life-flowers-in-snow-2022-g4",
+"cat": "life",
+"title": "Flowers in snow",
+"by": "George Chernilevsky",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Flowers_in_snow_2022_G4.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Flowers_in_snow_2022_G4.jpg/1920px-Flowers_in_snow_2022_G4.jpg",
+"tone": "light"
+},
+{
+"id": "life-field-of-iceland-poppies-in-the-flower-garde",
+"cat": "life",
+"title": "Poppy field",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Field_of_Iceland_poppies_in_the_flower_garden_near_Cheomseongdae_Observatory_in_Gyeongju_South_Korea.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Field_of_Iceland_poppies_in_the_flower_garden_near_Cheomseongdae_Observatory_in_Gyeongju_South_Korea.jpg/1920px-Field_of_Iceland_poppies_in_the_flower_garden_near_Cheomseongdae_Observatory_in_Gyeongju_South_Korea.jpg",
+"tone": "light"
+},
+{
+"id": "life-orchidaceae-flowers-magenta-colour",
+"cat": "life",
+"title": "Orchids",
+"by": "Mister rf",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Orchidaceae_flowers_-_magenta_colour.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Orchidaceae_flowers_-_magenta_colour.jpg/1920px-Orchidaceae_flowers_-_magenta_colour.jpg",
+"tone": "light"
+},
+{
+"id": "life-open-wing-basking-position-of-papilio-arctur",
+"cat": "life",
+"title": "Blue peacock butterfly",
+"by": "Subhendukhan",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Open_wing_basking_position_of_Papilio_arcturus_Westwood,_1842_-_Blue_Peacock.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Open_wing_basking_position_of_Papilio_arcturus_Westwood%2C_1842_-_Blue_Peacock.jpg/1920px-Open_wing_basking_position_of_Papilio_arcturus_Westwood%2C_1842_-_Blue_Peacock.jpg",
+"tone": "dark"
+},
+{
+"id": "life-sunflower-head-2026-g1",
+"cat": "life",
+"title": "Sunflower",
+"by": "George Chernilevsky",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sunflower_head_2026_G1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sunflower_head_2026_G1.jpg/1920px-Sunflower_head_2026_G1.jpg",
+"tone": "light"
+},
+{
+"id": "life-pomegranate-flowers-punica-granatum-ponte-de",
+"cat": "life",
+"title": "Pomegranate flowers",
+"by": "Jules Verne Times Two",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pomegranate_flowers_(Punica_granatum),_Ponte_de_Sor,_Portugal_(approx._GPS_location)_julesvernex2.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Pomegranate_flowers_%28Punica_granatum%29%2C_Ponte_de_Sor%2C_Portugal_%28approx._GPS_location%29_julesvernex2.jpg/1920px-Pomegranate_flowers_%28Punica_granatum%29%2C_Ponte_de_Sor%2C_Portugal_%28approx._GPS_location%29_julesvernex2.jpg",
+"tone": "dark"
+},
+{
+"id": "life-001-greater-flamingo-in-flight-in-the-camarg",
+"cat": "life",
+"title": "Flamingo taking off",
+"by": "Giles Laurent",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:001_Greater_flamingo_in_flight_in_the_Camargue_Photo_by_Giles_Laurent.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/001_Greater_flamingo_in_flight_in_the_Camargue_Photo_by_Giles_Laurent.jpg/1920px-001_Greater_flamingo_in_flight_in_the_Camargue_Photo_by_Giles_Laurent.jpg",
+"tone": "light"
+},
+{
+"id": "abstract-papierkanten-2020-9535",
+"cat": "abstract",
+"title": "Teal curves",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Papierkanten_--_2020_--_9535.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Papierkanten_--_2020_--_9535.jpg/1920px-Papierkanten_--_2020_--_9535.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-m-nster-send-riesenrad-2024-6503",
+"cat": "abstract",
+"title": "Neon beams",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Send,_Riesenrad_--_2024_--_6503.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/M%C3%BCnster%2C_Send%2C_Riesenrad_--_2024_--_6503.jpg/1920px-M%C3%BCnster%2C_Send%2C_Riesenrad_--_2024_--_6503.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-d-lmen-m-nsterstra-e-viktorkirmes-riesenrad",
+"cat": "abstract",
+"title": "Red light burst",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_M%C3%BCnsterstra%C3%9Fe,_Viktorkirmes,_Riesenrad_--_2023_--_9053_(kreativ).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/D%C3%BClmen%2C_M%C3%BCnsterstra%C3%9Fe%2C_Viktorkirmes%2C_Riesenrad_--_2023_--_9053_%28kreativ%29.jpg/1920px-D%C3%BClmen%2C_M%C3%BCnsterstra%C3%9Fe%2C_Viktorkirmes%2C_Riesenrad_--_2023_--_9053_%28kreativ%29.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-dichroitisches-prisma-2020-5123",
+"cat": "abstract",
+"title": "Prism",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dichroitisches_Prisma_--_2020_--_5123.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Dichroitisches_Prisma_--_2020_--_5123.jpg/1920px-Dichroitisches_Prisma_--_2020_--_5123.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-leaf-trails",
+"cat": "abstract",
+"title": "Leaf whirl",
+"by": "Brocken Inaglory",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Leaf_trails.JPG",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Leaf_trails.JPG/1920px-Leaf_trails.JPG",
+"tone": "dark"
+},
+{
+"id": "abstract-campfire-and-sparks-in-anttoora-3",
+"cat": "abstract",
+"title": "Dancing sparks",
+"by": "kallerna",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Campfire_and_sparks_in_Anttoora_3.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Campfire_and_sparks_in_Anttoora_3.jpg/1920px-Campfire_and_sparks_in_Anttoora_3.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-glaskugel-2022-9846",
+"cat": "abstract",
+"title": "Glass ball, color",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Glaskugel_--_2022_--_9846.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Glaskugel_--_2022_--_9846.jpg/1920px-Glaskugel_--_2022_--_9846.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-glaskugel-2022-9849",
+"cat": "abstract",
+"title": "Glass ball, black and white",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Glaskugel_--_2022_--_9849.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Glaskugel_--_2022_--_9849.jpg/1920px-Glaskugel_--_2022_--_9849.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-snow-crystals-glittering-in-strong-direct-su",
+"cat": "abstract",
+"title": "Ice crystals",
+"by": "W.carter",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Snow_crystals_glittering_in_strong_direct_sunlight_42_-_wide_crop_-_high_contrast.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Snow_crystals_glittering_in_strong_direct_sunlight_42_-_wide_crop_-_high_contrast.jpg/1920px-Snow_crystals_glittering_in_strong_direct_sunlight_42_-_wide_crop_-_high_contrast.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-kaberneeme-campfire-site",
+"cat": "abstract",
+"title": "Campfire trails",
+"by": "Abrget47j",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kaberneeme_campfire_site.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Kaberneeme_campfire_site.jpg/1920px-Kaberneeme_campfire_site.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-museum-of-the-history-of-polish-jews-in-wars",
+"cat": "abstract",
+"title": "Sand-colored folds",
+"by": "Wojciech Kryński",
+"lic": "CC BY-SA 3.0 pl",
+"page": "https://commons.wikimedia.org/wiki/File:Museum_of_the_History_of_Polish_Jews_in_Warsaw_building_0012.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Museum_of_the_History_of_Polish_Jews_in_Warsaw_building_0012.jpg/1920px-Museum_of_the_History_of_Polish_Jews_in_Warsaw_building_0012.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-d-lmen-viktorkirmes-auf-dem-overbergplatz-20",
+"cat": "abstract",
+"title": "Blue wheel",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Viktorkirmes_auf_dem_Overbergplatz_--_2014_--_3738_(2).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/D%C3%BClmen%2C_Viktorkirmes_auf_dem_Overbergplatz_--_2014_--_3738_%282%29.jpg/1920px-D%C3%BClmen%2C_Viktorkirmes_auf_dem_Overbergplatz_--_2014_--_3738_%282%29.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-m-nster-schlossplatz-fr-hjahrssend-2019-4208",
+"cat": "abstract",
+"title": "Fairground colors",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Schlossplatz,_Fr%C3%BChjahrssend_--_2019_--_4208.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/M%C3%BCnster%2C_Schlossplatz%2C_Fr%C3%BChjahrssend_--_2019_--_4208.jpg/1920px-M%C3%BCnster%2C_Schlossplatz%2C_Fr%C3%BChjahrssend_--_2019_--_4208.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-ornamentglas-b-ansicht-1",
+"cat": "abstract",
+"title": "Ribbed glass",
+"by": "Roman Eisele",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Ornamentglas_B_-_Ansicht_1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Ornamentglas_B_-_Ansicht_1.jpg/1920px-Ornamentglas_B_-_Ansicht_1.jpg",
+"tone": "light"
+},
+{
+"id": "abstract-m-nster-schlossplatz-herbstsend-kettenkaruss",
+"cat": "abstract",
+"title": "Purple carousel",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Schlossplatz,_Herbstsend,_Kettenkarussell_--_2024_--_6459.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/M%C3%BCnster%2C_Schlossplatz%2C_Herbstsend%2C_Kettenkarussell_--_2024_--_6459.jpg/1920px-M%C3%BCnster%2C_Schlossplatz%2C_Herbstsend%2C_Kettenkarussell_--_2024_--_6459.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-monster-long-exposure",
+"cat": "abstract",
+"title": "Spinning ride",
+"by": "ThibautRe",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Monster_(Long_exposure).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Monster_%28Long_exposure%29.jpg/1920px-Monster_%28Long_exposure%29.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-the-underwater-surface-structures-of-an-iceb",
+"cat": "abstract",
+"title": "Iceberg skin",
+"by": "Andreas Weith",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:The_underwater_surface_structures_of_an_iceberg_in_Svalbard.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/The_underwater_surface_structures_of_an_iceberg_in_Svalbard.jpg/1920px-The_underwater_surface_structures_of_an_iceberg_in_Svalbard.jpg",
+"tone": "light"
+},
+{
+"id": "abstract-a5-with-frankfurt-airport-on-the-horizon-aut",
+"cat": "abstract",
+"title": "Autobahn trails",
+"by": "Norbert Nagel",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:A5_with_Frankfurt_airport_on_the_horizon_-_Autobahn_A5_mit_Flughafen_Frankfurt_am_Horizont_-_02.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/A5_with_Frankfurt_airport_on_the_horizon_-_Autobahn_A5_mit_Flughafen_Frankfurt_am_Horizont_-_02.jpg/1920px-A5_with_Frankfurt_airport_on_the_horizon_-_Autobahn_A5_mit_Flughafen_Frankfurt_am_Horizont_-_02.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-ferry-light-trail-rostock",
+"cat": "abstract",
+"title": "Ferry light trail",
+"by": "Radomianin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Ferry_light_trail,_Rostock.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Ferry_light_trail%2C_Rostock.jpg/1920px-Ferry_light_trail%2C_Rostock.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-snowflake-macro-photography-1",
+"cat": "abstract",
+"title": "Snowflake",
+"by": "Alexey Kljatov",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Snowflake_macro_photography_1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Snowflake_macro_photography_1.jpg/1920px-Snowflake_macro_photography_1.jpg",
+"tone": "light"
+},
+{
+"id": "abstract-frostedbubble2",
+"cat": "abstract",
+"title": "Frozen bubble",
+"by": "Daniela Rapavá",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Frostedbubble2.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Frostedbubble2.jpg/1920px-Frostedbubble2.jpg",
+"tone": "light"
+},
+{
+"id": "abstract-pastellkreide-2025-8665",
+"cat": "abstract",
+"title": "Pastel sticks",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pastellkreide_--_2025_--_8665.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Pastellkreide_--_2025_--_8665.jpg/1920px-Pastellkreide_--_2025_--_8665.jpg",
+"tone": "dark"
+},
+{
+"id": "abstract-clevedon-mmb-77",
+"cat": "abstract",
+"title": "Brushed waves",
+"by": "mattbuck (category)",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Clevedon_MMB_77.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Clevedon_MMB_77.jpg/1920px-Clevedon_MMB_77.jpg",
+"tone": "light"
+},
+{
+"id": "geometric-wooden-spiral-stairs-neboti-nik-ljubljana",
+"cat": "geometric",
+"title": "Wooden spiral",
+"by": "Petar Milošević",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Wooden_spiral_stairs_(Neboti%C4%8Dnik,_Ljubljana).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Wooden_spiral_stairs_%28Neboti%C4%8Dnik%2C_Ljubljana%29.jpg/1920px-Wooden_spiral_stairs_%28Neboti%C4%8Dnik%2C_Ljubljana%29.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-city-hall-london-spiral-staircase-1",
+"cat": "geometric",
+"title": "City Hall spiral, London",
+"by": "Colin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:City_Hall,_London,_Spiral_Staircase_-_1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/City_Hall%2C_London%2C_Spiral_Staircase_-_1.jpg/1920px-City_Hall%2C_London%2C_Spiral_Staircase_-_1.jpg",
+"tone": "light"
+},
+{
+"id": "geometric-ceiling-of-wien-hauptbahnhof-vienna-main-sta",
+"cat": "geometric",
+"title": "Glass triangle roof",
+"by": "Jules Verne Times Two",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Ceiling_of_Wien_Hauptbahnhof_(Vienna_Main_Station),_Austria_01.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Ceiling_of_Wien_Hauptbahnhof_%28Vienna_Main_Station%29%2C_Austria_01.jpg/1920px-Ceiling_of_Wien_Hauptbahnhof_%28Vienna_Main_Station%29%2C_Austria_01.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-vatican-museums-spiral-staircase-2012",
+"cat": "geometric",
+"title": "Vatican spiral stairs",
+"by": "Colin",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Vatican_Museums_Spiral_Staircase_2012.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Vatican_Museums_Spiral_Staircase_2012.jpg/1920px-Vatican_Museums_Spiral_Staircase_2012.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-trappe-til-nordre-ringgade",
+"cat": "geometric",
+"title": "Tiled stairwell",
+"by": "Villy Fink Isaksen",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Trappe_til_nordre_ringgade.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Trappe_til_nordre_ringgade.jpg/1920px-Trappe_til_nordre_ringgade.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-f-nf-h-fe-sphere-munich-april-2017-02",
+"cat": "geometric",
+"title": "Steel web",
+"by": "Martin Falbisoner",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:F%C3%BCnf_H%C3%B6fe_-_Sphere,_Munich,_April_2017_-02.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/F%C3%BCnf_H%C3%B6fe_-_Sphere%2C_Munich%2C_April_2017_-02.jpg/1920px-F%C3%BCnf_H%C3%B6fe_-_Sphere%2C_Munich%2C_April_2017_-02.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-york-minster-interior-02",
+"cat": "geometric",
+"title": "Star vault, York",
+"by": "Benjamin Smith",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:York_-_Minster-_Interior_-_02.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/York_-_Minster-_Interior_-_02.jpg/1920px-York_-_Minster-_Interior_-_02.jpg",
+"tone": "light"
+},
+{
+"id": "geometric-benches-at-oakes-garden-theatre-niagara-fall",
+"cat": "geometric",
+"title": "Stripes of shadow",
+"by": "Maksim Sokolov (maxergon.com)",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Benches_at_Oakes_Garden_Theatre,_Niagara_Falls,_Canada.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Benches_at_Oakes_Garden_Theatre%2C_Niagara_Falls%2C_Canada.jpg/1920px-Benches_at_Oakes_Garden_Theatre%2C_Niagara_Falls%2C_Canada.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-biblioteca-nacional-do-brasil-rio-de-janeiro",
+"cat": "geometric",
+"title": "Stained glass ceiling, Rio",
+"by": "Donatas Dabravolskas",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Biblioteca_Nacional_do_Brasil_-_Rio_de_Janeiro_-_20230921132823.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Biblioteca_Nacional_do_Brasil_-_Rio_de_Janeiro_-_20230921132823.jpg/1920px-Biblioteca_Nacional_do_Brasil_-_Rio_de_Janeiro_-_20230921132823.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-palacio-de-versalles-francia-52-54",
+"cat": "geometric",
+"title": "Palace ceiling, Versailles",
+"by": "Diego Delso",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Palacio_de_Versalles,_Francia,_2026-04-04,_DD_52-54_HDR.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Palacio_de_Versalles%2C_Francia%2C_2026-04-04%2C_DD_52-54_HDR.jpg/1920px-Palacio_de_Versalles%2C_Francia%2C_2026-04-04%2C_DD_52-54_HDR.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-treppenhaus-im-sprinkenhof-blick-nach-unten",
+"cat": "geometric",
+"title": "Sprinkenhof stairs, Hamburg",
+"by": "GZagatta",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Treppenhaus_im_Sprinkenhof_(Blick_nach_unten).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Treppenhaus_im_Sprinkenhof_%28Blick_nach_unten%29.jpg/1920px-Treppenhaus_im_Sprinkenhof_%28Blick_nach_unten%29.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-apowerlinetower",
+"cat": "geometric",
+"title": "Inside a power pylon",
+"by": "böhringer friedrich",
+"lic": "CC BY-SA 2.5",
+"page": "https://commons.wikimedia.org/wiki/File:APowerlineTower.JPG",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/APowerlineTower.JPG/1920px-APowerlineTower.JPG",
+"tone": "light"
+},
+{
+"id": "geometric-marbach-a-n-altstadt-alexanderkirche-langhau",
+"cat": "geometric",
+"title": "Ribbed vault",
+"by": "Roman Eisele",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Marbach_a.N._-_Altstadt_-_Alexanderkirche_-_Langhaus_-_Gew%C3%B6lbe_1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Marbach_a.N._-_Altstadt_-_Alexanderkirche_-_Langhaus_-_Gew%C3%B6lbe_1.jpg/1920px-Marbach_a.N._-_Altstadt_-_Alexanderkirche_-_Langhaus_-_Gew%C3%B6lbe_1.jpg",
+"tone": "light"
+},
+{
+"id": "geometric-graz-murinsel-gangway-2478",
+"cat": "geometric",
+"title": "Glass bridge, Graz",
+"by": "Isiwal",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Graz_Murinsel_gangway-2478.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Graz_Murinsel_gangway-2478.jpg/1920px-Graz_Murinsel_gangway-2478.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-sheffield-cathedral-12",
+"cat": "geometric",
+"title": "Crossing, Sheffield",
+"by": "Benjamin Smith",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sheffield_-_Cathedral_-_12.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Sheffield_-_Cathedral_-_12.jpg/1920px-Sheffield_-_Cathedral_-_12.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-q_geometric-14",
+"cat": "geometric",
+"title": "Painted vault, Bukhara",
+"by": "Spartak22",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:%D0%A3%D0%B7%D0%BE%D1%80_%D0%BD%D0%B0_%D0%BF%D0%BE%D1%82%D0%BE%D0%BB%D0%BA%D0%B5_%D0%BC%D0%B5%D1%87%D0%B5%D1%82%D0%B8_%D0%91%D0%B0%D0%BB%D0%B0%D0%BD%D0%B4_6.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/%D0%A3%D0%B7%D0%BE%D1%80_%D0%BD%D0%B0_%D0%BF%D0%BE%D1%82%D0%BE%D0%BB%D0%BA%D0%B5_%D0%BC%D0%B5%D1%87%D0%B5%D1%82%D0%B8_%D0%91%D0%B0%D0%BB%D0%B0%D0%BD%D0%B4_6.jpg/1920px-%D0%A3%D0%B7%D0%BE%D1%80_%D0%BD%D0%B0_%D0%BF%D0%BE%D1%82%D0%BE%D0%BB%D0%BA%D0%B5_%D0%BC%D0%B5%D1%87%D0%B5%D1%82%D0%B8_%D0%91%D0%B0%D0%BB%D0%B0%D0%BD%D0%B4_6.jpg",
+"tone": "light"
+},
+{
+"id": "geometric-finely-painted-wooden-ceiling-of-jibokjae-ha",
+"cat": "geometric",
+"title": "Palace ceiling, Seoul",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Finely_painted_wooden_ceiling_of_Jibokjae_Hall_seen_from_below_at_Gyeongbokgung_Palace_in_Seoul.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Finely_painted_wooden_ceiling_of_Jibokjae_Hall_seen_from_below_at_Gyeongbokgung_Palace_in_Seoul.jpg/1920px-Finely_painted_wooden_ceiling_of_Jibokjae_Hall_seen_from_below_at_Gyeongbokgung_Palace_in_Seoul.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-hannover-neues-rathaus-wendeltreppe-7428-2",
+"cat": "geometric",
+"title": "Tower stairs, Hanover",
+"by": "T meltzer",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hannover_-_Neues_Rathaus_-_Wendeltreppe_(7428_-_2).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Hannover_-_Neues_Rathaus_-_Wendeltreppe_%287428_-_2%29.jpg/1920px-Hannover_-_Neues_Rathaus_-_Wendeltreppe_%287428_-_2%29.jpg",
+"tone": "light"
+},
+{
+"id": "geometric-kasyno-szlacheckie-we-lwowie",
+"cat": "geometric",
+"title": "Carved staircase, Lviv",
+"by": "Pudelek",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kasyno_Szlacheckie_we_Lwowie_(1).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Kasyno_Szlacheckie_we_Lwowie_%281%29.jpg/1920px-Kasyno_Szlacheckie_we_Lwowie_%281%29.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-natural-history-museum-main-hall-london-uk-d",
+"cat": "geometric",
+"title": "Natural History Museum, London",
+"by": "Diliff",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Natural_History_Museum_Main_Hall,_London,_UK_-_Diliff.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Natural_History_Museum_Main_Hall%2C_London%2C_UK_-_Diliff.jpg/1920px-Natural_History_Museum_Main_Hall%2C_London%2C_UK_-_Diliff.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-m-nster-lbs-2021-9803",
+"cat": "geometric",
+"title": "White facade",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_LBS_--_2021_--_9803.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/M%C3%BCnster%2C_LBS_--_2021_--_9803.jpg/1920px-M%C3%BCnster%2C_LBS_--_2021_--_9803.jpg",
+"tone": "light"
+},
+{
+"id": "geometric-d-lmen-kreuzkapelle-treppe-zur-empore-2021-7",
+"cat": "geometric",
+"title": "Stair shadows",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Kreuzkapelle,_Treppe_zur_Empore_--_2021_--_7409.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/D%C3%BClmen%2C_Kreuzkapelle%2C_Treppe_zur_Empore_--_2021_--_7409.jpg/1920px-D%C3%BClmen%2C_Kreuzkapelle%2C_Treppe_zur_Empore_--_2021_--_7409.jpg",
+"tone": "light"
+},
+{
+"id": "geometric-friends-towers-munich-june-2019",
+"cat": "geometric",
+"title": "Honeycomb towers, Munich",
+"by": "Martin Falbisoner",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Friends_Towers,_Munich,_June_2019.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Friends_Towers%2C_Munich%2C_June_2019.jpg/1920px-Friends_Towers%2C_Munich%2C_June_2019.jpg",
+"tone": "dark"
+},
+{
+"id": "geometric-m-nster-lbs-2021-9804",
+"cat": "geometric",
+"title": "White angles",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_LBS_--_2021_--_9804.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/M%C3%BCnster%2C_LBS_--_2021_--_9804.jpg/1920px-M%C3%BCnster%2C_LBS_--_2021_--_9804.jpg",
+"tone": "light"
+},
+{
+"id": "textures-stained-wooden-clapboard-siding",
+"cat": "textures",
+"title": "Dark wood boards",
+"by": "Daniel Case",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Stained_wooden_clapboard_siding.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Stained_wooden_clapboard_siding.jpg/1920px-Stained_wooden_clapboard_siding.jpg",
+"tone": "dark"
+},
+{
+"id": "textures-parque-estadual-do-jalap-o-jo-o-paulo-marque",
+"cat": "textures",
+"title": "Sand ripples",
+"by": "Original: João D'Andretta Derivative work: Aristeas",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Parque_Estadual_do_Jalap%C3%A3o_Jo%C3%A3o_Paulo_Marques_Dandretta_(16)_edited.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Parque_Estadual_do_Jalap%C3%A3o_Jo%C3%A3o_Paulo_Marques_Dandretta_%2816%29_edited.jpg/1920px-Parque_Estadual_do_Jalap%C3%A3o_Jo%C3%A3o_Paulo_Marques_Dandretta_%2816%29_edited.jpg",
+"tone": "light"
+},
+{
+"id": "textures-desiccation-cracks-hg",
+"cat": "textures",
+"title": "Cracked earth",
+"by": "Hannes Grobe 08:01, 27 October 2007 (UTC)",
+"lic": "CC BY-SA 2.5",
+"page": "https://commons.wikimedia.org/wiki/File:Desiccation-cracks_hg.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Desiccation-cracks_hg.jpg/1920px-Desiccation-cracks_hg.jpg",
+"tone": "light"
+},
+{
+"id": "textures-stone-lattice-windsor-ontario-02",
+"cat": "textures",
+"title": "Stone lattice",
+"by": "Chris Woodrich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Stone_lattice,_Windsor,_Ontario,_2026-05-09_02.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Stone_lattice%2C_Windsor%2C_Ontario%2C_2026-05-09_02.jpg/1920px-Stone_lattice%2C_Windsor%2C_Ontario%2C_2026-05-09_02.jpg",
+"tone": "dark"
+},
+{
+"id": "textures-shoe-trees",
+"cat": "textures",
+"title": "Rows of shoe trees",
+"by": "Wilfredo Rodríguez (Wilfredor)",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Shoe_trees.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Shoe_trees.jpg/1920px-Shoe_trees.jpg",
+"tone": "dark"
+},
+{
+"id": "textures-orange-texture-made-of-a-fishing-net-on-a-wo",
+"cat": "textures",
+"title": "Golden net",
+"by": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Orange_texture_made_of_a_fishing_net_on_a_wooden_board_at_golden_hour.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Orange_texture_made_of_a_fishing_net_on_a_wooden_board_at_golden_hour.jpg/1920px-Orange_texture_made_of_a_fishing_net_on_a_wooden_board_at_golden_hour.jpg",
+"tone": "light"
+},
+{
+"id": "textures-windows-of-the-frost-building-toronto-canada",
+"cat": "textures",
+"title": "White fins",
+"by": "Maksim Sokolov (maxergon.com)",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Windows_of_the_Frost_Building_(Toronto,_Canada)_in_monochrome.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Windows_of_the_Frost_Building_%28Toronto%2C_Canada%29_in_monochrome.jpg/1920px-Windows_of_the_Frost_Building_%28Toronto%2C_Canada%29_in_monochrome.jpg",
+"tone": "light"
+},
+{
+"id": "textures-heap-of-cans-south-korea-pavilion-expo-2015",
+"cat": "textures",
+"title": "Silver cans",
+"by": "Gzzz",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Heap_of_cans_South_Korea_Pavilion_Expo_2015.JPG",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Heap_of_cans_South_Korea_Pavilion_Expo_2015.JPG/1920px-Heap_of_cans_South_Korea_Pavilion_Expo_2015.JPG",
+"tone": "dark"
+},
+{
+"id": "textures-rusty-rebar-nets",
+"cat": "textures",
+"title": "Rusty rebar",
+"by": "W.carter",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Rusty_rebar_nets.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Rusty_rebar_nets.jpg/1920px-Rusty_rebar_nets.jpg",
+"tone": "dark"
+},
+{
+"id": "textures-mallnitz-stappitzer-see-wasseroberfl-che-02",
+"cat": "textures",
+"title": "Green water",
+"by": "Uoaei1",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mallnitz_Stappitzer_See_Wasseroberfl%C3%A4che_02.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Mallnitz_Stappitzer_See_Wasseroberfl%C3%A4che_02.jpg/1920px-Mallnitz_Stappitzer_See_Wasseroberfl%C3%A4che_02.jpg",
+"tone": "dark"
+},
+{
+"id": "textures-kopenhagen-dk-nyhavn-2017-1711",
+"cat": "textures",
+"title": "Studded panel",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kopenhagen_(DK),_Nyhavn_--_2017_--_1711.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Kopenhagen_%28DK%29%2C_Nyhavn_--_2017_--_1711.jpg/1920px-Kopenhagen_%28DK%29%2C_Nyhavn_--_2017_--_1711.jpg",
+"tone": "dark"
+},
+{
+"id": "textures-beilstein-schmidhausen-hebelstra-e-holzzaun",
+"cat": "textures",
+"title": "Weathered wood",
+"by": "Roman Eisele",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Beilstein_-_Schmidhausen_-_Hebelstra%C3%9Fe_-_Holzzaun_-_Augen_(1).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Beilstein_-_Schmidhausen_-_Hebelstra%C3%9Fe_-_Holzzaun_-_Augen_%281%29.jpg/1920px-Beilstein_-_Schmidhausen_-_Hebelstra%C3%9Fe_-_Holzzaun_-_Augen_%281%29.jpg",
+"tone": "light"
+},
+{
+"id": "textures-morro-jable-fuerteventura-spain-strand-2025",
+"cat": "textures",
+"title": "Beach ripples",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Morro_Jable_(Fuerteventura,_Spain),_Strand_--_2025_--_2487.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Morro_Jable_%28Fuerteventura%2C_Spain%29%2C_Strand_--_2025_--_2487.jpg/1920px-Morro_Jable_%28Fuerteventura%2C_Spain%29%2C_Strand_--_2025_--_2487.jpg",
+"tone": "light"
+},
+{
+"id": "textures-kirschholzbrett-2021-7656",
+"cat": "textures",
+"title": "Cherry wood",
+"by": "Dietmar Rabich",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kirschholzbrett_--_2021_--_7656.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Kirschholzbrett_--_2021_--_7656.jpg/1920px-Kirschholzbrett_--_2021_--_7656.jpg",
+"tone": "light"
+},
+{
+"id": "textures-pine-log-cross-sections-teutendorf",
+"cat": "textures",
+"title": "Pine logs",
+"by": "Radomianin",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pine_log_cross-sections,_Teutendorf,_2016-09-17.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Pine_log_cross-sections%2C_Teutendorf%2C_2016-09-17.jpg/1920px-Pine_log_cross-sections%2C_Teutendorf%2C_2016-09-17.jpg",
+"tone": "light"
+},
+{
+"id": "textures-glass-cobweb",
+"cat": "textures",
+"title": "Broken glass",
+"by": "Daniela M.",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Glass_cobweb.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Glass_cobweb.jpg/1920px-Glass_cobweb.jpg",
+"tone": "dark"
+},
+{
+"id": "textures-jardim-de-inf-ncia-ernestina-pessoa-vit-ria",
+"cat": "textures",
+"title": "Blue mosaic",
+"by": "Paul R. Burley",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Jardim_de_Inf%C3%A2ncia_Ernestina_Pessoa_Vit%C3%B3ria_Esp%C3%ADrito_Santo_Tiles_2019-5130.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Jardim_de_Inf%C3%A2ncia_Ernestina_Pessoa_Vit%C3%B3ria_Esp%C3%ADrito_Santo_Tiles_2019-5130.jpg/1920px-Jardim_de_Inf%C3%A2ncia_Ernestina_Pessoa_Vit%C3%B3ria_Esp%C3%ADrito_Santo_Tiles_2019-5130.jpg",
+"tone": "light"
+},
+{
+"id": "textures-afdrukken-van-waterdruppels-in-ijslaag-op-jo",
+"cat": "textures",
+"title": "Raindrops in ice",
+"by": "Dominicus Johannes Bergsma",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Afdrukken_van_waterdruppels_in_ijslaag_op_Jonkersloot._Locatie,_Natuurterrein_De_Famberhorst_01.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Afdrukken_van_waterdruppels_in_ijslaag_op_Jonkersloot._Locatie%2C_Natuurterrein_De_Famberhorst_01.jpg/1920px-Afdrukken_van_waterdruppels_in_ijslaag_op_Jonkersloot._Locatie%2C_Natuurterrein_De_Famberhorst_01.jpg",
+"tone": "light"
+},
+{
+"id": "textures-abstract-pattern-on-a-tree-stump",
+"cat": "textures",
+"title": "Tree rings",
+"by": "Maksim Sokolov (Maxergon)",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Abstract_pattern_on_a_tree_stump.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Abstract_pattern_on_a_tree_stump.jpg/1920px-Abstract_pattern_on_a_tree_stump.jpg",
+"tone": "light"
+},
+{
+"id": "textures-rusty-scrap-plates-1",
+"cat": "textures",
+"title": "Rusty plates",
+"by": "W.carter",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Rusty_scrap_plates_1.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Rusty_scrap_plates_1.jpg/1920px-Rusty_scrap_plates_1.jpg",
+"tone": "light"
+},
+{
+"id": "textures-frosty-grass-wave",
+"cat": "textures",
+"title": "Frosty grass",
+"by": "W.carter",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Frosty_grass_wave.jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Frosty_grass_wave.jpg/1920px-Frosty_grass_wave.jpg",
+"tone": "dark"
+},
+{
+"id": "textures-knik-glacier-teeth",
+"cat": "textures",
+"title": "Glacier teeth",
+"by": "Eric Kilby",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Knik_Glacier_Teeth_(55573228595).jpg",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Knik_Glacier_Teeth_%2855573228595%29.jpg/1920px-Knik_Glacier_Teeth_%2855573228595%29.jpg",
+"tone": "light"
+},
+{
+"id": "art-24645",
+"cat": "art",
+"title": "The Great Wave",
+"by": "Katsushika Hokusai 葛飾 北斎 ",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/24645",
+"url": "https://www.artic.edu/iiif/2/b3974542-b9b4-7568-fc4b-966738f61d78/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-68792",
+"cat": "art",
+"title": "A Marine",
+"by": "George Inness (American, 1825–1894)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/68792",
+"url": "https://www.artic.edu/iiif/2/3d2d0842-312e-8d48-708b-d6adde0777bf/full/1686,/0/default.jpg",
+"tone": "dark"
+},
+{
+"id": "art-87008",
+"cat": "art",
+"title": "Shower Below the Summit",
+"by": "Katsushika Hokusai 葛飾 北斎 ",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/87008",
+"url": "https://www.artic.edu/iiif/2/bbb6d024-f931-2e2f-eb95-750991834b1c/full/1686,/0/default.jpg",
+"tone": "dark"
+},
+{
+"id": "art-64740",
+"cat": "art",
+"title": "Landscape, Sunset",
+"by": "George Inness (American, 1825–1894)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/64740",
+"url": "https://www.artic.edu/iiif/2/0b66bb30-3170-f7d1-543a-93e02ffe194f/full/1686,/0/default.jpg",
+"tone": "dark"
+},
+{
+"id": "art-11054",
+"cat": "art",
+"title": "Moonlight at Seba",
+"by": "Utagawa Hiroshige 歌川 広重",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/11054",
+"url": "https://www.artic.edu/iiif/2/f7a5cc17-a592-2068-49db-fbc068e9491c/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-64724",
+"cat": "art",
+"title": "The Home of the Heron",
+"by": "George Inness (American, 1825–1894)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/64724",
+"url": "https://www.artic.edu/iiif/2/0f2d999d-0173-2935-a6d0-0175bb97b2a9/full/1686,/0/default.jpg",
+"tone": "dark"
+},
+{
+"id": "art-64818",
+"cat": "art",
+"title": "Stacks of Wheat",
+"by": "Claude Monet (French, 1840–1926)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/64818",
+"url": "https://www.artic.edu/iiif/2/a38e2828-ec6f-ece1-a30f-70243449197b/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-69844",
+"cat": "art",
+"title": "The Lonely Farm, Nantucket",
+"by": "George Inness (American, 1825–1894)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/69844",
+"url": "https://www.artic.edu/iiif/2/f4269701-8862-2c0e-efb3-e5cd97fc7c09/full/1686,/0/default.jpg",
+"tone": "dark"
+},
+{
+"id": "art-64715",
+"cat": "art",
+"title": "After a Summer Shower",
+"by": "George Inness (American, 1825–1894)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/64715",
+"url": "https://www.artic.edu/iiif/2/a9546ba5-6191-4e04-e209-d22a10e7d0d7/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-109938",
+"cat": "art",
+"title": "Snowstorm in the Valley of Aosta",
+"by": "Joseph Mallord William Turner (English, 1775–1851)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/109938",
+"url": "https://www.artic.edu/iiif/2/564e2e3f-eb93-88a7-d265-8fea006facff/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-16571",
+"cat": "art",
+"title": "Normandy Train, Gare Saint-Lazare",
+"by": "Claude Monet (French, 1840–1926)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/16571",
+"url": "https://www.artic.edu/iiif/2/0f1cc0e0-e42e-be16-3f71-2022da38cb93/full/1686,/0/default.jpg",
+"tone": "dark"
+},
+{
+"id": "art-81557",
+"cat": "art",
+"title": "Seascape",
+"by": "Pierre-Auguste Renoir (French, 1841–1919)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/81557",
+"url": "https://www.artic.edu/iiif/2/caf4fa39-e2e8-344a-542c-2d9a03ec9d4b/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-180711",
+"cat": "art",
+"title": "The Gulf of Salerno",
+"by": "Joseph Wright of Derby (English, 1734-1797)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/180711",
+"url": "https://www.artic.edu/iiif/2/67b46720-1589-0d13-3597-f03c7b618094/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-94240",
+"cat": "art",
+"title": "Poppies and Daisies",
+"by": "Odilon Redon (French, 1840–1916)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/94240",
+"url": "https://www.artic.edu/iiif/2/d424c734-f5c1-5f89-3bb8-d83e4e0287e3/full/1686,/0/default.jpg",
+"tone": "dark"
+},
+{
+"id": "art-8980",
+"cat": "art",
+"title": "Landscape with Two Poplars",
+"by": "Vasily Kandinsky",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/8980",
+"url": "https://www.artic.edu/iiif/2/9694ca0c-c4c4-e48d-566f-4d248990cff4/full/1686,/0/default.jpg",
+"tone": "dark"
+},
+{
+"id": "art-109780",
+"cat": "art",
+"title": "Love of Winter",
+"by": "George Wesley Bellows (American, 1882–1925)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/109780",
+"url": "https://www.artic.edu/iiif/2/18ab0c35-e35c-0216-9afd-f93357920db1/full/1686,/0/default.jpg",
+"tone": "dark"
+},
+{
+"id": "art-68388",
+"cat": "art",
+"title": "Catskill Mountains",
+"by": "George Inness (American, 1825–1894)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/68388",
+"url": "https://www.artic.edu/iiif/2/842d212c-c755-f372-d73f-7d0581051c46/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-30701",
+"cat": "art",
+"title": "The Old Mill",
+"by": "George Inness (American, 1825–1894)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/30701",
+"url": "https://www.artic.edu/iiif/2/9c2e39ad-fc3f-356e-cd98-db0038cfe8da/full/1686,/0/default.jpg",
+"tone": "dark"
+},
+{
+"id": "art-81537",
+"cat": "art",
+"title": "Bordighera",
+"by": "Claude Monet (French, 1840–1926)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/81537",
+"url": "https://www.artic.edu/iiif/2/4d1b3ad0-14db-0d21-ad9f-17abb8bdfbb5/full/1686,/0/default.jpg",
+"tone": "dark"
+},
+{
+"id": "art-20684",
+"cat": "art",
+"title": "Paris Street; Rainy Day",
+"by": "Gustave Caillebotte (French, 1848–1894)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/20684",
+"url": "https://www.artic.edu/iiif/2/f8fd76e9-c396-5678-36ed-6a348c904d27/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-16779",
+"cat": "art",
+"title": "Breaking Storm, Coast of Maine",
+"by": "Winslow Homer",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/16779",
+"url": "https://www.artic.edu/iiif/2/6794f986-98db-4e2e-9b38-8d13b7201d10/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-11272",
+"cat": "art",
+"title": "Maize and Cockscombs",
+"by": "Artist unknown",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/11272",
+"url": "https://www.artic.edu/iiif/2/1914a6cb-8ec7-064e-4c99-de41637f889c/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-14598",
+"cat": "art",
+"title": "The Beach at Sainte-Adresse",
+"by": "Claude Monet (French, 1840–1926)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/14598",
+"url": "https://www.artic.edu/iiif/2/95be2572-b53d-8e7b-abc9-10eb48d4fa5d/full/1686,/0/default.jpg",
+"tone": "light"
+},
+{
+"id": "art-6005",
+"cat": "art",
+"title": "Hillside in the rain",
+"by": "Camille Pissarro (French, 1830–1903)",
+"lic": "CC0",
+"page": "https://www.artic.edu/artworks/6005",
+"url": "https://www.artic.edu/iiif/2/3d950ecc-73f4-c28a-f216-0940b23fa5e8/full/1686,/0/default.jpg",
+"tone": "dark"
+}
+]
+}

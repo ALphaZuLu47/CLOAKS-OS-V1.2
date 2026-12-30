@@ -9,7 +9,7 @@ Item {
     property var items: []
     property var current: null        // the one being read
     function load() { Api.get("/notifications", function(ok, d) { if (ok) p.items = d }) }
-    function when(n) { return n ? Qt.formatDateTime(new Date(n.created_at.replace(" ", "T")), "ddd d MMM, ") + Api.fmtTime(n.created_at.replace(" ", "T")) : "" }
+    function when(n) { return n ? Qt.formatDateTime(new Date(n.created_at.replace(" ", "T")), "ddd, MMM d, ") + Api.fmtTime(n.created_at.replace(" ", "T")) : "" }
     // Where a notification leads: [button, screen]
     function target(n) {
         if (!n) return null
@@ -26,7 +26,7 @@ Item {
     Component.onCompleted: load()
     Connections { target: Api; function onEvent(topic) { if (topic.indexOf("notify.") === 0) p.load() } }
     Rectangle { anchors.fill: parent; color: Theme.background }
-    PageHeader { id: hdr; title: "Notifications"; onBack: p.back(); x: Theme.s6; y: Theme.s3; width: parent.width - Theme.s6 * 2
+    PageHeader { id: hdr; app: "cloak.notifications"; title: "Notifications"; onBack: p.back(); x: Theme.s6; y: Theme.s3; width: parent.width - Theme.s6 * 2
         CButton { text: "Clear all"; visible: p.items.length > 0; onClicked: Api.post("/notifications/dismiss-all", {}, function() { p.load() }) } }
     ListView {
         id: list; objectName: "notificationList"
@@ -34,11 +34,14 @@ Item {
         anchors.margins: Theme.s6; anchors.topMargin: Theme.s3
         clip: true; spacing: Theme.s3; model: p.items; boundsBehavior: Flickable.StopAtBounds
         delegate: Rectangle {
-            width: list.width; height: 80; radius: Theme.radiusCard; color: Theme.cardColor
-            ListRow { anchors.fill: parent; radius: Theme.radiusCard
-                icon: modelData.priority === "high" ? "zap" : "bell"
+            id: nt
+            readonly property color c: modelData.priority === "high" ? Theme.critical : Theme.hueFor(modelData.source || "cloak")
+            width: list.width; height: 80; radius: Theme.radiusTile; color: Theme.mix(Theme.card, c, modelData.priority === "high" ? 0.22 : 0.07)
+            Rectangle { x: Theme.s4; width: 48; height: 48; radius: Theme.buttonShape === "square" ? 4 : 24; anchors.verticalCenter: parent.verticalCenter; color: Theme.fade(nt.c, 0.25)
+                Icon { anchors.centerIn: parent; name: modelData.priority === "high" ? "zap" : ({ home: "home", tasks: "tasks", pim: "timer", updates: "download", assistant: "assistant", live: "radar", apps: "apps" })[modelData.source] || "bell" } }
+            ListRow { anchors.fill: parent; anchors.leftMargin: 64; radius: Theme.radiusTile
                 title: modelData.title
-                detail: (modelData.body ? modelData.body.split("\n")[0] + "  ·  " : "") + p.when(modelData)
+                detail: (modelData.body ? modelData.body.split("\n")[0] + "  " : "") + p.when(modelData)
                 onClicked: p.show(modelData)
                 IconButton { icon: "close"; onClicked: p.dismiss(modelData.id) } } }
         CText { visible: p.items.length === 0; text: "You're all caught up"; secondary: true }

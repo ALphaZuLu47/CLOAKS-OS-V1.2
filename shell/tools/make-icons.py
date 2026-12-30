@@ -5,6 +5,13 @@ from pathlib import Path
 
 S = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{b}</svg>'
 ICONS = {
+ "moon": '<path d="M19.5 14.2A8 8 0 0 1 9.8 4.500a8 8 0 1 0 9.700 9.700z"/>',
+ "radar": '<path d="M12 12l5.700-5.700"/><path d="M19 9.200A7.700 7.700 0 1 1 14.800 4.800M15.900 12.300A4 4 0 1 1 11.700 8.100"/><circle cx="12" cy="12" r="1.200" fill="{c}"/>',
+ "camera": '<rect x="3" y="7" width="13" height="10.500" rx="2.200"/><path d="M16 11l5-3v8.500l-5-3"/>',
+ "shuffle": '<path d="M4 7h3.500c4 0 5 10 9 10H20M4 17h3.500c1.700 0 2.800-1.800 3.700-3.800M13 9.500C13.800 8 14.800 7 16.500 7H20M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/>',
+ "search": '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/>',
+ "people": '<circle cx="9" cy="8.500" r="3.500"/><path d="M2.800 20a6.200 6.200 0 0 1 12.400 0M15.800 5.200a3.500 3.500 0 0 1 0 6.600M17.600 14.300A6.200 6.200 0 0 1 21.200 20"/>',
+ "star": '<path d="M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.700L7 19l1.100-5.500L4 9.700 9.600 9z"/>',
  "calendar": '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
  "tasks": '<path d="M4 6.5l1.8 1.8L9 5M4 13.5l1.8 1.8L9 12"/><path d="M12 7h8M12 14h8M12 19.5h8M4.5 19.5h4"/>',
  "notes": '<path d="M6 3.5h9l4 4v13H6z"/><path d="M15 3.5v4h4M9 12h7M9 15.5h7M9 19h4"/>',

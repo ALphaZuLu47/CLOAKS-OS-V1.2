@@ -1,3 +1,5 @@
 singleton Api 1.0 Api.qml
 singleton Media 1.0 Media.qml
 singleton HomeStore 1.0 HomeStore.qml
+singleton Sky 1.0 Sky.qml
+singleton House 1.0 House.qml

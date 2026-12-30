@@ -8,6 +8,7 @@ Rectangle {
     signal held()
     default property alias content: inner.data
     property int padding: Theme.s5
+    property var wash: null            // [top, bottom] colours behind the content (weather, media)
     color: area.pressed && clickable ? Theme.pressed : clickable && hov.hovered && Input.pointerMode ? Qt.lighter(Theme.cardColor, 1.12) : Theme.cardColor
     activeFocusOnTab: clickable && visible
     Keys.onReturnPressed: if (clickable) clicked()
@@ -16,6 +17,13 @@ Rectangle {
     radius: Theme.radiusCard
     border.width: Theme.borderWidth
     border.color: Theme.borderColor
+    Rectangle { visible: card.wash !== null; anchors.fill: parent; anchors.margins: card.border.width; radius: card.radius
+                gradient: Gradient { GradientStop { position: 0; color: card.wash ? card.wash[0] : "transparent" }
+                                     GradientStop { position: 1; color: card.wash ? card.wash[1] : "transparent" } } }
+    // The newer look: light falls on the top of a card, and its edge catches it
+    Rectangle { visible: Theme.vivid && !Theme.hardShadow && Theme.mode === "dark"; anchors.fill: parent; radius: card.radius; color: "transparent"
+                border.width: card.border.width ? 0 : 1; border.color: Qt.rgba(1, 1, 1, 0.055)
+                gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.05) } GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, 0) } } }
     // Shape language from the theme's style. Negative z draws beneath the card.
     Rectangle {   // brutalist offset shadow
         visible: Theme.hardShadow; z: -1; x: 6; y: 6; width: parent.width; height: parent.height

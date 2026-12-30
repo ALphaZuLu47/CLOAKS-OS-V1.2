@@ -38,7 +38,9 @@ QtObject {
     property bool hardShadow: false         // offset solid shadow (brutalist)
     property bool softShadow: false
     property bool corners: false            // HUD corner marks (neon)
-    property bool headerCaps: true          // widget titles in spaced capitals, or plain title case
+    property bool styleCaps: true
+    // Widget titles in spaced capitals, or plain title case (the newer look keeps capitals for the technical styles)
+    readonly property bool headerCaps: styleCaps && (!vivid || ["neon", "terminal", "brutal"].indexOf(cardStyle) >= 0)
     property bool headerRule: false         // a line under widget titles (luxe, terminal)
     property string buttonShape: "rounded"  // pill | rounded | square
     property int clockWeight: Font.Light
@@ -47,9 +49,31 @@ QtObject {
     property var loadedFonts: ({})          // font id -> family name of a bundled font (see Main.qml)
     property string wallpaper: "none"       // none | preset id | photo:<id>
     property var wallpaperStops: []
+    property string wallpaperNight: ""      // another one after sunset, or ""
     property real wallpaperDim: 0.25
     property int columns: 3
     readonly property bool walled: wallpaper !== "none"
+    // ---- the newer, richer look (Settings › Appearance › Style). "original" keeps the first one.
+    property bool vivid: true
+    property bool sideBar: false            // apps down the left side instead of along the bottom
+    // Themes with a strict palette (gold on black, one-colour terminals) stay inside it
+    readonly property bool restrained: ["luxe", "terminal", "neon", "outline"].indexOf(cardStyle) >= 0
+    readonly property color lamp: restrained ? accent : "#FFC774"
+    property var themeHues: []              // a theme may bring its own six colours
+    readonly property var hues: themeHues.length ? themeHues
+        : restrained ? [accent, mix(accent, textPrimary, 0.45), mix(accent, background, 0.35), mix(accent, textSecondary, 0.5), mix(accent, textPrimary, 0.7), mix(accent, background, 0.2)]
+        : mode === "light" ? ["#3F6FE0", "#8A4FD8", "#3E9A4B", "#D8503F", "#C78310", "#178F8A"]
+        : ["#7EA6FF", "#B98BFF", "#9BDC6A", "#FF8574", "#FFC55C", "#5FD6CB"]
+    function hue(i) { return hues[((i % hues.length) + hues.length) % hues.length] }
+    // The same words always get the same colour (events, notes, lists)
+    function hueFor(text) { var h = 7; for (var i = 0; i < (text || "").length; i++) h = (h * 131 + text.charCodeAt(i)) % 1000003; return hue(h ^ (h >> 5)) }
+    function mix(a, b, t) { a = Qt.color(a); b = Qt.color(b); return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t) }
+    function fade(c, a) { c = Qt.color(c); return Qt.rgba(c.r, c.g, c.b, a) }
+    function inkOn(c) { return luminance(Qt.color(c)) > 0.3 ? "#0C0C0E" : "#FFFFFF" }
+    // A tile inside a card: a step lighter than the card, see-through over a wallpaper
+    readonly property color tile: { var c = mode === "dark" ? mix(raised, textPrimary, 0.05) : raised; return translucent ? Qt.rgba(c.r, c.g, c.b, 0.55) : c }
+    readonly property color well: mode === "dark" ? mix(raised, "#000000", 0.42) : mix(raised, "#000000", 0.09)      // a groove: empty slider, unlit ring
+    readonly property int radiusTile: Math.max(Math.min(radiusCard, 4), Math.round(radiusCard * 0.72))
     // Cards are slightly see-through over a wallpaper, more so in the glass style.
     readonly property color cardColor: translucent ? Qt.rgba(card.r, card.g, card.b, walled ? 0.55 : 0.8)
                                      : walled ? Qt.rgba(card.r, card.g, card.b, 0.88) : card
@@ -85,8 +109,9 @@ QtObject {
         return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b)
     }
     // onAccent: an icon drawn on an accent-coloured button.
-    function icon(name, onAccent) {
-        var darkInk = onAccent ? luminance(accent) > 0.45 : mode === "light"
+    // `on`: the colour it is drawn on, when that isn't the page or a card.
+    function icon(name, onAccent, on) {
+        var darkInk = on ? inkOn(on) !== "#FFFFFF" : onAccent ? luminance(accent) > 0.45 : mode === "light"
         return Qt.resolvedUrl("../icons/" + (darkInk ? "dark" : "light") + "/" + name + ".svg")
     }
 
@@ -95,7 +120,8 @@ QtObject {
         var th = looks.themes.filter(function(x) { return x.id === s["appearance.theme"] })[0] || looks.themes[0]
         background = th.bg; card = th.card; raised = th.raised; pressed = th.pressed; divider = th.divider
         textPrimary = th.ink; textSecondary = th.ink2; textMuted = th.mute
-        mode = th.mode; radiusCard = th.radius
+        mode = th.mode; radiusCard = th.radius; themeHues = th.hues || []
+        vivid = s["appearance.interface"] !== "original"; sideBar = vivid && s["dashboard.nav"] === "side"
         accent = s["appearance.accent"] || th.accent
         textOnAccent = luminance(accent) > 0.45 ? "#0B0B0C" : "#FFFFFF"
         var f = looks.fonts.filter(function(x) { return x.id === th.font })[0]
@@ -105,14 +131,14 @@ QtObject {
         cardStyle = st.id
         borderWidth = st.border
         borderColor = st.tone === "accent" ? Qt.rgba(accent.r, accent.g, accent.b, st.border > 1 ? 1 : 0.45)
-                    : st.tone === "ink" ? (st.translucent ? Qt.rgba(textPrimary.r, textPrimary.g, textPrimary.b, 0.14) : textPrimary) : divider
+                    : st.tone === "faint" ? Qt.rgba(textPrimary.r, textPrimary.g, textPrimary.b, 0.13) : st.tone === "ink" ? (st.translucent ? Qt.rgba(textPrimary.r, textPrimary.g, textPrimary.b, 0.14) : textPrimary) : divider
         glow = st.glow || 0
         hardShadow = st.shadow === "hard"; softShadow = st.shadow === "soft"
-        corners = st.corners === true; headerCaps = st.header === "caps"; headerRule = st.rule === true
+        corners = st.corners === true; styleCaps = st.header === "caps"; headerRule = st.rule === true
         buttonShape = st.button; translucent = st.translucent === true
         clockWeight = st.clock <= 200 ? Font.ExtraLight : st.clock <= 300 ? Font.Light : st.clock <= 400 ? Font.Normal
                     : st.clock <= 500 ? Font.Medium : Font.Bold
-        wallpaper = s["appearance.wallpaper"] || "none"
+        wallpaper = s["appearance.wallpaper"] || "none"; wallpaperNight = s["appearance.wallpaper_night"] || ""
         var w = looks.wallpapers.filter(function(x) { return x.id === wallpaper })[0]
         wallpaperStops = w && w.stops ? w.stops : []
         wallpaperDim = (s["appearance.wallpaper_dim"] !== undefined ? s["appearance.wallpaper_dim"] : 25) / 100

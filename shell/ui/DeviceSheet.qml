@@ -37,41 +37,29 @@ Sheet {
             CText { visible: !!s.d && !s.d.available; text: "This device isn't responding. Check it has power and is within range."
                     color: Theme.warning; width: parent.width; wrapMode: Text.WordWrap }
 
-            // --- light ---
-            Column { visible: !!s.caps.brightness; width: parent.width; spacing: Theme.s2
+            // --- light: a tall slider, whites and colours ---
+            Row { visible: !!s.caps.brightness && !!s.d && s.d.kind === "light"; anchors.horizontalCenter: parent.horizontalCenter; spacing: Theme.s7
+                Pill { width: 112; height: 230; value: s.st.brightness || 0; on: !!s.st.power; color: s.d ? (Theme.restrained ? Theme.accent : HomeStore.lampColor(s.d)) : Theme.lamp
+                       onTapped: s.send({ power: !s.st.power }); onReleased: (v) => s.send(v < 2 ? { power: false } : { brightness: v }) }
+                Column { anchors.verticalCenter: parent.verticalCenter; spacing: Theme.s4; width: 330
+                    CText { text: !s.st.power ? "Off" : (s.st.brightness || 0) + "%"; role: "hero"; font.weight: Font.Normal }
+                    Column { visible: !!s.caps.color_temp; width: parent.width; spacing: Theme.s1
+                        CText { text: "Warm to cool"; secondary: true }
+                        Item { width: parent.width; height: 48
+                            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 20; radius: 10
+                                gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: "#ffb35c" } GradientStop { position: 0.6; color: "#fff3e2" } GradientStop { position: 1; color: "#cfe0ff" } } }
+                            CSlider { anchors.fill: parent; bare: true; from: s.caps.color_temp ? s.caps.color_temp.min : 2200; to: s.caps.color_temp ? s.caps.color_temp.max : 6500
+                                      value: s.st.color_temp || 3000; onReleased: (v) => s.send({ color_temp: Math.round(v / 50) * 50 }) } } }
+                    Swatches { visible: !!s.caps.color; columns: 6; dot: 44; whites: false; current: s.st.color || ""; onPicked: (c) => s.send(c) } } }
+            Column { visible: !!s.caps.brightness && !!s.d && s.d.kind !== "light"; width: parent.width; spacing: Theme.s2
                 CText { text: "Brightness  " + (s.st.brightness !== undefined ? s.st.brightness + "%" : ""); secondary: true }
                 CSlider { width: parent.width; value: s.st.brightness || 0; onReleased: (v) => s.send({ brightness: v }) } }
-            Column { visible: !!s.caps.color_temp; width: parent.width; spacing: Theme.s2
-                CText { text: "White  " + (s.st.color_temp ? s.st.color_temp + " K" : ""); secondary: true }
-                Rectangle { width: parent.width; height: 10; radius: 5
-                    gradient: Gradient { orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: "#ffb35c" } GradientStop { position: 1; color: "#dfeaff" } } }
-                CSlider { width: parent.width; from: s.caps.color_temp ? s.caps.color_temp.min : 2200; to: s.caps.color_temp ? s.caps.color_temp.max : 6500
-                          value: s.st.color_temp || 3000; onReleased: (v) => s.send({ color_temp: Math.round(v / 50) * 50 }) } }
-            Column { visible: !!s.caps.color; width: parent.width; spacing: Theme.s2
-                CText { text: "Colour"; secondary: true }
-                Flow { width: parent.width; spacing: Theme.s3
-                    Repeater { model: ["#ff2a1a", "#ff8a00", "#ffd400", "#2bd94a", "#14b8a6", "#00d5ff", "#1f5bff", "#8a2be2", "#ff00c8", "#ff5fa2", "#ffffff"]
-                        Rectangle { width: 44; height: 44; radius: 22; color: modelData
-                            border.width: s.st.color === modelData ? 3 : 1; border.color: s.st.color === modelData ? Theme.textPrimary : Theme.divider
-                            MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: s.send({ color: modelData }) } } } } }
 
             // --- climate ---
-            Row { visible: !!s.caps.target_temp; spacing: Theme.s5
-                Column { anchors.verticalCenter: parent.verticalCenter
-                    CText { text: s.st.temperature !== undefined ? s.st.temperature + "°" : "–"; role: "display"; font.pixelSize: 56 }
-                    CText { text: "Now"; secondary: true } }
-                IconButton { icon: "prev"; filled: true; anchors.verticalCenter: parent.verticalCenter
-                             onClicked: s.send({ target_temp: (s.st.target_temp || 20) - 0.5 }) }
-                Column { anchors.verticalCenter: parent.verticalCenter
-                    CText { text: (s.st.target_temp !== undefined ? s.st.target_temp : "–") + "°"; role: "title"; font.pixelSize: 40; color: Theme.accent }
-                    CText { text: "Target"; secondary: true } }
-                IconButton { icon: "next"; filled: true; anchors.verticalCenter: parent.verticalCenter
-                             onClicked: s.send({ target_temp: (s.st.target_temp || 20) + 0.5 }) } }
-            Flow { visible: !!s.caps.mode; width: parent.width; spacing: Theme.s2
-                Repeater { model: s.caps.mode ? s.caps.mode.options : []
-                    CButton { text: modelData.charAt(0).toUpperCase() + modelData.slice(1); kind: s.st.mode === modelData ? "primary" : "secondary"
-                              onClicked: s.send({ mode: modelData }) } } }
+            Loader { active: !!s.d && s.d.kind === "thermostat"; visible: active; anchors.horizontalCenter: parent.horizontalCenter; width: 340; height: active ? 340 : 0
+                     sourceComponent: Thermostat { device: s.d; color: "transparent" } }
+            Row { visible: !!s.caps.mode; anchors.horizontalCenter: parent.horizontalCenter
+                SegBar { value: s.st.mode || ""; model: (s.caps.mode ? s.caps.mode.options : []).map(function(m) { return [m, m.charAt(0).toUpperCase() + m.slice(1)] }); onChosen: (v) => s.send({ mode: v }) } }
 
             // --- lock ---
             Column { visible: !!s.caps.lock; width: parent.width; spacing: Theme.s3
@@ -106,6 +94,7 @@ Sheet {
                             CText { role: "title"
                                 text: { var v = s.st[modelData]; if (v === undefined) return "–"
                                         if (typeof v === "boolean") return modelData === "contact" ? (v ? "Open" : "Closed") : (v ? "Yes" : "No")
+                                        if (modelData === "temperature") return HomeStore.deg(v)
                                         return v + (s.caps[modelData].unit ? " " + s.caps[modelData].unit : "") } } } } } }
 
             // --- household settings ---
@@ -115,7 +104,7 @@ Sheet {
                     Field { id: nameField; visible: s.renaming; width: parent.width - 240; text: s.d ? s.d.name : "" }
                     CButton { text: s.renaming ? "Save" : "Rename"; kind: s.renaming ? "primary" : "secondary"
                               onClicked: { if (s.renaming) HomeStore.edit(s.deviceId, { name: nameField.text }); s.renaming = !s.renaming } }
-                    CButton { text: s.d && s.d.favorite ? "★ Favourite" : "☆ Add to favourites"
+                    CButton { text: s.d && s.d.favorite ? "★ Favorite" : "☆ Add to favorites"
                               onClicked: HomeStore.edit(s.deviceId, { favorite: !(s.d && s.d.favorite) }) } }
                 CText { text: "Room"; secondary: true }
                 Flow { width: parent.width; spacing: Theme.s2

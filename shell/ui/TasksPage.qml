@@ -38,9 +38,8 @@ Item {
         anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
         anchors.margins: Theme.s6; anchors.topMargin: Theme.s3
         spacing: Theme.s3
-        PageHeader { title: "Tasks"; subtitle: p.shown.filter(function(t) { return !t.done }).length + " open"; onBack: p.back()
-            CButton { text: "Everyone's"; kind: p.filter === "all" ? "primary" : "secondary"; onClicked: p.filter = "all" }
-            CButton { text: "Mine"; kind: p.filter === "me" ? "primary" : "secondary"; onClicked: p.filter = "me" } }
+        PageHeader { app: "cloak.tasks"; title: "Tasks"; subtitle: p.shown.filter(function(t) { return !t.done }).length + " open"; onBack: p.back()
+            SegBar { value: p.filter; model: [["all", "Everyone's"], ["me", "Mine"]]; onChosen: (v) => p.filter = v } }
         Row {
             width: parent.width; spacing: Theme.s3
             Field { id: entry; objectName: "taskEntry"; width: parent.width - addBtn.width - Theme.s3
@@ -63,24 +62,27 @@ Item {
         id: list
         anchors.top: top.bottom; anchors.topMargin: Theme.s4; anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.s5
         anchors.left: parent.left; anchors.leftMargin: Theme.s6; anchors.right: parent.right; anchors.rightMargin: Theme.s6
-        clip: true; spacing: Theme.s1; boundsBehavior: Flickable.StopAtBounds
+        clip: true; spacing: Theme.s2; boundsBehavior: Flickable.StopAtBounds
         model: p.shown
         delegate: Rectangle {
             id: row
             readonly property var who: p.person(modelData.assigned_to)
-            width: list.width; height: 60; radius: Theme.radiusControl; color: Theme.card
-            Rectangle { id: box; x: Theme.s4; anchors.verticalCenter: parent.verticalCenter
-                width: 26; height: 26; radius: 8
-                color: modelData.done ? Theme.accent : "transparent"
-                border.color: modelData.done ? Theme.accent : Theme.textSecondary; border.width: 1.5
-                Icon { anchors.centerIn: parent; name: "check"; onAccent: true; size: 18; visible: modelData.done }
+            readonly property color c: Theme.hueFor(modelData.title)
+            readonly property bool late: !modelData.done && !!modelData.due_date && modelData.due_date < Api.isoLocal(new Date()).slice(0, 10)
+            width: list.width; height: 66; radius: Theme.radiusTile; color: modelData.done ? Theme.card : Theme.mix(Theme.card, c, 0.1); opacity: modelData.done ? 0.6 : 1
+            Rectangle { width: 5; height: parent.height - 24; radius: 2.5; x: 8; anchors.verticalCenter: parent.verticalCenter; color: row.c; visible: !modelData.done }
+            Rectangle { id: box; x: Theme.s5; anchors.verticalCenter: parent.verticalCenter
+                width: 28; height: 28; radius: Theme.buttonShape === "square" ? 4 : 14
+                color: modelData.done ? row.c : "transparent"
+                border.color: row.c; border.width: 2
+                Icon { anchors.centerIn: parent; name: "check"; on: row.c; size: 18; visible: modelData.done }
                 MouseArea { anchors.fill: parent; anchors.margins: -12
                     onClicked: Api.patch("/tasks/" + modelData.id, { done: !modelData.done }, function() { p.load() }) } }
             CText { text: modelData.title; anchors.left: box.right; anchors.leftMargin: Theme.s4
                     anchors.right: due.left; anchors.rightMargin: Theme.s3; anchors.verticalCenter: parent.verticalCenter
                     muted: modelData.done; font.strikeout: modelData.done }
-            CText { id: due; text: modelData.due_date ? Qt.formatDate(new Date(modelData.due_date + "T00:00"), "d MMM") : ""
-                    role: "small"; secondary: true; anchors.right: whoArea.left; anchors.rightMargin: Theme.s3
+            CText { id: due; text: modelData.due_date ? (row.late ? "Late, " : "") + Qt.formatDate(new Date(modelData.due_date + "T00:00"), "ddd, MMM d") : ""
+                    font.pixelSize: Theme.sizeSmall + 1; color: row.late ? Theme.critical : Theme.textSecondary; anchors.right: whoArea.left; anchors.rightMargin: Theme.s3
                     anchors.verticalCenter: parent.verticalCenter }
             Item { id: whoArea; objectName: "assignee"; height: parent.height; width: whoRow.width + Theme.s3
                 anchors.right: del.left; anchors.rightMargin: Theme.s2

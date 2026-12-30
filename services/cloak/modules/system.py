@@ -66,9 +66,9 @@ def _location(v: Any) -> dict | None:
     return {"name": name, "latitude": lat, "longitude": lon}
 
 
-def _layout(v: Any) -> list:
+def _layout(v: Any, extra: frozenset = frozenset(), sizes: str = "smlw") -> list:
     allowed = {"clock", "weather", "calendar", "tasks", "notes", "timers", "notifications", "media", "home",
-               "nowplaying", "podcasts", "live"}
+               "nowplaying", "podcasts", "live"} | extra
     # widgets from installed extensions, and a shortcut widget for any installed app
     ext = re.compile(r"^(ext:[a-z][a-z0-9-]{2,31}:[a-z][a-z0-9-]{2,31}|app:[\w.+-]{1,120})$")
     if not isinstance(v, list) or len(v) > 48:
@@ -78,10 +78,15 @@ def _layout(v: Any) -> list:
         if not isinstance(w, dict) or (w.get("type") not in allowed and not ext.match(str(w.get("type", "")))):
             raise ValueError(f"each widget needs a type from {sorted(allowed)}")
         size = w.get("size", "m")
-        if size not in ("s", "m", "l", "w"):
-            raise ValueError("widget size must be s, m, l or w")
+        if not isinstance(size, str) or len(size) != 1 or size not in sizes:
+            raise ValueError(f"widget size must be one of {', '.join(sizes)}")
         out.append({"type": w["type"], "size": size})
     return out
+
+
+def _tiles(v: Any) -> list | None:
+    """The newer home screen's arrangement: more widgets, and tall (t) and large (x) sizes. None: the ready-made one."""
+    return None if v is None else _layout(v, frozenset({"foryou", "lights", "climate", "cameras"}), "smtlxw")
 
 
 def _timezone(v: Any) -> str:
@@ -151,6 +156,10 @@ def _wallpaper(v: Any) -> str:
     raise ValueError("must be a wallpaper id or an imported photo")
 
 
+def _wallpaper_or(*words: str) -> Callable[[Any], str]:
+    return lambda v: v if v in words else _wallpaper(v)
+
+
 def _model(v: Any) -> str:
     if not isinstance(v, str) or not 1 <= len(v) <= 100:
         raise ValueError("must be a model name")
@@ -205,13 +214,22 @@ SETTINGS: dict[str, tuple[Any, Callable, str, Callable | None]] = {
     "locale.clock_24h": (False, _bool, "system:basic", None),
     "locale.units": ("metric", _choice("metric", "imperial"), "system:basic", None),
     "weather.location": (None, _location, "system:basic", None),
-    "dashboard.layout": (DEFAULT_LAYOUT, _layout, "system:basic", None),
+    "dashboard.layout": (DEFAULT_LAYOUT, _layout, "system:basic", None),      # the original look's home screen
+    "dashboard.tiles": (None, _tiles, "system:basic", None),                  # the newer look's
+    "dashboard.nav": ("dock", _choice("dock", "side"), "system:basic", None),
+    "appearance.interface": ("new", _choice("new", "original"), "system:basic", None),
     "appearance.reduce_motion": (False, _bool, "system:basic", None),
     # Each theme brings its own font and widget shapes; only the accent is adjustable.
     "appearance.theme": ("cloak", _choice_of("themes"), "system:basic", None),
     "appearance.accent": (None, _accent, "system:basic", None),
     "appearance.wallpaper": ("none", _wallpaper, "system:basic", None),
     "appearance.wallpaper_dim": (25, _int_range(0, 80), "system:basic", None),
+    "appearance.wallpaper_night": ("", _wallpaper_or(""), "system:basic", None),      # another one after sunset, or ""
+    "appearance.wallpaper_motion": (False, _bool, "system:basic", None),              # photos drift slowly
+    "appearance.wallpaper_shuffle": ("off", _choice("off", "hour", "day"), "system:basic", None),
+    # The resting screen: "black", "same" as the home screen, or its own
+    "appearance.sleep_wallpaper": ("black", _wallpaper_or("black", "same"), "system:basic", None),
+    "appearance.sleep_dim": (45, _int_range(0, 85), "system:basic", None),
     "dashboard.columns": (3, _int_range(3, 4), "system:basic", None),
     "assistant.provider": ("none", _choice("none", "local", "anthropic", "both"), "assistant:configure", None),
     # "auto" picks the smallest Claude model that suits each request (assistant.MODELS)
@@ -277,6 +295,8 @@ class Settings:
         )
         if key == "input.onscreen_keyboard":
             self._tell_osk()
+        if key in ("appearance.wallpaper", "appearance.wallpaper_night", "appearance.sleep_wallpaper") and "wallpapers" in self.core.modules and value not in ("", "black", "same"):
+            self.core.modules["wallpapers"].used(value)
         self.core.bus.publish("system.setting.changed", {"key": key, "value": value})
 
     def _tell_osk(self) -> None:
@@ -483,7 +503,7 @@ def wallpaper_dir(core: Core) -> Path:
     return d
 
 
-def store_wallpaper(core: Core, data: bytes) -> str:
+def store_wallpaper(core: Core, data: bytes, most: int = WALLPAPER_MAX_BYTES) -> str:
     """Decode, shrink and re-encode an image. Returns its wallpaper id ("photo:<hash>").
 
     Re-encoding means only plain JPEG pixels are ever stored or shown: no metadata
@@ -494,13 +514,14 @@ def store_wallpaper(core: Core, data: bytes) -> str:
 
     from PIL import Image, ImageOps, UnidentifiedImageError
 
-    if len(data) > WALLPAPER_MAX_BYTES:
-        raise ValueError("That image is over 15 MB")
+    if len(data) > most:
+        raise ValueError(f"That image is over {most // 1024 // 1024} MB")
     Image.MAX_IMAGE_PIXELS = 80_000_000
     try:
         with Image.open(io.BytesIO(data)) as probe:
             probe.verify()
         img = Image.open(io.BytesIO(data))
+        img.draft("RGB", (WALLPAPER_MAX_SIDE, WALLPAPER_MAX_SIDE))      # large JPEGs: decode at a smaller size
         img = ImageOps.exif_transpose(img).convert("RGB")
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as e:
         raise ValueError("That file isn't an image CLOAK can use (try JPEG, PNG or WebP)") from e
@@ -575,7 +596,9 @@ def delete_wallpaper(wid: str, p: Principal = Depends(require("system:basic")), 
     if not re.fullmatch(r"[0-9a-f]{16}", wid):
         raise HTTPException(404, "No such wallpaper")
     (wallpaper_dir(core) / f"{wid}.jpg").unlink(missing_ok=True)
+    core.modules["wallpapers"].gone(f"photo:{wid}")
     s = core.modules["settings"]
-    if s.get("appearance.wallpaper") == f"photo:{wid}":
-        s.set("appearance.wallpaper", "none", p)
+    for key, plain in (("appearance.wallpaper", "none"), ("appearance.wallpaper_night", ""), ("appearance.sleep_wallpaper", "black")):
+        if s.get(key) == f"photo:{wid}":
+            s.set(key, plain, p)
     return {"ok": True}

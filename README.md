@@ -44,12 +44,27 @@ cd services && python3 -m pytest
 
 ## Looks
 
-Settings › Appearance offers 35 themes (Futuristic, Cyberpunk, Luxury, Royal, Brutalist,
-Zen, Bubblegum and more). Each theme brings its own font and widget shape language
-(borders, glow, HUD corner marks, shadows, header lettering, button shapes); you only
-change the accent colour. Wallpapers (10 presets or your own photo from a USB drive)
-and 3 or 4 dashboard columns are separate. The pencil on the home screen edits the
-layout: move, resize, add and remove widgets.
+Settings › Appearance has 47 themes (Harbor, Onyx, Titanium, Velvet, Futuristic, Luxury,
+Brutalist, Zen and more). Each brings its own font and shapes; you change the accent.
+**Style** switches between *New* (room lights with a slider and swatches, a thermostat
+ring, a sky that follows the weather, a live floor plan) and *Original*, the look CLOAK
+started with, kept as it was in `shell/ui/classic/`. Each remembers its own arrangement of
+widgets. Apps sit along the bottom or down the side. The pencil on the home screen moves,
+resizes, adds and removes widgets.
+
+Settings › Wallpaper is a browser: over 230 hand-picked photos and paintings in ten
+categories, search in Wikimedia Commons, NASA and the Art Institute of Chicago (no
+account or key needed), live wallpapers, adaptive ones that follow the real sky or the
+theme, the CLOAK OS logo, and your own photos. Choose one for the home screen, one for
+after dark and one for the resting screen. Credits: [docs/WALLPAPERS.md](docs/WALLPAPERS.md).
+
+## Live Home
+
+The whole house in 3D, live: lights, locks, sensors and cameras where they really are,
+people from the radar modules, what just happened, a replay of the last day, and Home,
+Night and Away. Open it from the dock, the widget, or ask for "a home report". It needs a
+`.cloakhouse` file of your house (add it in Live Home, or copy it to the USB stick's
+CLOAK-LIVE drive), which stays on the device and never belongs in this repository.
 
 ## Media
 

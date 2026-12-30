@@ -865,6 +865,17 @@ def get_house(request: Request, _: Principal = Depends(require("home:read")), lv
                     headers={"Content-Encoding": "gzip", "ETag": tag, "Cache-Control": "private, no-cache"})
 
 
+@router.get("/plan")
+def get_plan(_: Principal = Depends(require("home:read")), lv: Live = Depends(live)):
+    """Walls and rooms only, small enough for the home screen's little live map."""
+    if not lv.house:
+        raise HTTPException(404, "No house file yet")
+    return {"rev": lv.rev, "floors": [{"id": f["id"], "name": f["name"], "outline": f["outline"],
+                                       "walls": [[w["x0"], w["y0"], w["x1"], w["y1"]] for w in f["walls"]],
+                                       "rooms": [{"name": r["name"], "label": r["label"], "parts": r["parts"]} for r in f["rooms"]]}
+                                      for f in lv.house["floors"]]}
+
+
 @router.put("/house")
 async def put_house(request: Request, _: Principal = Depends(require("home:admin")), lv: Live = Depends(live)):
     from ..home.house import MAX_FILE
@@ -964,7 +975,15 @@ def delete_camera(cid: int, _: Principal = Depends(require("home:admin")), lv: L
 
 
 @router.get("/cameras/{cid}/frame")
-async def camera_frame(cid: int, _: Principal = Depends(require("home:locks")), lv: Live = Depends(live)):
+async def camera_frame(cid: int, request: Request, token: str = "", lv: Live = Depends(live)):
+    """The home screen's Image element can't send headers, so the token may come in the query."""
+    from ..common.auth import AuthError
+    try:
+        p = lv.core.identity.resolve(token or request.headers.get("authorization", "").removeprefix("Bearer ").strip())
+    except AuthError as e:
+        raise HTTPException(401, "Not signed in") from e
+    if not p.can("home:locks"):
+        raise HTTPException(403, "Cameras are for the adults in the house")
     try:
         data, kind = await lv.frame(cid)
     except LiveError as e:

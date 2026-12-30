@@ -21,10 +21,10 @@ Item {
         "cloak.calendar": ["#FF5A4F", "#E0322A"], "cloak.timers": ["#3A3F4B", "#15171C"], "cloak.weather": ["#5CC8FF", "#2D6BEA"],
         "cloak.tasks": ["#4ADE80", "#16A34A"], "cloak.notes": ["#FFD84D", "#F0A800"], "cloak.assistant": ["#A78BFA", "#5B3FD9"],
         "cloak.settings": ["#AEB4BF", "#5B616E"], "cloak.desktop": ["#7C83FF", "#3F3FC9"], "launcher": ["#AEB4BF", "#5B616E"],
-        "cloak.notifications": ["#FF8F6B", "#E8553A"] })
+        "cloak.notifications": ["#FF8F6B", "#E8553A"], "cloak.live": ["#3FD9C4", "#0B7FA8"] })
     readonly property var pair: hues[appId] || [Theme.accent, Theme.accent]
     readonly property color hue: Qt.color(pair[0])
-    readonly property var glyphs: ({ "cloak.home": "home", "cloak.media": "media", "cloak.podcasts": "podcasts", "cloak.tasks": "tasks",
+    readonly property var glyphs: ({ "cloak.home": "home", "cloak.live": "live", "cloak.media": "media", "cloak.podcasts": "podcasts", "cloak.tasks": "tasks",
         "cloak.notes": "notes", "cloak.assistant": "assistant", "cloak.settings": "settings", "cloak.desktop": "desktop",
         "launcher": "apps", "cloak.notifications": "bell" })
 

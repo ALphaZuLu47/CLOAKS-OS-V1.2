@@ -8,7 +8,7 @@ Rectangle {
     width: Theme.touchTarget
     height: Theme.touchTarget
     radius: width / 2
-    color: area.pressed || (hov.hovered && Input.pointerMode) ? Theme.pressed : filled ? Theme.raised : "transparent"
+    color: area.pressed || (hov.hovered && Input.pointerMode) ? Theme.pressed : filled ? (Theme.vivid ? Theme.tile : Theme.raised) : "transparent"
     activeFocusOnTab: visible && enabled
     Keys.onReturnPressed: b.clicked()
     Keys.onEnterPressed: b.clicked()

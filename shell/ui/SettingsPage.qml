@@ -30,7 +30,7 @@ Item {
     property bool live: false
     Timer { running: true; interval: 10; onTriggered: Api.get("/system/install", function(ok, d) { if (ok) p.live = d.live }) }
     readonly property var sections: (p.live ? [{ id: "install", name: "Install on this PC", icon: "download" }] : []).concat([
-        { id: "appearance", name: "Appearance", icon: "palette" }, { id: "display", name: "Display", icon: "display" }, { id: "input", name: "Keyboard, mouse, touch", icon: "keyboard" }, { id: "sound", name: "Sound", icon: "sound" },
+        { id: "appearance", name: "Appearance", icon: "palette" }, { id: "wallpaper", name: "Wallpaper", icon: "image" }, { id: "display", name: "Display", icon: "display" }, { id: "input", name: "Keyboard, mouse, touch", icon: "keyboard" }, { id: "sound", name: "Sound", icon: "sound" },
         { id: "network", name: "Wi-Fi", icon: "wifi" }, { id: "time", name: "Date and time", icon: "clock" },
         { id: "weather", name: "Weather", icon: "location" }, { id: "assistant", name: "Assistant", icon: "assistant" },
         { id: "users", name: "Household", icon: "user" }, { id: "phones", name: "Phones", icon: "bell" }, { id: "updates", name: "Updates", icon: "download" }, { id: "developer", name: "Developer", icon: "apps" },
@@ -54,7 +54,7 @@ Item {
         anchors.top: navf.top; anchors.left: navf.right; anchors.leftMargin: Theme.s5
         anchors.right: parent.right; anchors.rightMargin: Theme.s6; anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.s6
         Loader { id: body; anchors.fill: parent; anchors.bottomMargin: 32
-                 sourceComponent: ({ appearance: appearance, display: display, sound: sound, network: network, time: time, weather: weather,
+                 sourceComponent: ({ appearance: appearance, wallpaper: wallpaperPage, display: display, sound: sound, network: network, time: time, weather: weather,
                                      assistant: assistant, users: users, phones: phones, updates: updates, install: install, input: inputPage, developer: developer, power: power, about: about })[p.section] }
         CText { anchors.bottom: parent.bottom; text: p.message; color: Theme.warning; role: "small"; width: parent.width; wrapMode: Text.WordWrap }
     }
@@ -89,8 +89,10 @@ Item {
             readonly property var cur: lk ? (lk.themes.filter(function(t) { return t.id === p.s["appearance.theme"] })[0] || lk.themes[0]) : null
             function fam(id) { var f = lk.fonts.filter(function(x) { return x.id === id })[0]; return f ? f.family : "Inter" }
             Heading { text: "Appearance" }
-            CText { text: "THEME · " + (ac2.lk ? ac2.lk.themes.length : 0) + " STYLES"; role: "small"; secondary: true; font.letterSpacing: 1.2 }
-            CText { text: "Each theme brings its own font and widget shapes. Pick one, then make it yours with an accent colour."
+            ChoiceRow { label: "Style"; hint: "New has richer widgets, lights and rings you can turn, and more color. Original is the look CLOAK started with. Every theme works in both."
+                SegBar { value: p.s["appearance.interface"] || "new"; model: [["new", "New"], ["original", "Original"]]; onChosen: (v) => p.save("appearance.interface", v) } }
+            CText { text: "Themes"; font.weight: Font.DemiBold; topPadding: Theme.s2 }
+            CText { text: "Each theme brings its own font and widget shapes. Pick one, then make it yours with an accent color."
                     secondary: true; width: parent.width; wrapMode: Text.WordWrap }
             Grid { columns: 5; spacing: Theme.s2; width: parent.width
                 Repeater { model: ac2.lk ? ac2.lk.themes : []
@@ -117,7 +119,7 @@ Item {
                         // A new theme starts with its own accent
                         MouseArea { anchors.fill: parent; onClicked: { p.save("appearance.theme", modelData.id); p.save("appearance.accent", null) } } } } }
 
-            CText { text: "ACCENT COLOUR"; role: "small"; secondary: true; font.letterSpacing: 1.2; topPadding: Theme.s3 }
+            CText { text: "Accent color"; font.weight: Font.DemiBold; topPadding: Theme.s3 }
             Flow { width: parent.width; spacing: Theme.s2
                 CButton { text: "Theme's own"; kind: p.s["appearance.accent"] ? "secondary" : "primary"; onClicked: p.save("appearance.accent", null) }
                 Repeater { model: ac2.lk ? ac2.lk.accents : []
@@ -129,46 +131,20 @@ Item {
                         onAccepted: p.save("appearance.accent", text.toUpperCase()) }
                 CButton { text: "Use"; enabled: /^#[0-9A-Fa-f]{6}$/.test(hex.text); onClicked: p.save("appearance.accent", hex.text.toUpperCase()) } }
 
-            CText { text: "WALLPAPER"; role: "small"; secondary: true; font.letterSpacing: 1.2; topPadding: Theme.s3 }
-            Grid { columns: 6; spacing: Theme.s2; width: parent.width
-                Repeater { model: ac2.lk ? ac2.lk.wallpapers : []
-                    Rectangle { width: (ac2.width - Theme.s2 * 5) / 6; height: 72; radius: 12
-                        color: modelData.stops ? modelData.stops[0] : Theme.background
-                        gradient: modelData.stops ? grad.createObject(this, { stops: modelData.stops }) : null
-                        border.width: p.s["appearance.wallpaper"] === modelData.id ? 2 : 1
-                        border.color: p.s["appearance.wallpaper"] === modelData.id ? Theme.accent : Theme.divider
-                        CText { anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 8; text: modelData.name; role: "small"
-                                color: modelData.stops && Theme.luminance(modelData.stops[1]) > 0.4 ? "#111111" : "#FFFFFF" }
-                        MouseArea { anchors.fill: parent; onClicked: p.save("appearance.wallpaper", modelData.id) } } }
-                Repeater { model: ac2.photos
-                    Rectangle { width: (ac2.width - Theme.s2 * 5) / 6; height: 72; radius: 12; clip: true; color: Theme.raised
-                        border.width: p.s["appearance.wallpaper"] === modelData ? 2 : 1
-                        border.color: p.s["appearance.wallpaper"] === modelData ? Theme.accent : Theme.divider
-                        Image { anchors.fill: parent; anchors.margins: 1; source: Api.wallpaperUrl(modelData); fillMode: Image.PreserveAspectCrop; asynchronous: true }
-                        MouseArea { anchors.fill: parent; onClicked: p.save("appearance.wallpaper", modelData) } } }
-            }
-            property var photos: []
-            Component.onCompleted: Api.get("/system/wallpapers", function(ok, d) { if (ok) ac2.photos = d })
-            Row { spacing: Theme.s2
-                CButton { text: "Photo from a USB drive"; icon: "image"; onClicked: picker.open() } }
-            SettingRow { label: "Darken wallpaper"; hint: "Keeps text readable over busy photos"
-                CSlider { width: 360; from: 0; to: 80; value: p.s["appearance.wallpaper_dim"] !== undefined ? p.s["appearance.wallpaper_dim"] : 25
-                          onReleased: (v) => p.save("appearance.wallpaper_dim", v) } }
+            ChoiceRow { visible: Theme.vivid; label: "Apps on the home screen"; hint: "Along the bottom, or down the left side"
+                SegBar { value: p.s["dashboard.nav"] || "dock"; model: [["dock", "Along the bottom"], ["side", "Down the side"]]; onChosen: (v) => p.save("dashboard.nav", v) } }
             SettingRow { label: "Dashboard columns"; hint: "Rearrange widgets with the pencil on the home screen"
                 Row { spacing: Theme.s2
                     Repeater { model: [3, 4]
                         CButton { text: modelData; kind: (p.s["dashboard.columns"] || 3) === modelData ? "primary" : "secondary"
                                   onClicked: p.save("dashboard.columns", modelData) } } } }
             CButton { text: "Reset appearance"; kind: "quiet"
-                onClicked: { p.save("appearance.accent", null); p.save("appearance.theme", "cloak"); p.save("appearance.wallpaper", "none"); p.save("dashboard.columns", 3) } }
+                onClicked: { p.save("appearance.accent", null); p.save("appearance.theme", "cloak"); p.save("appearance.wallpaper", "none"); p.save("dashboard.columns", 3); p.save("dashboard.nav", "dock"); p.save("appearance.interface", "new") } }
         } } }
 
-    // Gradient used by wallpaper previews.
-    Component { id: grad
-        Gradient { property var stops: []; orientation: Gradient.Vertical
-            GradientStop { position: 0; color: stops[0] || "black" }
-            GradientStop { position: 0.55; color: stops[1] || "black" }
-            GradientStop { position: 1; color: stops[stops.length - 1] || "black" } } }
+    Component { id: wallpaperPage
+        WallpaperPage { onPickFile: { p.pickFor = key; picker.open() } onSaid: (m) => p.message = m; onRest: p.sleepNow() } }
+    property string pickFor: "appearance.wallpaper"
 
     // Pick a photo from a USB drive for the wallpaper.
     FileDialog {
@@ -177,7 +153,7 @@ Item {
         nameFilters: ["Photos (*.jpg *.jpeg *.png *.webp)"]
         currentFolder: "file:///media"
         onAccepted: Api.post("/system/wallpapers/import", { path: decodeURIComponent(selectedFile.toString().replace("file://", "")) }, function(ok, d) {
-            if (ok) p.save("appearance.wallpaper", d.id); else p.message = d.detail })
+            if (ok) p.save(p.pickFor, d.id); else p.message = d.detail })
     }
 
     Component { id: display

@@ -13,7 +13,7 @@ Item {
     Rectangle { anchors.fill: parent; color: Theme.background }
     Item {
         anchors.fill: parent; anchors.margins: Theme.s6; anchors.topMargin: Theme.s3
-        PageHeader { id: hdr; title: "Notes"; onBack: p.back()
+        PageHeader { id: hdr; app: "cloak.notes"; title: "Notes"; onBack: p.back()
             CButton { text: "New note"; icon: "plus"; kind: "primary"
                       onClicked: { p.current = {}; title.text = ""; body.text = "" } } }
         // list
@@ -23,12 +23,16 @@ Item {
             width: 380; clip: true; spacing: Theme.s2
             model: p.notes
             delegate: Card {
-                width: list.width; height: 92; clickable: true; padding: Theme.s4
-                color: p.current && p.current.id === modelData.id ? Theme.raised : Theme.card
+                id: tc
+                readonly property color c: Theme.hueFor(modelData.title || modelData.body)
+                readonly property bool sel: !!p.current && p.current.id === modelData.id
+                width: list.width; height: 112; clickable: true; padding: Theme.s4; radius: Theme.radiusTile
+                color: Theme.mix(Theme.card, c, sel ? 0.36 : 0.18)
+                Icon { visible: !!modelData.pinned; name: "pin"; size: 16; opacity: 0.7; anchors.right: parent.right }
                 onClicked: { p.current = modelData; title.text = modelData.title; body.text = modelData.body }
                 Column { width: parent.width; spacing: Theme.s1
-                    CText { text: (modelData.pinned ? "· " : "") + (modelData.title || "Untitled"); width: parent.width; font.weight: Font.Medium }
-                    CText { text: modelData.body.replace(/\n/g, " "); role: "small"; secondary: true; width: parent.width } }
+                    CText { text: modelData.title || "Untitled"; width: parent.width - 24; font.weight: Font.DemiBold; color: Theme.mix(tc.c, Theme.textPrimary, 0.6) }
+                    CText { text: modelData.body.replace(/\n/g, " "); font.pixelSize: Theme.sizeSmall + 1; width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2 } }
             }
             CText { visible: p.notes.length === 0; text: "No notes yet"; secondary: true; anchors.centerIn: parent }
         }
@@ -36,7 +40,8 @@ Item {
         Card {
             anchors.left: list.right; anchors.leftMargin: Theme.s5; anchors.right: parent.right
             anchors.top: list.top; anchors.bottom: parent.bottom
-            CText { visible: p.current === null; anchors.centerIn: parent; text: "Choose a note or start a new one"; secondary: true }
+            wash: p.current && p.current.id && !Theme.restrained && !Theme.hardShadow ? [Theme.mix(Theme.card, Theme.hueFor(p.current.title || p.current.body), 0.16), Theme.card] : null
+            Column { visible: p.current === null; anchors.centerIn: parent; spacing: Theme.s3; Icon { name: "notes"; size: 44; opacity: 0.5; anchors.horizontalCenter: parent.horizontalCenter } CText { text: "Choose a note or start a new one"; secondary: true } }
             Column {
                 visible: p.current !== null
                 anchors.fill: parent; spacing: Theme.s3

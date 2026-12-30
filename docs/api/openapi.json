@@ -1427,7 +1427,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ModeIn"
+                "$ref": "#/components/schemas/cloak__modules__system__ModeIn"
               }
             }
           },
@@ -4786,6 +4786,1123 @@
         ]
       }
     },
+    "/api/v1/live/session": {
+      "post": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Session",
+        "operationId": "session_api_v1_live_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/live": {
+      "get": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Overview",
+        "operationId": "overview_api_v1_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/live/report": {
+      "get": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Report",
+        "operationId": "report_api_v1_live_report_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/live/open": {
+      "post": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Open Window",
+        "operationId": "open_window_api_v1_live_open_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/live/away": {
+      "post": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Put Away",
+        "description": "Back to the CLOAK screen; the window stays ready behind it.",
+        "operationId": "put_away_api_v1_live_away_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/live/house": {
+      "get": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Get House",
+        "operationId": "get_house_api_v1_live_house_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Put House",
+        "operationId": "put_house_api_v1_live_house_put",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Delete House",
+        "operationId": "delete_house_api_v1_live_house_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/live/plan": {
+      "get": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Get Plan",
+        "description": "Walls and rooms only, small enough for the home screen's little live map.",
+        "operationId": "get_plan_api_v1_live_plan_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/live/rooms": {
+      "post": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Add Rooms",
+        "operationId": "add_rooms_api_v1_live_rooms_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/live/places/{did}": {
+      "put": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Put Place",
+        "operationId": "put_place_api_v1_live_places__did__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "did",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Did"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Delete Place",
+        "operationId": "delete_place_api_v1_live_places__did__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "did",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Did"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/live/mode": {
+      "post": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Set Mode",
+        "operationId": "set_mode_api_v1_live_mode_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cloak__modules__live__ModeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/live/history": {
+      "get": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "History",
+        "operationId": "history_api_v1_live_history_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "default": 24,
+              "title": "Hours"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Keep History",
+        "operationId": "keep_history_api_v1_live_history_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Clear History",
+        "operationId": "clear_history_api_v1_live_history_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/v1/live/cameras": {
+      "get": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Cameras",
+        "operationId": "cameras_api_v1_live_cameras_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Add Camera",
+        "operationId": "add_camera_api_v1_live_cameras_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CameraIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/live/cameras/{cid}": {
+      "patch": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Edit Camera",
+        "operationId": "edit_camera_api_v1_live_cameras__cid__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Cid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CameraIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Delete Camera",
+        "operationId": "delete_camera_api_v1_live_cameras__cid__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Cid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/live/cameras/{cid}/frame": {
+      "get": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Camera Frame",
+        "description": "The home screen's Image element can't send headers, so the token may come in the query.",
+        "operationId": "camera_frame_api_v1_live_cameras__cid__frame_get",
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Cid"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/live/radar": {
+      "put": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Radar Address",
+        "description": "Where to find the radar modules, if CLOAK can't find them by itself. Empty: look for them.",
+        "operationId": "radar_address_api_v1_live_radar_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadarIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/live/radar/{mid}/trail": {
+      "get": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Radar Trail",
+        "operationId": "radar_trail_api_v1_live_radar__mid__trail_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/live/radar/{mid}/pose": {
+      "put": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Radar Pose",
+        "operationId": "radar_pose_api_v1_live_radar__mid__pose_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PoseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/live/radar/{mid}/floor": {
+      "put": {
+        "tags": [
+          "live home"
+        ],
+        "summary": "Radar Floor",
+        "operationId": "radar_floor_api_v1_live_radar__mid__floor_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FloorIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/walls": {
+      "get": {
+        "tags": [
+          "wallpapers"
+        ],
+        "summary": "Library",
+        "operationId": "library_api_v1_system_walls_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/system/walls/search": {
+      "get": {
+        "tags": [
+          "wallpapers"
+        ],
+        "summary": "Search",
+        "operationId": "search_api_v1_system_walls_search_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "photos",
+              "title": "Source"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/walls/preview": {
+      "get": {
+        "tags": [
+          "wallpapers"
+        ],
+        "summary": "Preview",
+        "operationId": "preview_api_v1_system_walls_preview_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/walls/get": {
+      "post": {
+        "tags": [
+          "wallpapers"
+        ],
+        "summary": "Get One",
+        "operationId": "get_one_api_v1_system_walls_get_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pick"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/system/walls/get-all": {
+      "post": {
+        "tags": [
+          "wallpapers"
+        ],
+        "summary": "Get All",
+        "operationId": "get_all_api_v1_system_walls_get_all_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Shelf"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -4905,6 +6022,109 @@
           "request"
         ],
         "title": "BuildIn"
+      },
+      "CameraIn": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "detector": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[\\w-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detector"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CameraPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "CameraIn"
+      },
+      "CameraPlace": {
+        "properties": {
+          "floor": {
+            "type": "string",
+            "maxLength": 21,
+            "title": "Floor"
+          },
+          "x": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": -500.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": -500.0,
+            "title": "Y"
+          },
+          "h": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "H",
+            "default": 1.2
+          },
+          "turn": {
+            "type": "number",
+            "maximum": 360.0,
+            "minimum": -360.0,
+            "title": "Turn",
+            "default": 0
+          },
+          "fov": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": 10.0,
+            "title": "Fov",
+            "default": 80
+          }
+        },
+        "type": "object",
+        "required": [
+          "floor",
+          "x",
+          "y"
+        ],
+        "title": "CameraPlace"
       },
       "ControlIn": {
         "properties": {
@@ -5029,6 +6249,20 @@
         ],
         "title": "EventIn"
       },
+      "FloorIn": {
+        "properties": {
+          "floor": {
+            "type": "string",
+            "maxLength": 21,
+            "title": "Floor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "floor"
+        ],
+        "title": "FloorIn"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -5041,6 +6275,19 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HistoryIn": {
+        "properties": {
+          "keep": {
+            "type": "boolean",
+            "title": "Keep"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keep"
+        ],
+        "title": "HistoryIn"
       },
       "ImportIn": {
         "properties": {
@@ -5185,30 +6432,6 @@
         ],
         "title": "MessageIn"
       },
-      "ModeIn": {
-        "properties": {
-          "mode": {
-            "type": "string",
-            "title": "Mode"
-          },
-          "open_app": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Open App"
-          }
-        },
-        "type": "object",
-        "required": [
-          "mode"
-        ],
-        "title": "ModeIn"
-      },
       "NameIn": {
         "properties": {
           "name": {
@@ -5314,6 +6537,55 @@
         ],
         "title": "NotificationIn"
       },
+      "Pick": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Pick"
+      },
+      "PlaceIn": {
+        "properties": {
+          "floor": {
+            "type": "string",
+            "maxLength": 21,
+            "title": "Floor"
+          },
+          "x": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": -500.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": -500.0,
+            "title": "Y"
+          },
+          "h": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "H",
+            "default": 1.2
+          }
+        },
+        "type": "object",
+        "required": [
+          "floor",
+          "x",
+          "y"
+        ],
+        "title": "PlaceIn"
+      },
       "PlayIn": {
         "properties": {
           "podcast_id": {
@@ -5332,6 +6604,40 @@
         ],
         "title": "PlayIn"
       },
+      "PoseIn": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 49.0,
+            "minimum": -49.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 49.0,
+            "minimum": -49.0,
+            "title": "Y"
+          },
+          "turn": {
+            "type": "number",
+            "maximum": 720.0,
+            "minimum": -360.0,
+            "title": "Turn"
+          },
+          "flip": {
+            "type": "boolean",
+            "title": "Flip",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "turn"
+        ],
+        "title": "PoseIn"
+      },
       "PowerIn": {
         "properties": {
           "action": {
@@ -5348,6 +6654,18 @@
           "action"
         ],
         "title": "PowerIn"
+      },
+      "RadarIn": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Address",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "RadarIn"
       },
       "SceneIn": {
         "properties": {
@@ -5456,6 +6774,20 @@
           "pin"
         ],
         "title": "SetupIn"
+      },
+      "Shelf": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Category"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category"
+        ],
+        "title": "Shelf"
       },
       "SubscribeIn": {
         "properties": {
@@ -5617,6 +6949,21 @@
           "phone_id"
         ],
         "title": "TestIn"
+      },
+      "TicketIn": {
+        "properties": {
+          "ticket": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 20,
+            "title": "Ticket"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticket"
+        ],
+        "title": "TicketIn"
       },
       "TimerIn": {
         "properties": {
@@ -5809,6 +7156,20 @@
         ],
         "title": "PinIn"
       },
+      "cloak__modules__live__ModeIn": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Mode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "ModeIn"
+      },
       "cloak__modules__system__ConfirmIn": {
         "properties": {
           "token": {
@@ -5821,6 +7182,30 @@
           "token"
         ],
         "title": "ConfirmIn"
+      },
+      "cloak__modules__system__ModeIn": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "open_app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open App"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "ModeIn"
       }
     },
     "securitySchemes": {

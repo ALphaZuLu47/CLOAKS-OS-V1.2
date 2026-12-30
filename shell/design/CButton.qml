@@ -18,7 +18,7 @@ Rectangle {
     color: kind === "primary" ? (area.pressed ? Qt.darker(Theme.accent, 1.15) : hot ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
          : kind === "quiet" ? (area.pressed ? Theme.pressed : hot ? Theme.raised : "transparent")
          : kind === "danger" ? (area.pressed ? Qt.darker("#3A1F1B", 1.2) : hot ? Qt.lighter("#3A1F1B", 1.25) : "#3A1F1B")
-         : (area.pressed || hot ? Theme.pressed : Theme.raised)
+         : (area.pressed || hot ? (Theme.vivid ? Theme.mix(Theme.tile, Theme.textPrimary, 0.1) : Theme.pressed) : Theme.vivid ? Theme.tile : Theme.raised)
     // Keyboard: Tab reaches every button; Enter or Space presses it
     activeFocusOnTab: enabled && visible
     Keys.onReturnPressed: if (!b.busy) b.clicked()

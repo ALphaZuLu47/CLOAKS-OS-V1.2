@@ -12,6 +12,9 @@ GLYPHS = {
     # house with a warm lit window and a signal arc: the smart home
     "home": f'<path {F} d="M10 22 24 10l14 12v16H10z"/><path {W} d="M6 23 24 8l18 15M11 19.5V39h26V19.5"/>'
             f'<rect x="20" y="27" width="8" height="12" rx="1.5" fill="#fff"/><path {W} d="M30.5 15.5a6 6 0 0 1 4 4"/>',
+    # a house seen by a sweeping radar: Live Home
+    "live": f'<path {F} d="M12 21 24 11l12 10v15H12z"/><path {W} d="M12 21 24 11l12 10v15H12z"/><circle cx="24" cy="27" r="3.4" fill="#fff"/>'
+            f'<path {W} stroke-opacity=".55" d="M6 14a24 24 0 0 0-1 18M42 14a24 24 0 0 1 1 18"/>',
     # a note with sound rings
     "media": f'<circle cx="17" cy="33" r="6" {F}/><path {W} d="M23 33V11l14-3v20"/><circle {W} cx="17" cy="33" r="6"/>'
              f'<circle {W} cx="31" cy="28" r="6"/><path {W} d="M23 17l14-3"/>',

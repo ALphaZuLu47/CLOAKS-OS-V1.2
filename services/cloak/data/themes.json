@@ -328,6 +328,19 @@
    "rule": true,
    "button": "square",
    "clock": 400
+  },
+  {
+   "id": "satin",
+   "name": "Satin",
+   "border": 1,
+   "tone": "faint",
+   "glow": 0,
+   "shadow": "soft",
+   "corners": false,
+   "header": "title",
+   "rule": false,
+   "button": "pill",
+   "clock": 200
   }
  ],
  "wallpapers": [
@@ -336,13 +349,28 @@
    "name": "Plain"
   },
   {
+   "id": "cloak-os",
+   "name": "CLOAK OS",
+   "live": "Logo",
+   "group": "cloak"
+  },
+  {
+   "id": "cloak-os-theme",
+   "name": "CLOAK OS, theme colours",
+   "live": "Logo",
+   "variant": "theme",
+   "group": "cloak",
+   "adaptive": true
+  },
+  {
    "id": "dusk",
    "name": "Dusk",
    "stops": [
     "#1b1530",
     "#3a2445",
     "#7a3e4f"
-   ]
+   ],
+   "group": "colour"
   },
   {
    "id": "dawn",
@@ -351,7 +379,8 @@
     "#f6d6b8",
     "#e9a7a1",
     "#8d8bc4"
-   ]
+   ],
+   "group": "colour"
   },
   {
    "id": "deep-sea",
@@ -360,7 +389,8 @@
     "#031420",
     "#06324a",
     "#0f6a7a"
-   ]
+   ],
+   "group": "colour"
   },
   {
    "id": "pine",
@@ -369,7 +399,8 @@
     "#0c1a12",
     "#1d3a2a",
     "#3f6a4c"
-   ]
+   ],
+   "group": "colour"
   },
   {
    "id": "ember",
@@ -378,7 +409,8 @@
     "#160b08",
     "#4a1d10",
     "#b4471f"
-   ]
+   ],
+   "group": "colour"
   },
   {
    "id": "glacier",
@@ -387,7 +419,8 @@
     "#e9f3f8",
     "#b9d6e6",
     "#6f9fbf"
-   ]
+   ],
+   "group": "colour"
   },
   {
    "id": "sand",
@@ -396,7 +429,8 @@
     "#f3e7d3",
     "#e2c39b",
     "#b98a5a"
-   ]
+   ],
+   "group": "colour"
   },
   {
    "id": "aurora",
@@ -406,7 +440,8 @@
     "#0f4f4a",
     "#4fc19a",
     "#3b2f6e"
-   ]
+   ],
+   "group": "colour"
   },
   {
    "id": "graphite",
@@ -415,7 +450,96 @@
     "#121214",
     "#26262b",
     "#3a3a40"
-   ]
+   ],
+   "group": "colour"
+  },
+  {
+   "id": "live-sky",
+   "name": "The sky outside",
+   "live": "Sky",
+   "group": "adaptive",
+   "adaptive": true
+  },
+  {
+   "id": "live-glow",
+   "name": "Theme glow",
+   "live": "ThemeGlow",
+   "group": "adaptive",
+   "adaptive": true
+  },
+  {
+   "id": "live-aurora",
+   "name": "Northern lights",
+   "live": "Aurora",
+   "group": "live"
+  },
+  {
+   "id": "live-tide",
+   "name": "Moonlit tide",
+   "live": "Tide",
+   "group": "live"
+  },
+  {
+   "id": "live-city",
+   "name": "City windows",
+   "live": "City",
+   "group": "live"
+  },
+  {
+   "id": "live-rain",
+   "name": "Rainy window",
+   "live": "Weatherly",
+   "variant": "rain",
+   "group": "live"
+  },
+  {
+   "id": "live-snow",
+   "name": "Snowfall",
+   "live": "Weatherly",
+   "variant": "snow",
+   "group": "live"
+  },
+  {
+   "id": "live-fireflies",
+   "name": "Fireflies",
+   "live": "Fireflies",
+   "variant": "fireflies",
+   "group": "live"
+  },
+  {
+   "id": "live-embers",
+   "name": "Embers",
+   "live": "Fireflies",
+   "variant": "embers",
+   "group": "live"
+  },
+  {
+   "id": "live-violet",
+   "name": "Violet drift",
+   "live": "Lava",
+   "variant": "violet",
+   "group": "live"
+  },
+  {
+   "id": "live-silver",
+   "name": "Silver drift",
+   "live": "Lava",
+   "variant": "silver",
+   "group": "live"
+  },
+  {
+   "id": "live-reef",
+   "name": "Reef drift",
+   "live": "Lava",
+   "variant": "reef",
+   "group": "live"
+  },
+  {
+   "id": "live-sunset",
+   "name": "Sunset drift",
+   "live": "Lava",
+   "variant": "sunset",
+   "group": "live"
   }
  ],
  "themes": [
@@ -1013,6 +1137,266 @@
    "font": "inconsolata",
    "style": "outline",
    "radius": 6
+  },
+  {
+   "id": "harbor",
+   "name": "Harbor",
+   "mode": "dark",
+   "bg": "#04060E",
+   "card": "#0C1733",
+   "raised": "#17264D",
+   "pressed": "#223463",
+   "divider": "#22315A",
+   "ink": "#EEF3FF",
+   "ink2": "#A9B8DC",
+   "mute": "#6D7EA8",
+   "accent": "#6E9BFF",
+   "font": "inter",
+   "style": "flat",
+   "radius": 24,
+   "hues": [
+    "#7EA6FF",
+    "#B98BFF",
+    "#7FD8A0",
+    "#FF8F7E",
+    "#FFCE6B",
+    "#66D6E6"
+   ]
+  },
+  {
+   "id": "onyx",
+   "name": "Onyx",
+   "mode": "dark",
+   "bg": "#000000",
+   "card": "#111113",
+   "raised": "#1D1D20",
+   "pressed": "#2A2A2E",
+   "divider": "#2A2A2E",
+   "ink": "#F5F5F7",
+   "ink2": "#A6A6AD",
+   "mute": "#6C6C72",
+   "accent": "#4C8DFF",
+   "font": "inter",
+   "style": "flat",
+   "radius": 26
+  },
+  {
+   "id": "titanium",
+   "name": "Titanium",
+   "mode": "dark",
+   "bg": "#0E0E0D",
+   "card": "#1B1A19",
+   "raised": "#282725",
+   "pressed": "#35332F",
+   "divider": "#38352F",
+   "ink": "#F2EFEA",
+   "ink2": "#B3ADA3",
+   "mute": "#7B756B",
+   "accent": "#D8CDBB",
+   "font": "manrope",
+   "style": "satin",
+   "radius": 22,
+   "hues": [
+    "#E0C9A0",
+    "#C6A6E0",
+    "#A9C79A",
+    "#E59B80",
+    "#E8C36F",
+    "#95C4C6"
+   ]
+  },
+  {
+   "id": "velvet",
+   "name": "Velvet",
+   "mode": "dark",
+   "bg": "#0D0612",
+   "card": "#1B0F26",
+   "raised": "#2A1A39",
+   "pressed": "#38244B",
+   "divider": "#3A264D",
+   "ink": "#F7F0FC",
+   "ink2": "#BBA6CC",
+   "mute": "#80698F",
+   "accent": "#D07BFF",
+   "font": "sora",
+   "style": "satin",
+   "radius": 26,
+   "hues": [
+    "#8FA0FF",
+    "#D07BFF",
+    "#8FE0B0",
+    "#FF7F9E",
+    "#FFC46B",
+    "#6FD8E8"
+   ]
+  },
+  {
+   "id": "copper",
+   "name": "Copper",
+   "mode": "dark",
+   "bg": "#0D0806",
+   "card": "#1C130E",
+   "raised": "#2A1D16",
+   "pressed": "#38281E",
+   "divider": "#3C2B20",
+   "ink": "#F8EEE6",
+   "ink2": "#C2A898",
+   "mute": "#8A7060",
+   "accent": "#E8925A",
+   "font": "montserrat",
+   "style": "satin",
+   "radius": 18,
+   "hues": [
+    "#8FB4E8",
+    "#C79AE0",
+    "#A8C77A",
+    "#EE7A5C",
+    "#F0B45A",
+    "#7CC8BC"
+   ]
+  },
+  {
+   "id": "reef",
+   "name": "Reef",
+   "mode": "dark",
+   "bg": "#031113",
+   "card": "#0A2226",
+   "raised": "#123236",
+   "pressed": "#1B4348",
+   "divider": "#1E464B",
+   "ink": "#E9FAF8",
+   "ink2": "#9CC4C2",
+   "mute": "#5F8987",
+   "accent": "#FF8A6E",
+   "font": "open-sans",
+   "style": "flat",
+   "radius": 22,
+   "hues": [
+    "#66B8FF",
+    "#B79BFF",
+    "#6FE0A4",
+    "#FF8A6E",
+    "#FFD166",
+    "#4FE0D2"
+   ]
+  },
+  {
+   "id": "citrus",
+   "name": "Citrus",
+   "mode": "dark",
+   "bg": "#0A0C05",
+   "card": "#161A0D",
+   "raised": "#232816",
+   "pressed": "#303720",
+   "divider": "#333A22",
+   "ink": "#F6F9E8",
+   "ink2": "#B4BC98",
+   "mute": "#7A8262",
+   "accent": "#D6F25C",
+   "font": "space-grotesk",
+   "style": "soft",
+   "radius": 20,
+   "hues": [
+    "#7CB8FF",
+    "#C49BFF",
+    "#A6E36A",
+    "#FF9A62",
+    "#F2E15C",
+    "#6BDCB4"
+   ]
+  },
+  {
+   "id": "sunset",
+   "name": "Sunset",
+   "mode": "dark",
+   "bg": "#12080E",
+   "card": "#24111B",
+   "raised": "#351B28",
+   "pressed": "#462536",
+   "divider": "#4A2839",
+   "ink": "#FFF1EC",
+   "ink2": "#D3A9AE",
+   "mute": "#96707A",
+   "accent": "#FF9466",
+   "font": "quicksand",
+   "style": "glass",
+   "radius": 26,
+   "hues": [
+    "#8FA8FF",
+    "#D78BFF",
+    "#A3D98A",
+    "#FF7A8A",
+    "#FFC06B",
+    "#7ED6D0"
+   ]
+  },
+  {
+   "id": "monsoon",
+   "name": "Monsoon",
+   "mode": "dark",
+   "bg": "#070C0D",
+   "card": "#121B1D",
+   "raised": "#1D292B",
+   "pressed": "#29383A",
+   "divider": "#2C3C3E",
+   "ink": "#EAF3F2",
+   "ink2": "#A3B6B5",
+   "mute": "#6A7E7D",
+   "accent": "#8FD3C1",
+   "font": "source-sans",
+   "style": "soft",
+   "radius": 18
+  },
+  {
+   "id": "skylight",
+   "name": "Skylight",
+   "mode": "light",
+   "bg": "#EEF2F9",
+   "card": "#FFFFFF",
+   "raised": "#E4EAF5",
+   "pressed": "#D5DEEE",
+   "divider": "#D3DCEC",
+   "ink": "#121A2B",
+   "ink2": "#4C5A75",
+   "mute": "#8390AA",
+   "accent": "#2E63E8",
+   "font": "inter",
+   "style": "soft",
+   "radius": 24
+  },
+  {
+   "id": "porcelain",
+   "name": "Porcelain",
+   "mode": "light",
+   "bg": "#F6F5F3",
+   "card": "#FFFFFF",
+   "raised": "#ECEAE6",
+   "pressed": "#DFDCD6",
+   "divider": "#DEDAD3",
+   "ink": "#191816",
+   "ink2": "#5C5852",
+   "mute": "#98938A",
+   "accent": "#3A3835",
+   "font": "manrope",
+   "style": "satin",
+   "radius": 22
+  },
+  {
+   "id": "blossom",
+   "name": "Blossom",
+   "mode": "light",
+   "bg": "#FBF1F3",
+   "card": "#FFFFFF",
+   "raised": "#F6E3E8",
+   "pressed": "#EFD2DA",
+   "divider": "#EED3DA",
+   "ink": "#2C1620",
+   "ink2": "#7A5663",
+   "mute": "#B08F9B",
+   "accent": "#D4456F",
+   "font": "quicksand",
+   "style": "soft",
+   "radius": 26
   }
  ]
 }

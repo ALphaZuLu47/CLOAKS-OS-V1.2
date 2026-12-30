@@ -2,8 +2,8 @@ import QtQuick
 import "../design"
 import "../client"
 
-// The resting screen: black, with a dim clock that moves a little every minute so nothing
-// burns in. CLOAK itself keeps running. A tap, a click, or any key wakes it, and that first
+// The resting screen: black or a wallpaper, with a clock that moves a little every minute so
+// nothing burns in. CLOAK itself keeps running. A tap, a click, or any key wakes it, and that first
 // touch does nothing else, so it can't press a button by accident.
 FocusScope {
     id: s
@@ -36,8 +36,13 @@ FocusScope {
         before = null
     }
     property date now: new Date()
+    readonly property bool logo: wall.indexOf("cloak-os") === 0
+    onWallChanged: if (asleep) move()
     function move() {
-        face.x = Theme.s6 + Math.random() * Math.max(0, width - face.width - Theme.s6 * 2)
+        // Beside the logo, not over it
+        var side = logo ? Math.max(0, width * 0.34 - face.width - Theme.s6) : Math.max(0, width - face.width - Theme.s6 * 2)
+        face.x = Theme.s6 + Math.random() * side
+        if (logo && Math.random() > 0.5) face.x = width - face.width - face.x
         face.y = Theme.s6 + Math.random() * Math.max(0, height - face.height - Theme.s6 * 2)
     }
 
@@ -48,12 +53,17 @@ FocusScope {
     Timer { id: opened; interval: 500 }
 
     Rectangle { anchors.fill: parent; color: "black" }
+    readonly property string wall: { var v = Api.settings["appearance.sleep_wallpaper"] || "black"; return v === "same" ? (Theme.wallpaperNight !== "" && Sky.night ? Theme.wallpaperNight : Theme.wallpaper) : v === "black" ? "none" : v }
+    onAsleepChanged: Api.resting = asleep
+    // A picture stays only while the screen rests with one: it is loaded when needed and let go after
+    Loader { anchors.fill: parent; active: s.asleep && s.wall !== "none"
+             sourceComponent: Wallpaper { wall: s.wall; blank: "black"; running: s.asleep; dim: (Api.settings["appearance.sleep_dim"] !== undefined ? Api.settings["appearance.sleep_dim"] : 45) / 100 } }
     Column {
         id: face
         spacing: Theme.s2
-        opacity: 0.45
-        CText { anchors.horizontalCenter: parent.horizontalCenter; color: "white"; font.pixelSize: 96; font.weight: Font.Light; text: Api.fmtTime(s.now) }
-        CText { anchors.horizontalCenter: parent.horizontalCenter; color: "white"; text: Qt.formatDate(s.now, "dddd d MMMM") }
+        opacity: s.wall === "none" ? 0.45 : 0.86
+        CText { anchors.horizontalCenter: parent.horizontalCenter; color: "white"; font.pixelSize: s.logo ? 58 : 96; font.weight: Font.Light; text: Api.fmtTime(s.now) }
+        CText { anchors.horizontalCenter: parent.horizontalCenter; color: "white"; text: Qt.formatDate(s.now, "dddd, MMMM d") }
         CText { objectName: "wakeHint"; anchors.horizontalCenter: parent.horizontalCenter; color: "white"; role: "small"; topPadding: Theme.s3
                 text: Input.lastPointer === "mouse" ? "Click or press any key to wake" : "Tap the screen to wake" }
     }

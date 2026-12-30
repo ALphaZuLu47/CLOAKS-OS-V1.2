@@ -149,10 +149,11 @@ Window {
             anchors.fill: parent
             active: win.view === "home"
             enabled: shell.current === ""      // taps on an open page must not reach the home screen behind it
-            sourceComponent: Home {
-                onOpenApp: (id) => shell.open(id)
-                onOpenLauncher: shell.open("launcher")
-                onOpenAssistant: assistant.open()
+            source: Theme.vivid ? "ui/Home.qml" : "ui/classic/Home.qml"      // Settings › Appearance › Style
+            onLoaded: {
+                item.openApp.connect(function(id) { shell.open(id) })
+                item.openLauncher.connect(function() { shell.open("launcher") })
+                item.openAssistant.connect(function() { assistant.open() })
             }
         }
 
@@ -160,6 +161,7 @@ Window {
         property string section: ""
         function open(id) {
             if (id === "cloak.assistant") { assistant.open(); return }
+            if (id === "cloak.live") { Api.post("/live/open", {}, function(ok, d) { toast.show(ok ? "Opening Live Home…" : d.detail) }); return }
             if (id === "cloak.desktop") { switchMode("desktop", ""); return }
             if (["spotify", "apple-music", "youtube", "chrome", "home-assistant"].indexOf(id) >= 0) { openWebApp(id); return }
             if (id.indexOf("desktop:") === 0) { switchMode("desktop", id.slice(8)); return }
@@ -184,7 +186,9 @@ Window {
         Loader {
             id: page
             anchors.fill: parent
-            source: shell.current ? shell.pages[shell.current] || "" : ""
+            readonly property var redone: ["cloak.calendar", "cloak.weather", "cloak.home", "cloak.tasks", "cloak.notes", "cloak.timers", "cloak.media", "cloak.notifications"]      // these also exist in the original look
+            source: !shell.current || !shell.pages[shell.current] ? "" : !Theme.vivid && redone.indexOf(shell.current) >= 0
+                    ? shell.pages[shell.current].replace("ui/", "ui/classic/") : shell.pages[shell.current]
             opacity: status === Loader.Ready ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.quick } }
             onLoaded: {

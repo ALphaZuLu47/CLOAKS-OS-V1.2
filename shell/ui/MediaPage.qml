@@ -13,10 +13,12 @@ Item {
     Column {
         anchors.fill: parent; anchors.margins: Theme.s6; anchors.topMargin: Theme.s3
         spacing: Theme.s5
-        PageHeader { title: "Media"; subtitle: "Music, podcasts, video and the web"; onBack: p.back() }
+        PageHeader { app: "cloak.media"; title: "Media"; subtitle: "Music, podcasts, video and the web"; onBack: p.back() }
         Card {
             visible: Media.current !== null
-            width: parent.width; height: 120
+            width: parent.width; height: 150
+            readonly property color c: Media.current ? Theme.hueFor(Media.current.artist || Media.current.title) : Theme.card
+            wash: Theme.restrained || Theme.hardShadow ? null : [Theme.mix(c, "#101014", 0.35), Theme.mix(c, "#101014", 0.72)]
             Row { anchors.verticalCenter: parent.verticalCenter; spacing: Theme.s5; width: parent.width
                 Rectangle { width: 72; height: 72; radius: Theme.radiusControl; color: Theme.raised
                     Icon { anchors.centerIn: parent; name: Media.sourceName() === "Podcasts" ? "mic" : "music"; size: 32 } }
@@ -33,10 +35,10 @@ Item {
                         ["youtube", "video", "YouTube", "In Chrome"], ["cloak.podcasts", "mic", "Podcasts", "Built into CLOAK"],
                         ["chrome", "globe", "Google Chrome", "Full browser"]]
                 Card {
-                    width: (p.width - Theme.s6 * 2 - Theme.s4 * 4) / 5; height: 180; clickable: true
+                    width: (p.width - Theme.s6 * 2 - Theme.s4 * 4) / 5; height: 200; clickable: true; readonly property color c: ({ spotify: "#1DB954", "apple-music": "#FA4B62", youtube: "#FF3B30", "cloak.podcasts": "#B26BFF", chrome: "#5B9BFF" })[modelData[0]]
+                    wash: Theme.restrained || Theme.hardShadow ? null : [Theme.mix(Theme.card, c, 0.36), Theme.mix(Theme.card, c, 0.08)]
                     onClicked: p.openApp(modelData[0])
-                    Rectangle { width: 64; height: 64; radius: Theme.radiusControl; color: Theme.raised
-                        Icon { anchors.centerIn: parent; name: modelData[1]; size: 32 } }
+                    AppIcon { size: 72; appId: modelData[0]; label: modelData[2]; official: modelData[0] !== "cloak.podcasts" }
                     Column { anchors.bottom: parent.bottom; width: parent.width
                         CText { text: modelData[2]; role: "heading"; width: parent.width }
                         CText { text: p.note(modelData[0]) || modelData[3]; role: "small"; width: parent.width; wrapMode: Text.WordWrap
@@ -45,6 +47,6 @@ Item {
             }
         }
         CText { width: parent.width; wrapMode: Text.WordWrap; role: "small"; muted: true
-                text: "Spotify, Apple Music and YouTube are their own web players in Google Chrome. Use the title bar's minimise button to come back Home; music keeps playing and Now Playing controls it." }
+                text: "Spotify, Apple Music and YouTube are their own web players in Google Chrome. Press the title bar's minimize button to come back; the music keeps playing." }
     }
 }

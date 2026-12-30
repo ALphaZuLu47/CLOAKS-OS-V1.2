@@ -14,3 +14,8 @@ Toast 1.0 Toast.qml
 PinPad 1.0 PinPad.qml
 MediaControls 1.0 MediaControls.qml
 FocusRing 1.0 FocusRing.qml
+SegBar 1.0 SegBar.qml
+Dial 1.0 Dial.qml
+Pill 1.0 Pill.qml
+Swatches 1.0 Swatches.qml
+Pic 1.0 Pic.qml
