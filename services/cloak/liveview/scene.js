@@ -23,6 +23,16 @@ export async function createScene({ canvas, marks, house, glb, calm }) {
   const box = new T.Box2(); for (const f of house.floors) for (const p of f.outline) box.expandByPoint(new T.Vector2(p[0] * FT, -p[1] * FT));
   const mid = box.getCenter(new T.Vector2()), span = box.getSize(new T.Vector2()); root.position.copy(new T.Vector3(-mid.x, 0, -mid.y).applyEuler(root.rotation));
   const floors = house.floors.map((f, i) => { const g = new T.Group(); root.add(g); for (const k of ['base', 'low', 'full']) if (parts[`${f.id}.${k}`]) g.add(parts[`${f.id}.${k}`]); const over = new T.Group(); g.add(over); return { ...f, i, g, over, base: f.height }; });
+  // ---- a room with a light on is lit from wall to wall, and the rooms around it stay as they are. Each floor has a small map from above
+  // of its lit rooms; every surface looks itself up there, a little way out from its own face, so a wall is lit only on the lit side.
+  const MAP = 320, lo = box.min.clone().subScalar(1), wide = box.max.clone().addScalar(1).sub(lo);
+  for (const f of floors) {
+    const c = document.createElement('canvas'); c.width = c.height = MAP; f.glow = c.getContext('2d'); f.tex = new T.CanvasTexture(c); f.tex.flipY = false; f.tex.generateMipmaps = false; f.tex.minFilter = T.LinearFilter; f.lit = new Map(); f.seen = '';
+    f.u = { roomMap: { value: f.tex }, roomK: { value: 0 }, roomLo: { value: lo }, roomWide: { value: wide }, roomInv: { value: new T.Matrix4() } }; const own = new Map();
+    f.g.traverse(o => { if (!o.isMesh || o.material.transparent) return; let m = own.get(o.material); if (!m) { m = o.material.clone(); own.set(o.material, m); m.envMapIntensity = 0; m.customProgramCacheKey = () => 'rooms'; m.onBeforeCompile = s => { Object.assign(s.uniforms, f.u);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 roomInv;varying vec3 roomP,roomN;').replace('#include <project_vertex>', '#include <project_vertex>\nmat4 roomM=roomInv*modelMatrix;roomP=(roomM*vec4(transformed,1.)).xyz;roomN=mat3(roomM)*objectNormal;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D roomMap;uniform float roomK;uniform vec2 roomLo,roomWide;varying vec3 roomP,roomN;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(roomK>.001){vec3 n=normalize(roomN);vec3 l=texture2D(roomMap,(roomP.xz+n.xz*.16-roomLo)/roomWide).rgb;totalEmissiveRadiance+=diffuseColor.rgb*l*l*roomK*(.74+.26*n.y+.07*n.x);}'); }; } o.material = m; });
+  }
   const byId = Object.fromEntries(floors.map(f => [f.id, f])), stairs = new T.Group(); root.add(stairs); for (const k of ['stairs', 'stairs.tall']) if (parts[k]) stairs.add(parts[k]);
   { const r = Math.max(span.x, span.y) * 1.5, c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), q = g.createRadialGradient(256, 256, 40, 256, 256, 256); q.addColorStop(0, 'rgba(150,158,172,.26)'); q.addColorStop(.55, 'rgba(120,128,142,.10)'); q.addColorStop(1, 'rgba(120,128,142,0)'); g.fillStyle = q; g.fillRect(0, 0, 512, 512); g.strokeStyle = 'rgba(200,206,216,.10)'; g.lineWidth = 1; for (const k of [110, 170, 230]) { g.beginPath(); g.arc(256, 256, k, 0, 7); g.stroke(); }
     const m = new T.Mesh(new T.CircleGeometry(r, 64), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = -.22; m.renderOrder = -2; m.name = 'ground'; scene.add(m);
@@ -45,12 +55,14 @@ export async function createScene({ canvas, marks, house, glb, calm }) {
   floors.forEach(f => { f.at = 0; f.lift = 0; });
 
   // ---- light from lamps: it spreads over the floor to the walls and out through open doorways, as real light does
-  const sight = new Map(); const segs = f => sight.get(f.id) || (sight.set(f.id, f.walls.flatMap(w => { if (w.h < 2) return []; const dx = w.x1 - w.x0, dy = w.y1 - w.y0, along = Math.abs(dx) > Math.abs(dy), at = v => along ? (v - w.x0) / dx : (v - w.y0) / dy, o = []; let p = 0; for (const [a, b] of [...w.ops.filter(o => ['arch', 'door', 'opening', 'shower'].includes(o.kind)).map(o => [at(o.from), at(o.to)].sort((a, b) => a - b)).sort((a, b) => a[0] - b[0]), [1, 1]]) { if (a - p > .001) o.push([w.x0 + dx * p, w.y0 + dy * p, w.x0 + dx * a, w.y0 + dy * a]); p = b; } return o; })), sight.get(f.id));
+  // the doors to the outside are kept shut, so a lamp indoors doesn't shine out on the path
+  const outside = (f, w, along, o) => { const m = (o.from + o.to) / 2, [x, y] = along ? [m, w.y0] : [w.x0, m]; return (f.doors || []).some(([a, b]) => Math.hypot(a - x, b - y) < 1.5); };
+  const sight = new Map(); const segs = f => sight.get(f.id) || (sight.set(f.id, f.walls.flatMap(w => { if (w.h < 2) return []; const dx = w.x1 - w.x0, dy = w.y1 - w.y0, along = Math.abs(dx) > Math.abs(dy), at = v => along ? (v - w.x0) / dx : (v - w.y0) / dy, o = []; let p = 0; for (const [a, b] of [...w.ops.filter(o => ['arch', 'door', 'opening', 'shower'].includes(o.kind) && !outside(f, w, along, o)).map(o => [at(o.from), at(o.to)].sort((a, b) => a - b)).sort((a, b) => a[0] - b[0]), [1, 1]]) { if (a - p > .001) o.push([w.x0 + dx * p, w.y0 + dy * p, w.x0 + dx * a, w.y0 + dy * a]); p = b; } return o; })), sight.get(f.id));
   function reachOf(f, x, y, far, from = 0, to = 360, step = 3) { const pts = []; for (let a = from; a <= to; a += step) { const t = a * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); let r = far; for (const [x0, y0, x1, y1] of segs(f)) { const ex = x1 - x0, ey = y1 - y0, D = c * ey - s * ex; if (Math.abs(D) < 1e-9) continue; const d = ((x0 - x) * ey - (y0 - y) * ex) / D, u = ((x0 - x) * s - (y0 - y) * c) / D; if (d > .05 && d < r && u >= 0 && u <= 1) r = d; } pts.push([x + c * r, y + s * r]); } return pts; }
   const fan = (cx, cy, pts, h) => { const v = [cx * FT, h, -cy * FT], ix = []; for (const [x, y] of pts) v.push(x * FT, h, -y * FT); for (let k = 1; k < pts.length; k++) ix.push(0, k, k + 1); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); return g; };
   const glowMat = () => new T.ShaderMaterial({ uniforms: { c: { value: new T.Color() }, k: { value: 0 }, o: { value: new T.Vector2() }, r: { value: REACH * FT } }, vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 c;uniform float k,r;uniform vec2 o;varying vec2 p;void main(){float d=clamp(1.-distance(p,o)/r,0.,1.);gl_FragColor=vec4(c*k*d*d*(.35+.65*d),1.);\n#include <colorspace_fragment>\n}', blending: T.AdditiveBlending, transparent: true, depthWrite: false, side: T.DoubleSide });
   const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.25, 'rgba(255,255,255,.55)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
-  const lamps = new Map(), bulbs = Array.from({ length: 6 }, () => { const l = new T.PointLight('#fff', 0, 4.6, 1.6); scene.add(l); return l; });
+  const lamps = new Map(), bulbs = Array.from({ length: 6 }, () => { const l = new T.PointLight('#fff', 0, 3, 1.8); scene.add(l); return l; });
   function setLights(list) {
     const keep = new Set(list.map(l => l.id)); for (const [id, l] of lamps) if (!keep.has(id)) { l.g.removeFromParent(); l.pool.geometry.dispose(); lamps.delete(id); }
     for (const l of list) { const f = byId[l.floor]; if (!f) continue; let o = lamps.get(l.id);
@@ -59,12 +71,22 @@ export async function createScene({ canvas, marks, house, glb, calm }) {
       o.want = l.level; o.color = new T.Color(l.color); o.floor = f; o.pos = l; }
     wake(40);
   }
-  function lampStep() { let moving = false; const lit = []; for (const o of lamps.values()) { const d = o.want - o.now; if (Math.abs(d) > .004) { o.now += d * (calm ? 1 : .14); moving = true; } else o.now = o.want; const dark = .32 + night * .95; o.pool.material.uniforms.k.value = o.now * dark * .75; o.pool.material.uniforms.c.value.copy(o.color); o.pool.visible = o.now > .01; o.halo.visible = o.now > .01; o.halo.material.color.copy(o.color); o.halo.material.opacity = o.now * (.35 + night * .6); o.halo.scale.setScalar(.45 + o.now * .75); if (o.now > .02 && o.floor.on) lit.push(o); }
-    lit.sort((a, b) => b.now - a.now); bulbs.forEach((b, i) => { const o = lit[i]; b.intensity = o && ratio >= 1 ? o.now * night * 3.4 : 0; if (o) { b.color.copy(o.color); b.position.set(o.pos.x * FT, Math.min(o.pos.h, 1.9), -o.pos.y * FT); o.floor.g.localToWorld(b.position); } }); return moving; }
+  function setRooms(list) {
+    for (const f of floors) for (const o of f.lit.values()) o.want = 0;
+    for (const r of list) { const f = byId[r.floor], room = f?.rooms.find(q => q.name === r.name); if (!room) continue; let o = f.lit.get(r.name); if (!o) f.lit.set(r.name, o = { now: 0, parts: room.parts }); o.want = r.level; o.c = new T.Color(r.color).lerp(new T.Color('#fff4e4'), .45).getStyle(); }
+    wake(40);
+  }
+  function roomStep(at) { let moving = false; const px = (x, y) => [(x * FT - lo.x) / wide.x * MAP, (-y * FT - lo.y) / wide.y * MAP];
+    for (const f of floors) { for (const o of f.lit.values()) { const d = o.want - o.now; if (Math.abs(d) > .004) { o.now += d * (calm || at ? 1 : .14); moving = true; } else o.now = o.want; }
+      const key = [...f.lit].map(([n, o]) => n + o.now.toFixed(3) + o.c).join(); f.u.roomInv.value.copy(f.g.matrixWorld).invert(); f.u.roomK.value = f.lit.size ? .06 + night * 1.0 : 0; if (key === f.seen) continue; f.seen = key; const g = f.glow; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, MAP, MAP); g.globalCompositeOperation = 'lighten'; g.lineWidth = 2.2; g.lineJoin = 'round';
+      for (const o of f.lit.values()) { if (o.now < .005) continue; g.globalAlpha = Math.sqrt(o.now); g.fillStyle = g.strokeStyle = o.c; for (const p of o.parts) { g.beginPath(); p.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](...px(x, y))); g.closePath(); g.fill(); g.stroke(); } } g.globalAlpha = 1; f.tex.needsUpdate = true; }
+    return moving; }
+  function lampStep() { let moving = roomStep(); const lit = []; for (const o of lamps.values()) { const d = o.want - o.now; if (Math.abs(d) > .004) { o.now += d * (calm ? 1 : .14); moving = true; } else o.now = o.want; const dark = .32 + night * .95; o.pool.material.uniforms.k.value = o.now * dark * .42; o.pool.material.uniforms.c.value.copy(o.color); o.pool.visible = o.now > .01; o.halo.visible = o.now > .01; o.halo.material.color.copy(o.color); o.halo.material.opacity = o.now * (.35 + night * .6); o.halo.scale.setScalar(.45 + o.now * .75); if (o.now > .02 && o.floor.on) lit.push(o); }
+    lit.sort((a, b) => b.now - a.now); bulbs.forEach((b, i) => { const o = lit[i]; b.intensity = o && ratio >= 1 ? o.now * night * .9 : 0; if (o) { b.color.copy(o.color); b.position.set(o.pos.x * FT, Math.min(o.pos.h, 1.9), -o.pos.y * FT); o.floor.g.localToWorld(b.position); } }); return moving; }
 
   // ---- day and night
   let night = 0, nightWant = 0; const DAY = { s: new T.Color('#fff1dc'), h: new T.Color('#ffffff') }, NIGHT = { s: new T.Color('#8fa9e8'), h: new T.Color('#7f92c4') };
-  function sky_() { sky.color.lerpColors(DAY.h, NIGHT.h, night); sky.intensity = 1.2 - night * .82; sun.color.lerpColors(DAY.s, NIGHT.s, night); sun.intensity = 2.1 - night * 1.62; renderer.toneMappingExposure = 1 + night * .1; }
+  function sky_() { sky.color.lerpColors(DAY.h, NIGHT.h, night); sky.intensity = 1.2 - night * .72; sun.color.lerpColors(DAY.s, NIGHT.s, night); sun.intensity = 2.1 - night * 1.62; renderer.toneMappingExposure = 1 + night * .1; }
   const setNight = k => { nightWant = k; wake(60); };
 
   // ---- people
@@ -132,9 +154,9 @@ export async function createScene({ canvas, marks, house, glb, calm }) {
     for (let i = 0; i < 26; i++) { const d = (near + far) / 2; camera.position.copy(to).addScaledVector(dir, d); camera.lookAt(to); camera.updateMatrixWorld(); if (pts.every(p => { const q = p.clone().project(camera); return Math.abs(q.x) < .95 && Math.abs(q.y) < .93 && q.z < 1; })) far = d; else near = d; }
     const pos = camera.position.clone().copy(to).addScaledVector(dir, far), stand = () => { camera.position.copy(pos); camera.lookAt(to); camera.updateMatrixWorld(); }; controls.enabled = false; stand();
     return { at(x, y, z) { stand(); const q = spot(x, y, z).project(camera); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; },
-      shoot(k, lamp) { night = nightWant = k; for (const [i, o] of lamps) o.now = o.want = i === lamp ? 1 : 0; lampStep(); for (const o of lamps.values()) o.halo.visible = false; sky_(); stand(); sunAt(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); return canvas; } };
+      shoot(k, lamp) { night = nightWant = k; for (const [i, o] of lamps) o.now = o.want = i === lamp ? 1 : 0; roomStep(true); lampStep(); for (const o of lamps.values()) o.halo.visible = false; sky_(); stand(); sunAt(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); return canvas; } };
   }
   size(); lay(); floors.forEach(f => { f.at = f.lift; }); home(false); requestAnimationFrame(tick);
-  return { kind: '3d', floors: floors.map(f => f.id), view, setLights, setPeople, setNight, wash, sheet, pin, unpin, pick, flyTo, reach: (floor, ...a) => reachOf(byId[floor], ...a), size, home, wake, studio,
+  return { kind: '3d', floors: floors.map(f => f.id), view, setLights, setRooms, setPeople, setNight, wash, sheet, pin, unpin, pick, flyTo, reach: (floor, ...a) => reachOf(byId[floor], ...a), size, home, wake, studio,
     show(v) { Object.assign(view, v); lay(); for (const p of pins.values()) p.under = undefined; controls.enableRotate = !view.top; if ('show' in v || 'top' in v) home(); }, turning(on) { controls.autoRotate = on && !view.top; wake(3); }, hideLabels(on) { for (const p of pins.values()) if (p.label) p.off = on; wake(3); }, onFrame: f => hooks.push(f), get turningNow() { return controls.autoRotate; } };
 }

@@ -29,7 +29,7 @@ import time
 import zlib
 from collections import deque
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 import httpx
@@ -772,7 +772,7 @@ class Live:
 
     def overview(self, p: Principal) -> dict:
         s, private = self.core.modules["settings"], p.can("home:locks")
-        return {"rev": self.rev, "places": self.places(), "mode": self.mode, "since": self.mode_since,
+        return {"rev": self.rev, "places": self.places(), "mode": self.mode, "since": self.mode_since, "light": s.get("live.light"),
                 "cameras": self.cameras() if private else [], "history": s.get("live.history"),
                 "radar_address": s.get("live.radar_address"), "attention": self.attention(),
                 **(self.people_out() if private else {"people": [], "modules": [], "connected": False}),
@@ -824,6 +824,10 @@ class CameraIn(BaseModel):
 
 class ModeIn(BaseModel):
     mode: str = Field(max_length=10)
+
+
+class LightIn(BaseModel):
+    light: Literal["sun", "day", "lights"]
 
 
 class PoseIn(BaseModel):
@@ -980,6 +984,14 @@ def put_place(did: str, body: PlaceIn, _: Principal = Depends(require("home:admi
 @router.delete("/places/{did}", status_code=204)
 def delete_place(did: str, _: Principal = Depends(require("home:admin")), lv: Live = Depends(live)):
     lv.unplace(did)
+
+
+@router.post("/light")
+def set_light(body: LightIn, p: Principal = Depends(require("home:control")), lv: Live = Depends(live)):
+    """How the 3D house is lit, here and on the home screen's widget."""
+    lv.core.modules["settings"].set("live.light", body.light, p)
+    lv.core.bus.publish("live.light", {"light": body.light})
+    return {"light": body.light}
 
 
 @router.post("/mode")
@@ -1159,7 +1171,7 @@ async def stream(ws: WebSocket, token: str = ""):
         core.bus.unsubscribe(bus)
         for t in tasks:
             t.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
+        await asyncio.wait(tasks)
 
 
 # ---------------------------------------------------------------------------

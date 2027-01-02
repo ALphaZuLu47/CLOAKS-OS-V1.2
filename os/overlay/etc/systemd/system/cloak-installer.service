@@ -11,4 +11,4 @@ TimeoutStartSec=2h
 # Root is needed to partition the disk and copy the system. It checks the request itself.
 NoNewPrivileges=yes
 PrivateTmp=yes
-ProtectHome=yes
+# Not ProtectHome: it would hide /home and /root here, and the new disk would get the hidden, locked versions

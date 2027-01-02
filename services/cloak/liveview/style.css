@@ -100,3 +100,7 @@ body.placing #view,body.placing #flat{cursor:crosshair}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* the window has no bar of its own (labwc-home/rc.xml), so the way back must show over the full-screen messages too */
 body:has(#cover:not(.gone)) header{z-index:5}body:has(#cover:not(.gone)) header>*:not(#leave){visibility:hidden}
+/* how the house is lit */
+.menu{position:fixed;z-index:6;display:flex;flex-direction:column;gap:3px;padding:6px;background:var(--raised);border-radius:calc(var(--r)*.8);box-shadow:0 18px 50px -12px #000}
+.menu button{display:flex;align-items:center;gap:12px;height:auto;min-height:56px;padding:8px 18px 8px 14px;background:none;text-align:left;justify-content:flex-start}.menu button.on{background:var(--accent);color:var(--on-accent)}
+.menu b,.menu small{display:block}.menu b{font-weight:600}.menu small{font-size:13px;opacity:.72}

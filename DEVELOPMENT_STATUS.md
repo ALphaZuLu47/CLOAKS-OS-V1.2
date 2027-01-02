@@ -92,6 +92,7 @@ Nothing below is described as working unless it was run. "Tested" says where.
 | Matter via the matter.js server | Done, tested against Matter-server message fakes, incl. bridges. Not run with real devices. The Python Matter server was archived June 2026; its matter.js replacement keeps the same WebSocket API |
 | Bluetooth: peripherals (home/bluez.py, BlueZ over D-Bus) and BTHome sensors (bleak) | Tested against a stand-in BlueZ on a real message bus (tests/fake_bluez.py), not yet with a real radio | A speaker that announces itself twice (app beacon and sound side) is shown once and the sound side is paired |
 | Settings › Bluetooth, USB devices, Sound | Sound: choosing and testing outputs run against real PipeWire. USB: tested with a made-up /sys | tests/test_peripherals.py |
+| Live Home lighting: follow the sun, always bright, or lights only; a lit lamp lights its whole room, and the home screen widget follows | Done | Real house file in Chromium (software 3D), with and without lights; look and speed on the hub's own graphics NOT yet confirmed |
 | Live Home widget in 3D | Working in the dev workspace | Stills taken by headless Chromium of a real house file in 10 to 12 s, lamps and people layered in QML |
 | Wi-Fi: Shelly Gen2+, WLED, mDNS discovery | Done, tested with HTTP fakes. Zeroconf discovery not run on a real network |
 | Voice and AI control (control_device, device_status, activate_scene) | Done, tested. Unlocking by voice is refused by design |
@@ -129,7 +130,7 @@ Nothing below is described as working unless it was run. "Tested" says where.
 | Shell Settings › Updates screen | Done; renders against the real backend |
 | GitHub workflows: updates.yml (tests, sign, release) and images.yml (Pi 5 and PC images) | Written, YAML-checked. NOT yet run on GitHub |
 | Disk images: board.sh (systemd-boot on PC, Pi 5 firmware), make-disk.sh (systemd-repart), grow on first boot | Layout tested with a small stand-in system. Full build and boot NOT yet run |
-| PC installer: live USB stick, Settings › Install on this PC, erase confirmation, copies the household and settings, boot menu entry (installer_core.py, cloak-installer.service) | Done; tested with a pretend PC and a real partitioning run onto a disk image. NOT yet run on a real PC |
+| PC installer: live USB stick, Settings › Install on this PC, erase confirmation, copies the household and settings, boot menu entry (installer_core.py, cloak-installer.service) | Done; 0.1.12 and older always failed on a real PC with "the new partitions didn't appear" (lsblk answers with a flat list unless NAME is asked for). Fixed, and run from the real stick image in a virtual PC: installed on a 250 GB NVMe drive in 5.5 minutes, started without the stick, household, PIN and tasks carried over. NOT yet confirmed on a real PC |
 
 
 ## Hardware support (docs/HARDWARE.md)

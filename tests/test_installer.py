@@ -1,5 +1,6 @@
 """Installing CLOAK from the USB stick onto a PC's disk."""
 import json
+import re
 import shutil
 import sqlite3
 import struct
@@ -36,6 +37,7 @@ class FakePC:
             {"name": "sr0", "path": "/dev/sr0", "type": "rom", "size": GB, "model": "DVD", "tran": "sata", "rm": True, "ro": True},
         ]
         self.mounts = {}
+        self.looks, self.slow = 0, 0                 # how often it was asked for the new partitions; asked this often before it has them
 
     def __call__(self, cmd):
         self.calls.append(cmd)
@@ -60,8 +62,15 @@ class FakePC:
             esp = self.tmp / "newesp"
             shutil.copytree(Path(cmd[4].split("=", 1)[1]) / "boot" / "efi", esp)
             return 0, ""
-        if cmd[0] == "lsblk" and "PATH,PARTLABEL,PARTUUID" in cmd:
-            return 0, lsblk_json([self.disks[1]])
+        if cmd[0] == "lsblk" and "--output" in cmd:
+            # As the real lsblk: partitions are nested under their disk only when NAME is asked for. Without it the
+            # list is flat, which once made every install on a real PC fail after the copy.
+            self.looks += 1
+            d = {k: v for k, v in self.disks[1].items() if k != "children" or self.looks > self.slow}
+            kids = d.get("children", [])
+            if "NAME" in cmd[cmd.index("--output") + 1].split(","):
+                return 0, lsblk_json([d])
+            return 0, lsblk_json([{k: v for k, v in d.items() if k != "children"}, *kids])
         if cmd[0] == "mount":
             dev, where = cmd[1], Path(cmd[2])
             src = self.tmp / ("newroot" if dev.endswith("p2") else "newesp")
@@ -122,7 +131,8 @@ def test_install_onto_the_ssd(tmp_path):
     assert (new / "etc/fstab").read_text() == "PARTUUID=root-uuid / ext4 defaults 0 1\nPARTUUID=esp-uuid /boot/efi vfat umask=0077 0 2\n"
     assert (new / "etc/kernel/cmdline").read_text() == "root=PARTUUID=root-uuid rw quiet splash\n"
     assert "options root=PARTUUID=root-uuid rw" in (tmp_path / "newesp/loader/entries/cloak.conf").read_text()
-    assert (new / "etc/machine-id").read_text() == "uninitialized\n" and (new / "etc/cloak/installed").exists()
+    machine = (new / "etc/machine-id").read_text()
+    assert re.fullmatch(r"[0-9a-f]{32}\n", machine) and machine != "0123456789abcdef0123456789abcdef\n" and (new / "etc/cloak/installed").exists()
     assert not (new / "etc/repart.d").exists()
     assert (new / "opt/cloak/current").resolve().name == "0.1.4"                       # updates keep working
     db = sqlite3.connect(new / "var/lib/cloak/cloak.db")
@@ -156,6 +166,29 @@ def test_failed_copy_is_reported(tmp_path):
     r = inst.install("/dev/nvme0n1", 512 * GB)
     assert r["ok"] is False and "Failed to wipe" in r["message"]
     assert json.loads((tmp_path / "st/status.json").read_text())["state"] == "failed"
+
+
+def test_waits_for_slow_partitions_and_says_what_it_saw(tmp_path):
+    for slow, ok in ((4, True), (999, False)):
+        home = tmp_path / str(slow)
+        home.mkdir()
+        pc = FakePC(home)
+        pc.slow = slow
+        make_db(home / "data")
+        inst = ic.Installer(run=pc, state=home / "st", data=home / "data", source=live_system(home), sleep=lambda s: None)
+        r = inst.install("/dev/nvme0n1", 512 * GB)
+        assert r["ok"] is ok, r
+        if not ok:
+            assert "it sees: none" in r["message"] and "Restart the PC" in r["message"]
+
+
+@pytest.mark.parametrize("nested", [True, False])
+def test_reads_both_shapes_of_lsblk(nested):
+    a, b = ({"path": f"/dev/x{i}", "partlabel": f"cloak-{n}-1", "partuuid": n} for i, n in enumerate(("boot", "root")))
+    disk = {"path": "/dev/x", "partlabel": None, "partuuid": None}
+    rows = [{**disk, "children": [a, b]}] if nested else [disk, a, b]
+    inst = ic.Installer(run=lambda cmd: (0, lsblk_json(rows)))
+    assert set(inst.find_partitions("/dev/x", ["cloak-root-1", "cloak-boot-1"])) == {"cloak-root-1", "cloak-boot-1"}
 
 
 def gpt(img: Path):

@@ -28,17 +28,21 @@ WidgetFrame {
         else if (wx && wx.daily.length > 1 && h >= 18) o.push({ t: "Tomorrow, " + Math.round(wx.daily[1].high) + "°", s: "Low of " + Math.round(wx.daily[1].low) + "°", i: "w-" + wx.daily[1].icon, c: Theme.hue(0), go: "cloak.weather" })
         return o
     }
+    readonly property real inner: height - padding * 2
     readonly property int fit: Math.max(1, Math.floor((height - head.height - 60) / 82))
     Column { id: head; width: parent.width; spacing: -4; topPadding: w.height > 300 ? Theme.s3 : 0
         CText { text: (Api.me ? "Hey " + Api.me.name : "Hey") + ","; role: "title"; font.weight: Font.Normal; secondary: true }
         CText { width: parent.width; wrapMode: Text.WordWrap; role: "title"; font.weight: Font.DemiBold; color: Theme.restrained || Theme.mode === "light" ? Theme.textPrimary : Theme.mix(Theme.hue(0), "#FFFFFF", 0.25)
                 text: w.ideas.length ? (Math.min(w.ideas.length, w.fit) <= 1 ? "one thing for you" : Math.min(w.ideas.length, w.fit) + " things for you") : "nothing to worry about" } }
-    Column { anchors.top: head.bottom; anchors.topMargin: Theme.s4; width: parent.width; spacing: Theme.s2
+    Column { id: cards; anchors.top: head.bottom; anchors.topMargin: tight ? Theme.s2 : Theme.s4; width: parent.width; spacing: Theme.s2
+        // a small widget has room for one slim line instead of a card cut in half
+        readonly property real room: w.inner - head.height - Theme.s4
+        readonly property bool tight: room < 70
         Repeater { model: w.ideas.slice(0, w.fit)
-            Rectangle { width: parent.width; height: 74; radius: Theme.radiusTile; color: Theme.mix(Theme.raised, modelData.c, ia.pressed ? 0.45 : 0.3)
-                Column { x: Theme.s4; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 86; spacing: -1
-                    CText { text: modelData.t; font.weight: Font.DemiBold; width: parent.width } CText { text: modelData.s; font.pixelSize: Theme.sizeSmall + 1; width: parent.width; color: Theme.mix(Theme.textSecondary, Theme.textPrimary, 0.4) } }
-                Rectangle { width: 44; height: 44; radius: Theme.buttonShape === "square" ? 4 : 22; color: modelData.c; anchors.right: parent.right; anchors.rightMargin: Theme.s3 + 2; anchors.verticalCenter: parent.verticalCenter
-                    Icon { anchors.centerIn: parent; name: modelData.i; size: 24; on: parent.color } }
+            Rectangle { width: parent.width; height: cards.tight ? 38 : 74; radius: cards.tight ? 12 : Theme.radiusTile; color: Theme.mix(Theme.raised, modelData.c, ia.pressed ? 0.45 : 0.3)
+                Column { x: Theme.s4; anchors.verticalCenter: parent.verticalCenter; width: parent.width - (cards.tight ? 54 : 86); spacing: -1
+                    CText { text: modelData.t + (cards.tight ? " · " + modelData.s : ""); font.weight: Font.DemiBold; width: parent.width; elide: Text.ElideRight } CText { visible: !cards.tight; text: modelData.s; font.pixelSize: Theme.sizeSmall + 1; width: parent.width; color: Theme.mix(Theme.textSecondary, Theme.textPrimary, 0.4) } }
+                Rectangle { width: cards.tight ? 28 : 44; height: width; radius: Theme.buttonShape === "square" ? 4 : width / 2; color: modelData.c; anchors.right: parent.right; anchors.rightMargin: Theme.s3 + 2; anchors.verticalCenter: parent.verticalCenter
+                    Icon { anchors.centerIn: parent; name: modelData.i; size: cards.tight ? 16 : 24; on: parent.color } }
                 MouseArea { id: ia; anchors.fill: parent; enabled: !w.editing; cursorShape: Qt.PointingHandCursor; onClicked: modelData.act ? modelData.act() : w.openApp(modelData.go) } } } }
 }

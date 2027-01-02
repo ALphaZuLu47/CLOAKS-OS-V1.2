@@ -26,7 +26,7 @@ from typing import Any
 from PIL import Image
 
 log = logging.getLogger("cloak.live")
-VERSION = 1                   # change this when the stills should look different
+VERSION = 2                   # change this when the stills should look different
 MAX_UPLOAD = 48 << 20
 MAX_SIDE = 2400
 SETTLE = 8                    # seconds without changes before taking them

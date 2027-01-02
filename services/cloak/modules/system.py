@@ -265,6 +265,7 @@ SETTINGS: dict[str, tuple[Any, Callable, str, Callable | None]] = {
     "developer.ai_changes": (False, _bool, "users:admin", None),
     # Live Home (modules/live.py): the watch, a day of movement for the replay, where the radar is
     "live.mode": ("home", _choice("home", "night", "away"), "home:locks", None),
+    "live.light": ("sun", _choice("sun", "day", "lights"), "home:control", None),     # how the 3D house is lit: by the sun, always as by day, or dark with lit rooms
     "live.history": (True, _bool, "home:admin", None),
     "live.radar_address": ("", _radar_address, "home:admin", None),
 }

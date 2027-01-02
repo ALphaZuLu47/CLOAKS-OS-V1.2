@@ -13,11 +13,12 @@ cloakd checks it and writes a request; cloak-installer.service (root) does the w
  4. points the new copy at its own partitions (unique ids, so the stick and the
     installed CLOAK never mix), gives it a new machine id, and adds "CLOAK OS" to the
     PC's boot menu
- 5. reports progress to /var/lib/cloak/install/status.json; then you remove the stick
-    and restart
+ 5. reports progress to /var/lib/cloak/install/status.json; then you restart
+    and take out the stick once the screen goes dark (CLOAK still runs from it until then)
 
 Status: tested here against disk image files (see tests/test_installer.py).
-NOT YET RUN on a real PC.
+Run from the real USB stick image onto an empty 250 GB NVMe drive in a virtual PC (2027-01-01);
+the PC then started from the drive without the stick. NOT YET CONFIRMED on a real PC.
 """
 from __future__ import annotations
 
@@ -140,6 +141,8 @@ class Installer:
     source: Path = Path("/")                     # the running system, copied to the new disk
     with_esp: bool = True                        # tests on machines without FAT tools turn this off
     register_boot: bool = True
+    patience: int = 30                           # seconds to wait for the new partitions
+    sleep: Callable[[float], None] = time.sleep
 
     def status(self, state: str, **kw) -> None:
         self.state.mkdir(parents=True, exist_ok=True)
@@ -158,13 +161,34 @@ class Installer:
             + "".join(f"ExcludeFiles={x}\n" for x in EXCLUDE))
 
     def _partitions(self, disk: str) -> dict[str, dict]:
+        """The disk's partitions by name. lsblk only nests them under the disk when NAME is among the
+        columns; without it they come in one flat list. Read both, so this can't go wrong again."""
         self.run(["udevadm", "settle"])
-        rc, out = self.run(["lsblk", "--json", "--output", "PATH,PARTLABEL,PARTUUID", disk])
+        rc, out = self.run(["lsblk", "--json", "--output", "NAME,PATH,PARTLABEL,PARTUUID", disk])
+        try:
+            rows = json.loads(out).get("blockdevices", []) if rc == 0 else []
+        except ValueError:
+            rows = []
         found = {}
-        for d in json.loads(out).get("blockdevices", []) if rc == 0 else []:
-            for p in d.get("children") or []:
-                found[p.get("partlabel") or ""] = p
+        while rows:
+            d = rows.pop()
+            rows += d.get("children") or []
+            if d.get("partlabel") and d.get("partuuid") and d.get("path"):
+                found[d["partlabel"]] = d
         return found
+
+    def find_partitions(self, disk: str, want: list[str]) -> dict[str, dict]:
+        """Linux needs a moment to notice new partitions, on some PCs a few seconds: wait, and ask it to look again."""
+        for turn in range(self.patience):
+            found = self._partitions(disk)
+            if all(w in found for w in want):
+                return found
+            if turn % 5 == 1:
+                self.run(["partx", "--update", disk])
+                self.run(["udevadm", "trigger", "--settle", "--subsystem-match=block"])
+            self.sleep(1)
+        seen = ", ".join(sorted(self._partitions(disk))) or "none"
+        raise InstallError(f"Linux doesn't show the new partitions (it sees: {seen}). Restart the PC from the USB stick and try again")
 
     def mount(self, dev: str, where: Path) -> None:
         where.mkdir(parents=True, exist_ok=True)
@@ -188,7 +212,9 @@ class Installer:
         for e in entries.glob("*.conf") if entries.is_dir() else []:
             e.write_text(re.sub(r"root=\S+", f"root=PARTUUID={root_uuid}", e.read_text()))
         shutil.rmtree(mnt / "etc" / "repart.d", ignore_errors=True)     # it already fills the disk
-        (mnt / "etc" / "machine-id").write_text("uninitialized\n")      # a fresh one on first boot
+        # A new one of its own. (Not "uninitialized": that makes the first start ask set-up questions on
+        # a text screen and switch every service on.)
+        (mnt / "etc" / "machine-id").write_text(secrets.token_hex(16) + "\n")
         (mnt / "var" / "lib" / "dbus").mkdir(parents=True, exist_ok=True)
         (mnt / "var" / "lib" / "dbus" / "machine-id").unlink(missing_ok=True)
         (mnt / "etc" / "cloak").mkdir(parents=True, exist_ok=True)
@@ -221,7 +247,7 @@ class Installer:
                 raise InstallError(target["why_not"])
             if target["size"] != confirm_size:
                 raise InstallError("the disk doesn't match the one you confirmed; nothing was changed")
-            ident = secrets.token_hex(3)
+            ident, note = secrets.token_hex(3), {}
             self.status("erasing", disk=disk, model=target["model"], step=1, steps=4)
             with tempfile.TemporaryDirectory(prefix="cloak-install-") as tmp:
                 defs, mnt = Path(tmp) / "repart.d", Path(tmp) / "new"
@@ -231,11 +257,9 @@ class Installer:
                                     f"--copy-source={self.source}", "--no-pager", disk])
                 if rc != 0:
                     raise InstallError("copying CLOAK to the disk failed: " + out.strip()[-300:])
-                parts = self._partitions(disk)
-                root = parts.get(f"cloak-root-{ident}")
-                esp = parts.get(f"cloak-boot-{ident}")
-                if not root or (self.with_esp and not esp):
-                    raise InstallError("the new partitions didn't appear")
+                names = [f"cloak-root-{ident}"] + ([f"cloak-boot-{ident}"] if self.with_esp else [])
+                parts = self.find_partitions(disk, names)
+                root, esp = parts[names[0]], parts.get(f"cloak-boot-{ident}")
                 self.status("finishing", disk=disk, model=target["model"], step=3, steps=4)
                 self.mount(root["path"], mnt)
                 try:
@@ -245,14 +269,14 @@ class Installer:
                     self.personalise(mnt, root["partuuid"], esp["partuuid"] if esp else None)
                     if esp and self.register_boot:
                         self.status("boot", disk=disk, model=target["model"], step=4, steps=4)
-                        rc, out = self.run(["bootctl", f"--esp-path={mnt / 'boot' / 'efi'}", "--no-pager", "install"])
+                        rc, out = self.run(["bootctl", f"--esp-path={mnt / 'boot' / 'efi'}", "--efi-boot-option-description=CLOAK OS", "--no-pager", "install"])
                         if rc != 0:   # the fallback BOOTX64.EFI is already there, so the PC can still boot
-                            self.status("boot", disk=disk, model=target["model"], step=4, steps=4,
-                                        note="couldn't add CLOAK to the boot menu; choose the disk in the PC's boot menu")
+                            note = {"note": "couldn't add CLOAK to the PC's boot menu; if it doesn't start by itself, choose the disk in the PC's boot menu",
+                                    "detail": out.strip()[-300:]}
                     self.run(["sync"])
                 finally:
                     self.unmount(mnt)
-            self.status("done", disk=disk, model=target["model"], message="Installed. Remove the USB stick and restart.")
+            self.status("done", disk=disk, model=target["model"], message="Installed. Restart, and take out the USB stick when the screen goes dark.", **note)
             return {"ok": True}
         except (InstallError, OSError, ValueError) as e:
             self.status("failed", disk=disk, message=str(e))

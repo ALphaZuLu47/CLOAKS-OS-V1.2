@@ -596,7 +596,7 @@ Item {
                     CText { visible: ic2.working; secondary: true; width: parent.width; wrapMode: Text.WordWrap
                             text: "This takes a few minutes. Keep the USB stick in and the PC on." }
                     CText { visible: !!ic2.st && ic2.st.state === "done"; secondary: true; width: parent.width; wrapMode: Text.WordWrap
-                            text: "Remove the USB stick, then restart. The PC starts CLOAK from its own disk from now on." + (ic2.st && ic2.st.note ? " (" + ic2.st.note + ")" : "") }
+                            text: "Tap Restart now. When the screen goes dark, take out the USB stick. From then on the PC starts CLOAK from its own disk." + (ic2.st && ic2.st.note ? " (" + ic2.st.note + ")" : "") }
                     CButton { visible: !!ic2.st && ic2.st.state === "done"; text: "Restart now"; kind: "primary"
                               onClicked: Api.post("/system/install/restart", {}, function(ok, d) { if (!ok) p.message = d.detail }) } } }
             CText { visible: !!ic2.st && ic2.st.state === "failed"; color: Theme.warning; width: parent.width; wrapMode: Text.WordWrap
@@ -607,7 +607,7 @@ Item {
                 ListRow { width: ic2.width; icon: "disk"; clickable: modelData.can_install && Api.can("system:admin")
                           title: modelData.model + " · " + modelData.size_text + " · " + modelData.connection
                           detail: !modelData.can_install ? modelData.why_not
-                                  : modelData.has_windows ? "Has Windows on it now" : modelData.has_data ? "Has files on it now" : "Empty"
+                                  : modelData.has_windows ? "Has Windows on it now" : modelData.has_cloak ? "Has CLOAK on it now" : modelData.has_data ? "Has files on it now" : "Empty"
                           onClicked: { ic2.pick = modelData; confirmSheet.open() } } }
             CText { visible: !!ic2.info && ic2.info.disks.length === 0; secondary: true; text: "No disks found." }
             CText { visible: !Api.can("system:admin"); secondary: true; role: "small"; text: "Only the household's admin can install CLOAK." }

@@ -28,6 +28,7 @@ const I = {
   'user': '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   'home': '<path d="M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5"/>',
   'settings': '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+  'auto': '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>',
   'scene': '<path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/>',
   'zap': '<path d="M13 3L5.5 13.5H12L11 21l7.5-10.5H12z"/>',
   'logo': '<g transform="translate(2.76 1.9) scale(0.03049)"><path fill="currentColor" stroke="none" d="M303 5 C410 55 530 225 598 440 C626 500 566 600 375 653 C450 575 535 495 538 440 C524 300 416 170 303 140 C190 170 82 300 68 440 C71 495 156 575 231 653 C40 600 -20 500 8 440 C76 225 196 55 303 5 Z"/></g>',

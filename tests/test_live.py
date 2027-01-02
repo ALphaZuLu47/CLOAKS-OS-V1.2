@@ -436,6 +436,20 @@ def test_the_window_signs_in_with_a_one_time_code(client, owner, lv, tmp_path, m
     assert launched(tmp_path)[-1] == {"app": "live-home", "hide": True}
 
 
+def test_lighting_is_chosen_once_for_every_screen(client, owner, lv):
+    assert client.get(A).json()["light"] == "sun"
+    tok = client.headers["Authorization"].split()[1]
+    with client.websocket_connect(f"{A}/stream?token={tok}") as ws:
+        assert client.post(f"{A}/light", json={"light": "lights"}).json() == {"light": "lights"}
+        while (seen := ws.receive_json())["topic"] != "live.light":
+            pass
+        assert (seen["topic"], seen["data"]) == ("live.light", {"light": "lights"})            # the other screens follow at once
+    assert client.get(A).json()["light"] == "lights"
+    assert client.post(f"{A}/light", json={"light": "disco"}).status_code == 422
+    kid = as_user(client, "Kid", "child")                             # the look only, so whoever may switch a lamp may choose it
+    assert client.post(f"{A}/light", json={"light": "day"}, headers=kid).status_code == 200 and client.get(A).json()["light"] == "day"
+
+
 def test_live_connection(client, owner, lv):
     lamp = device(client, "lamp", "Floor lamp", ["power"], {"power": False})
     tok = client.headers["Authorization"].split()[1]

@@ -53,7 +53,7 @@ this PC (HARDWARE.md).
    anything you want to keep first.
 3. Switch on *I understand this disk will be erased*, then tap **Erase and install**.
    It takes a few minutes.
-4. When it says *CLOAK is installed*, remove the USB stick and tap **Restart now**.
+4. When it says *CLOAK is installed*, tap **Restart now**, and take out the USB stick when the screen goes dark.
 
 The PC now starts CLOAK from its own disk, with your household, Wi-Fi and settings
 already there. Keep the USB stick: it can install CLOAK again, or on another PC.
@@ -76,5 +76,5 @@ a signed update, and CLOAK installs it and restarts by itself.
 * **Want Windows back**: use Microsoft's *Media Creation Tool* to make a Windows USB
   stick and reinstall Windows.
 
-Status: the installer is tested here against disk images (tests/test_installer.py),
-but hasn't yet been run on a real PC.
+Status: the installer is tested here against disk images (tests/test_installer.py) and, from
+the real USB stick, in a virtual PC with an NVMe drive. It hasn't yet been confirmed on a real PC.

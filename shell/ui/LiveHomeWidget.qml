@@ -29,7 +29,8 @@ WidgetFrame {
         // as big as it goes; in a long low card it may run a little over the top and bottom
         readonly property real fitted: Math.min(width, height * shape)
         readonly property real wide: Math.min(fitted * 1.1, Math.max(width, height * shape))
-        property real dark: 1 - Sky.day
+        // Live Home's lighting choice: by the sun, always bright, or dark with lit rooms
+        property real dark: w.d && w.d.light === "day" ? 0 : w.d && w.d.light === "lights" ? 1 : 1 - Sky.day
         Behavior on dark { NumberAnimation { duration: Theme.reduceMotion ? 0 : 2000 } }
         Item {
             id: stage
