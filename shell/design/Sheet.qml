@@ -5,6 +5,7 @@ Item {
     id: sheet
     property bool opened: false
     property real sheetHeight: parent ? parent.height * 0.72 : 500
+    property real sheetWidth: 960
     default property alias content: body.data
     signal closed()
     anchors.fill: parent
@@ -22,7 +23,7 @@ Item {
     }
     Rectangle {
         id: panel
-        width: Math.min(parent.width - Theme.s6 * 2, 960)
+        width: Math.min(parent.width - Theme.s6 * 2, sheet.sheetWidth)
         height: sheet.sheetHeight
         anchors.horizontalCenter: parent.horizontalCenter
         y: sheet.opened ? parent.height - height : parent.height

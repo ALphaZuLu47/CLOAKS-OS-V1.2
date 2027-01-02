@@ -3,6 +3,7 @@ import QtQuick
 // A tall light slider: fill it up for brighter, tap the bulb for on and off.
 Item {
     id: p
+    readonly property bool sliding: true          // holding a finger here means turning or sliding it, not picking up the widget
     property real value: 0
     property bool on: value > 0
     property color color: Theme.lamp

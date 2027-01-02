@@ -1,13 +1,20 @@
 import QtQuick
 import "../design"
 
-// The card every dashboard widget sits in. In edit mode it shows move, resize and remove controls.
+// The card every dashboard widget sits in. In edit mode it shows the arrows, the size-and-look button and remove;
+// holding it anywhere else picks it up (Home.qml).
 Card {
     id: f
     property string title: ""
     property string note: ""                    // a few words after the title
     property string icon: ""
     property bool editing: false
+    property bool lifted: false                 // being carried by a finger
+    property string look: ""                    // "" its own, "card" plain, "clear" see-through, "tint" coloured; some widgets have more
+    property color own: Theme.hueFor(title || "widget")
+    property alias controls: tools
+    base: look === "clear" ? Theme.fade(Theme.background, Theme.walled ? 0.2 : 0) : look === "tint" ? Theme.mix(Theme.cardColor, own, Theme.mode === "dark" ? 0.3 : 0.24) : Theme.cardColor
+    bare: look === "clear"
     property bool dressed: f.wash !== null      // on a coloured background: white words
     default property alias body: area.data
     property alias action: act.data             // small controls at the right of the title
@@ -40,10 +47,11 @@ Card {
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
     }
     Rectangle { visible: f.editing; anchors.fill: parent; anchors.margins: -f.padding; radius: Theme.radiusCard; z: 9
-                color: Theme.fade(Theme.background, 0.55); border.color: Theme.accent; border.width: 1
+                color: Theme.fade(Theme.background, f.lifted ? 0 : 0.42); border.color: Theme.accent; border.width: f.lifted ? 2 : 1
                 MouseArea { anchors.fill: parent } }
     Row {
-        visible: f.editing
+        id: tools
+        visible: f.editing && !f.lifted
         anchors.centerIn: parent
         spacing: Theme.s1
         z: 10

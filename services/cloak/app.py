@@ -13,7 +13,7 @@ from .common.auth import AuthError
 from .common.config import Config
 from .core import Core
 from .link.hub import Link
-from .modules import apps, assistant, developer, home, identity, installer, live, media, notify, phones, pim, store, system, updates, wallpapers, weather
+from .modules import apps, assistant, developer, home, identity, installer, live, media, notify, peripherals, phones, pim, store, system, updates, wallpapers, weather
 from .version import VERSION
 
 API = "/api/v1"
@@ -72,7 +72,7 @@ def create_app(config: Config, transport: httpx.AsyncBaseTransport | None = None
 
     for r in (identity.router, pim.router, system.router, weather.router, notify.router,
               assistant.router, store.router, apps.router, developer.router, media.router, home.router, phones.router,
-              updates.router, installer.router, live.router, wallpapers.router):
+              updates.router, installer.router, live.router, wallpapers.router, peripherals.router):
         app.include_router(r, prefix=API)
     core.modules["developer"].attach(app)   # installed extension backends under /api/v1/ext/<id>
 

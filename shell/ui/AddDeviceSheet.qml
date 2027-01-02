@@ -90,10 +90,10 @@ Sheet {
                         text: "Put the device in pairing mode (usually hold its power or Bluetooth button until a light flashes), then search. Bluetooth sensors that broadcast readings appear under \"Found nearby\" on their own." }
                 CButton { text: s.busy ? "Searching…" : "Search"; kind: "primary"; busy: s.busy
                     onClicked: { s.busy = true; s.nearby = []
-                        HomeStore.pair("bluetooth", { scan: true, seconds: 10 }, function(ok, d) { s.busy = false; if (ok) s.nearby = d.nearby
+                        HomeStore.pair("bluetooth", { scan: true, seconds: 16 }, function(ok, d) { s.busy = false; if (ok) s.nearby = d.nearby
                             s.message = ok && !d.nearby.length ? "Nothing found. Is it in pairing mode?" : "" }) } }
                 Repeater { model: s.nearby
-                    ListRow { width: col.width; icon: "bluetooth"; title: modelData.name; detail: modelData.address
+                    ListRow { width: col.width; icon: "bluetooth"; title: modelData.name; detail: modelData.sound ? "Speaker or headphones" : modelData.kind === "other" ? "Bluetooth device" : modelData.kind.charAt(0).toUpperCase() + modelData.kind.slice(1)
                         onClicked: { s.message = "Pairing with " + modelData.name + "…"
                             HomeStore.pair("bluetooth", { address: modelData.address }, function(ok, d) { s.message = ok ? "Paired and connected." : d.detail }) } } } }
 

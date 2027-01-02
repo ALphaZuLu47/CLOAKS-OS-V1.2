@@ -12,8 +12,9 @@ import httpx
 import pytest
 
 from conftest import as_user
-from cloak.home.adapters.base import Adapter, AdapterError
-from cloak.home.adapters.bluetooth import BluetoothAdapter, parse_bthome, parse_devices, parse_info
+from cloak.home.adapters.base import Adapter
+from cloak.home.adapters.bluetooth import BluetoothAdapter, parse_bthome
+from cloak.home.bluez import BlueZError
 from cloak.home.adapters.lan import LanAdapter, shelly_caps, wled_body
 from cloak.home.adapters.matter import MatterAdapter, commands_for, map_endpoints, read_state
 from cloak.home.adapters.zigbee import ZigbeeAdapter, map_exposes, state_from_z2m, z2m_command
@@ -357,35 +358,40 @@ def test_bthome_decoding():
     assert parse_bthome(bytes.fromhex("40 02 c4 09 f0 01 02 03 c4 09")) == {"temperature": 25.0}   # stops at unknown
 
 
-class FakeCtl:
+def bt_device(address, name, **kw):
+    return {"path": "/x/" + address, "address": address, "name": name, "kind": "other", "sound": False, "beacon": False, "paired": False,
+            "connected": False, "signal": -60, "battery": None, **kw}
+
+
+class FakeBlueZ:
+    """The same calls as home/bluez.py; tests/test_bluetooth.py checks the real one."""
+
     def __init__(self):
         self.calls = []
-        self.connected = False
+        self.list = [bt_device("11:22:33:44:55:66", "WH-1000XM5", kind="speaker", sound=True, paired=True, battery=80)]
 
-    async def __call__(self, *args, timeout=30):
-        self.calls.append(args)
-        if args[0] == "show":
-            return 0, "Controller AA:BB:CC:DD:EE:FF (public)\n\tPowered: yes\n"
-        if args[:2] == ("devices", "Paired"):
-            return 0, "Device 11:22:33:44:55:66 WH-1000XM5\n"
-        if args[0] == "info":
-            return 0, (f"Device {args[1]} (public)\n\tName: WH-1000XM5\n\tAlias: WH-1000XM5\n\tIcon: audio-headset\n"
-                       f"\tPaired: yes\n\tConnected: {'yes' if self.connected else 'no'}\n\tBattery Percentage: 0x50 (80)\n")
-        if "scan" in args:
-            return 0, "[NEW] Device 77:88:99:AA:BB:CC JBL Flip 6\n[NEW] Device 12:34:56:78:9A:BC 12-34-56-78-9A-BC\n"
-        if args[0] == "--agent":
-            return 0, "Attempting to pair with 77:88:99:AA:BB:CC\nPairing successful\n"
-        if args[0] == "connect":
-            self.connected = True
-            return 0, "Connection successful\n"
-        return 0, ""
+    async def devices(self):
+        return [dict(d) for d in self.list]
+
+    async def search(self, seconds, heard):
+        heard([bt_device("77:88:99:AA:BB:CC", "JBL Flip 6", kind="speaker", sound=True), bt_device("12:34:56:78:9A:BC", "")])
+        return [bt_device("77:88:99:AA:BB:CC", "JBL Flip 6", kind="speaker", sound=True), bt_device("12:34:56:78:9A:BC", "")]
+
+    async def pair(self, address):
+        self.calls.append(("pair", address))
+        if address.startswith("00"):
+            raise BlueZError("It turned the pairing down", "org.bluez.Error.AuthenticationFailed")
+        self.list.append(bt_device(address, "JBL Flip 6", kind="speaker", sound=True, paired=True, connected=True))
+        return self.list[-1]
+
+    async def connect(self, address):
+        self.calls.append(("connect", address))
+        next(d for d in self.list if d["address"] == address)["connected"] = True
 
 
 def test_bluetooth_peripherals_and_sensors(client, home):
-    assert parse_devices("Device 11:22:33:44:55:66 Kitchen speaker\n") == [("11:22:33:44:55:66", "Kitchen speaker")]
-    assert parse_info("Device x\n\tName: A\n\tConnected: yes\n")["Connected"] == "yes"
-    ctl = FakeCtl()
-    bt = BluetoothAdapter(home, runner=ctl)
+    bz = FakeBlueZ()
+    bt = BluetoothAdapter(home, bluez=bz)
     home.add_adapter(bt)
     bt.state = "connected"
     client.portal.call(bt.refresh)
@@ -393,13 +399,19 @@ def test_bluetooth_peripherals_and_sensors(client, home):
     assert hp["kind"] == "speaker" and hp["state"] == {"connected": False, "battery": 80}
 
     r = client.post("/api/v1/home/devices/bluetooth:11:22:33:44:55:66/set", json={"changes": {"connected": True}})
-    assert r.status_code == 200 and ("connect", "11:22:33:44:55:66") in ctl.calls
+    assert r.status_code == 200 and ("connect", "11:22:33:44:55:66") in bz.calls
 
     r = client.post("/api/v1/home/pair/bluetooth", json={"scan": True, "seconds": 5})
-    assert r.json()["nearby"] == [{"address": "77:88:99:AA:BB:CC", "name": "JBL Flip 6"}]   # unnamed one hidden
+    assert [(d["address"], d["name"]) for d in r.json()["nearby"]] == [("77:88:99:AA:BB:CC", "JBL Flip 6")]   # unnamed one hidden
     r = client.post("/api/v1/home/pair/bluetooth", json={"address": "77:88:99:aa:bb:cc"})
-    assert r.json()["status"] == "added"
-    assert ("--agent", "NoInputNoOutput", "pair", "77:88:99:AA:BB:CC") in ctl.calls
+    assert r.json()["status"] == "added" and ("pair", "77:88:99:AA:BB:CC") in bz.calls
+
+    # Settings > Bluetooth shows the same, and says why something failed
+    s = client.get("/api/v1/system/bluetooth").json()
+    assert s["ready"] and [d["name"] for d in s["paired"]] == ["WH-1000XM5", "JBL Flip 6"] and s["nearby"] == []
+    r = client.post("/api/v1/system/bluetooth/pair", json={"address": "00:88:99:aa:bb:cc"})
+    assert r.status_code == 409 and "turned the pairing down" in r.json()["detail"] and "AuthenticationFailed" in r.json()["detail"]
+    assert client.post("/api/v1/system/bluetooth/pair", json={"address": "; rm"}).status_code == 422
 
     # A BTHome sensor nearby is offered, not added: it might be the neighbour's.
     class Dev:

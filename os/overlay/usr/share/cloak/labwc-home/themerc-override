@@ -1,3 +1,12 @@
 # Bigger title bars and buttons for fingers.
 padding.height: 14
 window.button.width: 56
+# Dark like CLOAK, not white
+window.active.title.bg.color: #151517
+window.inactive.title.bg.color: #151517
+window.active.label.text.color: #EDEDEF
+window.inactive.label.text.color: #A1A1A6
+window.active.button.unpressed.image.color: #EDEDEF
+window.inactive.button.unpressed.image.color: #A1A1A6
+window.active.border.color: #151517
+window.inactive.border.color: #151517

@@ -11,6 +11,7 @@ runtime, so the same code runs on Raspberry Pi 5 and x86-64.
 """
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from dataclasses import dataclass, field
@@ -33,13 +34,26 @@ class HalResult:
         return d
 
 
-def _run(args: list[str], timeout: float = 15, input: str | None = None) -> subprocess.CompletedProcess:
-    import os
+def session_env() -> dict:
+    """The environment of the screen's session. cloakd runs as the same Linux user but outside
+    that session, so without this it finds neither PipeWire (sound) nor any media player."""
+    from ..mediawatch import BUS
     env = dict(os.environ)
-    # wpctl finds PipeWire through the service user's runtime directory.
-    env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    run = env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    if "DBUS_SESSION_BUS_ADDRESS" not in env:
+        bus = f"unix:path={run}/bus"
+        try:      # where the session itself says its bus is
+            said = (Path(env.get("CLOAK_SESSION_DIR", "/run/cloak/session")) / "bus").read_text().strip()
+            bus = said if BUS.fullmatch(said) else bus
+        except OSError:
+            pass
+        env["DBUS_SESSION_BUS_ADDRESS"] = bus
+    return env
+
+
+def _run(args: list[str], timeout: float = 15, input: str | None = None) -> subprocess.CompletedProcess:
     try:
-        return subprocess.run(args, capture_output=True, text=True, timeout=timeout, input=input, env=env)
+        return subprocess.run(args, capture_output=True, text=True, timeout=timeout, input=input, env=session_env())
     except subprocess.TimeoutExpired:
         return subprocess.CompletedProcess(args, 124, "", f"{args[0]} timed out")
 
@@ -169,7 +183,6 @@ def wifi_connect(ssid: str, password: str | None) -> HalResult:
     # The password goes to NetworkManager through a 0600 "passwd-file" (documented for
     # `nmcli connection up`), so it never appears in the process list.
     # NOT YET TESTED ON HARDWARE: see DEVELOPMENT_STATUS.md.
-    import os
     import tempfile
 
     name = f"cloak-{ssid}"[:64]

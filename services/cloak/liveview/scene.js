@@ -25,7 +25,7 @@ export async function createScene({ canvas, marks, house, glb, calm }) {
   const floors = house.floors.map((f, i) => { const g = new T.Group(); root.add(g); for (const k of ['base', 'low', 'full']) if (parts[`${f.id}.${k}`]) g.add(parts[`${f.id}.${k}`]); const over = new T.Group(); g.add(over); return { ...f, i, g, over, base: f.height }; });
   const byId = Object.fromEntries(floors.map(f => [f.id, f])), stairs = new T.Group(); root.add(stairs); for (const k of ['stairs', 'stairs.tall']) if (parts[k]) stairs.add(parts[k]);
   { const r = Math.max(span.x, span.y) * 1.5, c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), q = g.createRadialGradient(256, 256, 40, 256, 256, 256); q.addColorStop(0, 'rgba(150,158,172,.26)'); q.addColorStop(.55, 'rgba(120,128,142,.10)'); q.addColorStop(1, 'rgba(120,128,142,0)'); g.fillStyle = q; g.fillRect(0, 0, 512, 512); g.strokeStyle = 'rgba(200,206,216,.10)'; g.lineWidth = 1; for (const k of [110, 170, 230]) { g.beginPath(); g.arc(256, 256, k, 0, 7); g.stroke(); }
-    const m = new T.Mesh(new T.CircleGeometry(r, 64), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = -.22; m.renderOrder = -2; scene.add(m);
+    const m = new T.Mesh(new T.CircleGeometry(r, 64), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = -.22; m.renderOrder = -2; m.name = 'ground'; scene.add(m);
     const s = new T.Mesh(new T.CircleGeometry(r, 48), new T.ShadowMaterial({ opacity: .38 })); s.rotation.x = -Math.PI / 2; s.position.y = -.21; s.receiveShadow = true; s.renderOrder = -1; scene.add(s); }
 
   // ---- drawing only when something changed
@@ -109,6 +109,7 @@ export async function createScene({ canvas, marks, house, glb, calm }) {
 
   // ---- size and quality
   function size(p) { if (p) pad = p; W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; const best = Math.min(devicePixelRatio || 1, 2); if (!ratio) ratio = best; renderer.setPixelRatio(Math.min(ratio, best)); renderer.setSize(W, H, false); camera.aspect = W / H; camera.setViewOffset(W, H, (pad.r - pad.l) / 2, (pad.b - pad.t) / 2, W, H); wake(4); }
+  function sunAt() { const r = radius() + 1, hi = floors.reduce((a, f) => f.on ? f.base + f.at : a, 0); sun.position.set(-9, 20 + hi, 9); sun.target.position.set(0, hi / 2, 0); Object.assign(sun.shadow.camera, { left: -r - 2, right: r + 2, top: r + 3 + hi / 2, bottom: -r - 2 - hi / 2, near: 1, far: 60 }); sun.shadow.camera.updateProjectionMatrix(); }
   let last = 0, sum = 0, count = 0; const hooks = [];
   function tick(now) { requestAnimationFrame(tick); const dt = now - last; last = now;
     let busy = false; if (trip) { trip.k = Math.min(1, trip.k + Math.min(dt, 60) / 750); const e = 1 - (1 - trip.k) ** 3; camera.position.lerpVectors(trip.p0, trip.p1, e); controls.target.lerpVectors(trip.t0, trip.t1, e); if (trip.k >= 1) trip = null; busy = true; }
@@ -118,11 +119,22 @@ export async function createScene({ canvas, marks, house, glb, calm }) {
     if (peopleStep(now)) busy = true; if (lampStep()) busy = true;
     for (const l of washes.values()) for (const m of l) if (m.userData.pulse) { m.material.opacity = m.userData.alpha * (calm ? 1 : .55 + .45 * Math.sin(now / 1000 * m.userData.pulse)); busy = true; }
     if (busy) wake(1); if (dirty <= 0) return; dirty--;
-    sky_(); if (shadow) { const r = radius() + 1, hi = floors.reduce((a, f) => f.on ? f.base + f.at : a, 0); sun.position.set(-9, 20 + hi, 9); sun.target.position.set(0, hi / 2, 0); Object.assign(sun.shadow.camera, { left: -r - 2, right: r + 2, top: r + 3 + hi / 2, bottom: -r - 2 - hi / 2, near: 1, far: 60 }); sun.shadow.camera.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true; shadow = false; }
+    sky_(); if (shadow) { sunAt(); renderer.shadowMap.needsUpdate = true; shadow = false; }
     renderer.render(scene, camera); place(now); for (const h of hooks) h(now);
     // too slow for this graphics chip: draw fewer dots rather than stutter
     if (dt < 400) { sum += dt; if (++count >= 40) { const ms = sum / count; if (ms > 45 && ratio > .7) { ratio = Math.max(.7, ratio * .8); size(); } else if (ms > 60 && ratio <= .7 && !slow) { slow = 1; renderer.shadowMap.enabled = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } sum = count = 0; } } }
+
+  // ---- stills of one floor from where the view usually starts (picture.js)
+  function studio(id, w, h) {
+    view.show = id; view.full = view.top = false; lay(); ratio = 1; renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.clearViewOffset(); camera.aspect = w / h; camera.updateProjectionMatrix(); scene.getObjectByName('ground').visible = false;
+    floors.forEach(f => { f.at = f.lift; f.g.position.y = f.base + f.at; }); scene.updateMatrixWorld(true);
+    const f = byId[id], spot = (x, y, z) => f.g.localToWorld(new T.Vector3(x * FT, z, -y * FT)), pts = f.outline.flatMap(([x, y]) => [spot(x, y, 0), spot(x, y, 1.4)]), to = new T.Box3().setFromPoints(pts).getCenter(new T.Vector3()), dir = new T.Vector3(.34, .95, .95).normalize(); let near = 2, far = 200;
+    for (let i = 0; i < 26; i++) { const d = (near + far) / 2; camera.position.copy(to).addScaledVector(dir, d); camera.lookAt(to); camera.updateMatrixWorld(); if (pts.every(p => { const q = p.clone().project(camera); return Math.abs(q.x) < .95 && Math.abs(q.y) < .93 && q.z < 1; })) far = d; else near = d; }
+    const pos = camera.position.clone().copy(to).addScaledVector(dir, far), stand = () => { camera.position.copy(pos); camera.lookAt(to); camera.updateMatrixWorld(); }; controls.enabled = false; stand();
+    return { at(x, y, z) { stand(); const q = spot(x, y, z).project(camera); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; },
+      shoot(k, lamp) { night = nightWant = k; for (const [i, o] of lamps) o.now = o.want = i === lamp ? 1 : 0; lampStep(); for (const o of lamps.values()) o.halo.visible = false; sky_(); stand(); sunAt(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); return canvas; } };
+  }
   size(); lay(); floors.forEach(f => { f.at = f.lift; }); home(false); requestAnimationFrame(tick);
-  return { kind: '3d', floors: floors.map(f => f.id), view, setLights, setPeople, setNight, wash, sheet, pin, unpin, pick, flyTo, reach: (floor, ...a) => reachOf(byId[floor], ...a), size, home, wake,
+  return { kind: '3d', floors: floors.map(f => f.id), view, setLights, setPeople, setNight, wash, sheet, pin, unpin, pick, flyTo, reach: (floor, ...a) => reachOf(byId[floor], ...a), size, home, wake, studio,
     show(v) { Object.assign(view, v); lay(); for (const p of pins.values()) p.under = undefined; controls.enableRotate = !view.top; if ('show' in v || 'top' in v) home(); }, turning(on) { controls.autoRotate = on && !view.top; wake(3); }, hideLabels(on) { for (const p of pins.values()) if (p.label) p.off = on; wake(3); }, onFrame: f => hooks.push(f), get turningNow() { return controls.autoRotate; } };
 }

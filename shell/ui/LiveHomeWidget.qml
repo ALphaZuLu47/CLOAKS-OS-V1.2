@@ -2,7 +2,9 @@ import QtQuick
 import "../design"
 import "../client"
 
-// The house right now: a live little floor plan, who is where, and Home, Night or Away.
+// The house right now. First choice: the downstairs in 3D, live, and nothing else on it: lamps glow as they are
+// switched and people walk about. It's a stack of stills (House.picture), so nothing 3D runs here. Until there are
+// stills, or if "Floor plan" is chosen: a little live floor plan, what's on, and Home, Night or Away.
 WidgetFrame {
     id: w
     readonly property var d: House.now
@@ -10,12 +12,69 @@ WidgetFrame {
     readonly property int moving: d ? d.people.filter(function(p) { return !p.quiet }).length : 0
     readonly property bool roomy: height > 190
     signal openApp(string id)
-    title: "Live Home"
+    readonly property bool solid: look !== "plan" && !!House.picture
+    title: solid ? "" : "Live Home"
+    padding: solid ? 4 : Theme.s4 + 2
+    border.color: danger ? Theme.critical : Theme.borderColor
+    border.width: danger ? 3 : Theme.borderWidth
+    readonly property bool danger: need.length > 0 && need[0].level === "danger"
     note: !d ? "" : !d.connected ? "" : moving === 0 ? "Nobody moving" : moving === 1 ? "1 person moving" : moving + " people moving"
     Component.onCompleted: House.watchers += 1
     Component.onDestruction: House.watchers -= 1
+    Item {
+        id: scene
+        visible: w.solid; clip: true; anchors.fill: parent
+        readonly property var p: House.picture
+        readonly property real shape: p ? p.aspect : 1.4
+        // as big as it goes; in a long low card it may run a little over the top and bottom
+        readonly property real fitted: Math.min(width, height * shape)
+        readonly property real wide: Math.min(fitted * 1.1, Math.max(width, height * shape))
+        property real dark: 1 - Sky.day
+        Behavior on dark { NumberAnimation { duration: Theme.reduceMotion ? 0 : 2000 } }
+        Item {
+            id: stage
+            width: scene.wide; height: width / scene.shape; anchors.centerIn: parent
+            component Still: Image { anchors.fill: parent; asynchronous: true; smooth: true; mipmap: true; fillMode: Image.Stretch }
+            Still { source: w.solid ? House.still("day") : ""; opacity: scene.dark < 0.97 ? 1 : 0; retainWhileLoading: true }
+            Still { source: w.solid ? House.still("night") : ""; opacity: scene.dark; retainWhileLoading: true }
+            Repeater {
+                model: w.solid && scene.p ? HomeStore.kind("light").filter(function(d) { return scene.p.lamps[d.id] !== undefined }).map(function(d) { return d.id }) : []
+                Still {
+                    readonly property var d: HomeStore.find(modelData)
+                    readonly property bool on: !!d && HomeStore.lit().some(function(l) { return l.id === modelData })
+                    property string c: "ffc774"
+                    function tint() { if (on) c = String(HomeStore.lampColor(d)).slice(-6) }
+                    onOnChanged: tint(); onDChanged: tint(); Component.onCompleted: tint()
+                    source: w.solid && (on || opacity > 0) ? House.still("lamp" + scene.p.lamps[modelData], c) : ""
+                    opacity: !on ? 0 : (0.3 + 0.7 * (d.state.brightness === undefined ? 100 : d.state.brightness) / 100) * (0.35 + 0.65 * scene.dark)
+                    Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 450 } }
+                    visible: opacity > 0
+                }
+            }
+            Repeater {
+                model: w.solid && w.d ? w.d.people.filter(function(q) { return q.floor === scene.p.floor }).map(function(q) { return q.id }) : []
+                Item {
+                    id: who
+                    readonly property var q: (w.d ? w.d.people.filter(function(x) { return x.id === modelData })[0] : null) || was
+                    property var was: null
+                    onQChanged: if (q) was = q
+                    readonly property point foot: q ? House.spot(q.x, q.y) : Qt.point(0, 0)
+                    readonly property point crown: q ? House.spot(q.x, q.y, "head") : Qt.point(0, 0)
+                    property real fx: foot.x * stage.width; property real fy: foot.y * stage.height
+                    readonly property real tall: Math.max(10, (foot.y - crown.y) * stage.height)
+                    Behavior on fx { enabled: !Theme.reduceMotion; NumberAnimation { duration: 950 } }
+                    Behavior on fy { enabled: !Theme.reduceMotion; NumberAnimation { duration: 950 } }
+                    x: fx; y: fy; opacity: q && q.quiet ? 0.4 : 1
+                    Rectangle { id: ring; anchors.centerIn: parent; width: who.tall * 0.8; height: width * 0.55; radius: height / 2; color: "#406AA5FF"; border.color: "#8DBBFF"; border.width: 1.5 }
+                    Rectangle { width: who.tall * 0.34; height: who.tall * 0.74; radius: width / 2; x: -width / 2; y: -height; color: "#5C9BFF" }
+                    Rectangle { width: who.tall * 0.3; height: width; radius: width / 2; x: -width / 2; y: -who.tall - height * 0.1; color: "#8DBBFF" }
+                }
+            }
+        }
+    }
     Column {
         id: facts
+        visible: !w.solid
         width: map.visible && w.width > 480 ? parent.width * 0.4 : map.visible && !w.roomy ? parent.width * 0.5 : parent.width; spacing: Theme.s1
         y: map.visible && w.height > 300 && w.width <= 480 ? map.height + Theme.s2 : 0
         Row { spacing: Theme.s2; width: parent.width
@@ -28,7 +87,7 @@ WidgetFrame {
     }
     Canvas {
         id: map
-        visible: !!House.plan && (w.width > 480 || w.height > 300 || w.height < 170)
+        visible: !w.solid && !!House.plan && (w.width > 480 || w.height > 300 || w.height < 170)
         anchors.right: parent.right
         width: w.width > 480 ? parent.width * 0.56 : w.height < 170 ? parent.width * 0.46 : parent.width
         height: w.height > 300 && w.width <= 480 ? parent.height - facts.height - Theme.s2 : parent.height

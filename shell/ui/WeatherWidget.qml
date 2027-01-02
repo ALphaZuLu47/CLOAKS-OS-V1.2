@@ -9,7 +9,10 @@ WidgetFrame {
     readonly property var wx: Sky.now
     readonly property bool tall: height > 300
     readonly property bool big: width > 480
-    wash: Theme.restrained || Theme.hardShadow ? null : Sky.colors
+    // white words need a sky that isn't too pale (an overcast noon is)
+    function deep(c) { c = Qt.color(c); for (var i = 0; i < 14 && Theme.luminance(c) > 0.2; i++) c = Theme.mix(c, "#0E1420", 0.12); return c }
+    wash: look !== "" || Theme.restrained || Theme.hardShadow ? null : [deep(Sky.colors[0]), deep(Sky.colors[1])]
+    own: Theme.hue(0)
     readonly property color ink: dressed ? "#FFFFFF" : Theme.textPrimary
     readonly property color soft: dressed ? "#DDFFFFFF" : Theme.textSecondary
     Column {

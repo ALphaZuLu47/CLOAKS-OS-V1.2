@@ -9,7 +9,8 @@ Spotify (or asks the assistant to open it), cloakd drops a request into
   CLOAK's own browser profile.
 
 It also sets the screen's resolution and size (cloak/display.py) and carries what was
-copied from one mode to the other (cloak/clipboard.py). It ends with its display session.
+copied from one mode to the other (cloak/clipboard.py), and passes on what only the session can see
+about music and video (cloak/mediawatch.py). It ends with its display session.
 
 It accepts only the apps cloakd knows about and only https:// URLs (plus Home Assistant on this device), so a stray file
 in the queue can't launch arbitrary programs.
@@ -21,6 +22,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -32,13 +34,17 @@ from cloak.browser_profile import Profile
 from cloak.chrome import compositor_alive, profile_dir
 from cloak.clipboard import Clipboard
 from cloak.display import DisplayAgent
+from cloak.mediawatch import MediaWatch
 from cloak.osk import OnScreenKeyboard
 
 # Home Assistant is the one app served by this device itself, so it's the one http:// address allowed
 LOCAL_URLS = {"home-assistant": "http://127.0.0.1:8123/"}
 # Live Home (modules/live.py) is CLOAK's own page. Its address carries a one-time code that signs the window in.
 LIVE_HOME = "live-home"
+LIVE_PICTURE = "live-picture"
 LIVE_URL = re.compile(r"http://127\.0\.0\.1:\d{2,5}/live/(#t=[\w-]{20,80})?")
+# The same page, opened out of sight to take the home screen's picture of the house (home/picture.py)
+PICTURE_URL = re.compile(r"http://127\.0\.0\.1:\d{2,5}/live/\?picture=[\w-]{20,80}#t=[\w-]{20,80}")
 ALLOWED = {"spotify", "apple-music", "youtube", "chrome", LIVE_HOME, *LOCAL_URLS}
 DRM_APPS = {"spotify", "apple-music"}
 RUNNER = "/usr/lib/cloak/cloak-chrome"       # starts the browser, see cloak/chrome.py
@@ -79,8 +85,53 @@ def focus(app_id: str) -> bool:
     return toplevel("focus", app_id)
 
 
+def picture_command(url: str, profile: Path, which=shutil.which) -> list[str] | None:
+    """A browser without a window. It draws with the processor, so it can't upset the screen's graphics."""
+    browser = browser_for("chrome", which)
+    if not browser or not PICTURE_URL.fullmatch(url):
+        return None
+    return ["nice", "-n", "15", browser, "--headless=new", f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check",
+            "--disable-extensions", "--disable-sync", "--disable-background-networking", "--mute-audio", "--password-store=basic",
+            "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--window-size=1500,1050", url]
+
+
+taking = threading.Lock()
+
+
+def take_picture(url: str, sdir: Path, patience: float = 110) -> str:
+    """Runs until cloakd has the pictures (it then writes picture.done), then closes the browser."""
+    if not taking.acquire(blocking=False):
+        return "busy"
+    profile = Path(os.environ.get("XDG_RUNTIME_DIR") or sdir) / "cloak-picture"
+    try:
+        shutil.rmtree(profile, ignore_errors=True)
+        cmd, done, began = picture_command(url, profile), sdir / "picture.done", time.monotonic()
+        if not cmd:
+            return "refused"
+        done.unlink(missing_ok=True)
+        p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        while not done.exists() and p.poll() is None and time.monotonic() - began < patience:
+            time.sleep(0.5)
+        took = f"taken in {time.monotonic() - began:.0f} s" if done.exists() else "not taken"
+        try:
+            os.killpg(p.pid, signal.SIGTERM)
+            p.wait(5)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        return took
+    finally:
+        shutil.rmtree(profile, ignore_errors=True)
+        taking.release()
+
+
 def handle(req: dict) -> str:
     app, url = str(req.get("app", "")), str(req.get("url", ""))
+    if app == LIVE_PICTURE:
+        sdir = Path(os.environ.get("CLOAK_SESSION_DIR", "/run/cloak/session"))
+        threading.Thread(target=lambda: print(f"cloak-session-agent: picture of the house {take_picture(url, sdir)}", file=sys.stderr), daemon=True).start()
+        return "started"
     if app == LIVE_HOME and req.get("hide") is True:
         return "hidden" if toplevel("minimize", app_id_for("http://127.0.0.1/live/")) else "not open"
     if req.get("fresh") is True:            # someone else signed in, or the window's sign-in ended: start over
@@ -134,6 +185,7 @@ def main() -> None:
     screens = DisplayAgent(sdir, run_cmd)   # resolution and size, see cloak/display.py
     clip = Clipboard(sdir)
     osk = OnScreenKeyboard(sdir, run_cmd)
+    watch = MediaWatch(sdir, run_cmd)       # what's playing, see cloak/mediawatch.py
     if browser_for("chrome"):               # so that it's ready by the time someone opens Chrome
         threading.Thread(target=Profile(profile_dir()).prepare, daemon=True).start()
     last = 0.0
@@ -159,6 +211,7 @@ def main() -> None:
                 clip.tick()
                 share_chrome(Path.home())
                 osk.tick()
+                watch.tick()
             except Exception as e:  # noqa: BLE001
                 print(f"cloak-session-agent: {e}", file=sys.stderr)
         time.sleep(0.25)

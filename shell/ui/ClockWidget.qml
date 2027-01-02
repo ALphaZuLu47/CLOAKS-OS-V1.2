@@ -17,7 +17,23 @@ WidgetFrame {
         var h = now.getHours(), part = h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"
         return Api.me ? part + ", " + Api.me.name : part
     }
+    readonly property bool face: look === "analog"
+    Item { visible: w.face; id: dial; height: parent.height; width: height; readonly property bool alone: w.width < w.height * 1.7 || w.wide; x: alone && !w.wide ? (parent.width - width) / 2 : 0
+        Rectangle { anchors.fill: parent; radius: width / 2; color: Theme.tile }
+        Repeater { model: 12
+            Item { anchors.fill: parent; rotation: index * 30
+                Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.05; width: index % 3 ? 2 : 4; height: parent.height * (index % 3 ? 0.05 : 0.08); radius: 1; color: index % 3 ? Theme.textMuted : Theme.textPrimary } } }
+        component Hand: Item { property real turn; property real long; property real thick; property color c: Theme.textPrimary; anchors.fill: parent; rotation: turn
+            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: parent.thick; radius: width / 2; color: parent.c; height: parent.height * parent.long; y: parent.height / 2 - height + width } }
+        Hand { turn: (w.now.getHours() % 12 + w.now.getMinutes() / 60) * 30; long: 0.27; thick: Math.max(5, dial.width * 0.035) }
+        Hand { turn: (w.now.getMinutes() + w.now.getSeconds() / 60) * 6; long: 0.39; thick: Math.max(4, dial.width * 0.025) }
+        Hand { turn: w.now.getSeconds() * 6; long: 0.42; thick: 2; c: Theme.restrained ? Theme.accent : Theme.hue(3) }
+        Rectangle { anchors.centerIn: parent; width: Math.max(8, dial.width * 0.06); height: width; radius: width / 2; color: Theme.restrained ? Theme.accent : Theme.hue(3) } }
+    Column { visible: w.face && !dial.alone; x: dial.width + Theme.s4; width: parent.width - x; anchors.verticalCenter: parent.verticalCenter
+        CText { text: Qt.formatDate(w.now, "dddd"); role: "heading"; width: parent.width }
+        CText { text: Qt.formatDate(w.now, "MMMM d"); secondary: true; width: parent.width } }
     Column {
+        visible: !w.face
         anchors.verticalCenter: parent.verticalCenter
         width: w.wide ? undefined : parent.width
         spacing: -4

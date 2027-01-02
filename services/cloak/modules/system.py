@@ -86,7 +86,29 @@ def _layout(v: Any, extra: frozenset = frozenset(), sizes: str = "smlw") -> list
 
 def _tiles(v: Any) -> list | None:
     """The newer home screen's arrangement: more widgets, and tall (t) and large (x) sizes. None: the ready-made one."""
-    return None if v is None else _layout(v, frozenset({"foryou", "lights", "climate", "cameras"}), "smtlxw")
+    if v is None:
+        return None
+    out = _layout(v, frozenset({"foryou", "lights", "climate", "cameras"}), "smtlxw")
+    for w, given in zip(out, v, strict=True):
+        look = given.get("look") or ""
+        if look and look not in LOOKS:
+            raise ValueError(f"a widget's look must be one of {', '.join(LOOKS)}")
+        if look:
+            w["look"] = look
+    return out
+
+
+# How a widget can look besides its own way (shell/ui/Home.qml says which ones each widget has)
+LOOKS = ("card", "clear", "tint", "analog", "plan")
+
+
+def _tiles_previous(v: Any) -> dict | None:
+    """The arrangement before the last changes, for "Revert to previous". {"tiles": None} is the ready-made one."""
+    if v is None:
+        return None
+    if not isinstance(v, dict) or set(v) != {"tiles"}:
+        raise ValueError("must hold an arrangement")
+    return {"tiles": _tiles(v["tiles"])}
 
 
 def _timezone(v: Any) -> str:
@@ -216,6 +238,7 @@ SETTINGS: dict[str, tuple[Any, Callable, str, Callable | None]] = {
     "weather.location": (None, _location, "system:basic", None),
     "dashboard.layout": (DEFAULT_LAYOUT, _layout, "system:basic", None),      # the original look's home screen
     "dashboard.tiles": (None, _tiles, "system:basic", None),                  # the newer look's
+    "dashboard.tiles_previous": (None, _tiles_previous, "system:basic", None),   # before the last changes
     "dashboard.nav": ("dock", _choice("dock", "side"), "system:basic", None),
     "appearance.interface": ("new", _choice("new", "original"), "system:basic", None),
     "appearance.reduce_motion": (False, _bool, "system:basic", None),

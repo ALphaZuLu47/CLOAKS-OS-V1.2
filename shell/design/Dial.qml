@@ -3,6 +3,7 @@ import QtQuick
 // A thermostat ring: drag round it to set a value. `moved` while turning, `released` at the end.
 Item {
     id: d
+    readonly property bool sliding: true          // holding a finger here means turning or sliding it, not picking up the widget
     property real from: 0
     property real to: 100
     property real step: 1

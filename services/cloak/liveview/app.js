@@ -14,6 +14,7 @@ const join = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and 
 const S = { devices: [], rooms: [], scenes: [], places: {}, cameras: [], people: [], attention: [], events: [], tracks: [], mode: 'home', me: { scopes: [] }, weather: null, connected: false, tab: 'now', sel: null, replay: null, online: true };
 const L = { people: true, devices: true, cameras: true, names: true, cover: false, warmth: false, trail: false };
 let api = cloak, house = null, view = null, radar = null, stopStream = null, example = null, placing = null, offset = 0;
+const PICTURE = new URLSearchParams(location.search).get('picture');      // opened out of sight to take the home screen's stills (picture.js)
 const can = s => S.me.scopes.includes(s), now = () => Date.now() / 1000 + offset;
 
 // ---- small words -----------------------------------------------------------------------------------------------
@@ -235,6 +236,7 @@ async function start() {
   try { await cloak.signIn(); await Promise.all([loadLive(), loadHome(), look()]); } catch (e) { if (e.status === 401) return signedOut(); return cover('Can’t reach CLOAK', e.message, btn('main', () => location.reload(), 'Try again')); }
   if (!S.rev) { const adm = can('home:admin'); cover('Add your house', adm ? 'Live Home needs your house file: the one ending in .cloakhouse. Pick it here if it’s on this device, or copy it to the CLOAK-LIVE part of your USB stick and restart.' : 'The owner of this CLOAK needs to add the house file first.', ...(adm ? [btn('main', () => $('file').click(), 'Choose the file')] : [])); cloak.stream((t, d) => { if (t === 'live.house' && d.rev) location.reload(); }, () => { }); return; }
   try { await openHouse(await cloak.blob('/live/house')); } catch (e) { return cover('The house wouldn’t open', e.message, btn('main', () => location.reload(), 'Try again')); }
+  if (PICTURE) { autoPlace(); const floor = [...house.floors].sort((a, b) => a.height - b.height)[0], lamps = S.devices.filter(isLight).map(d => ({ id: d.id, ...placeOf(d) })).filter(l => l.floor === floor.id); return (await import('./picture.js')).take({ view, floor, lamps, send: d => cloak.put('/live/picture?code=' + encodeURIComponent(PICTURE), d) }); }
   await loadHistory().catch(() => { }); loadWeather(); stopStream = cloak.stream(onLive, ok => { if (ok && !S.online) Promise.all([loadLive(), loadHome()]).then(paint, () => { }); S.online = ok; headline(); }); ready();
 }
 function ready() { const t = S.tracksOk; $('time').hidden = !t; document.body.classList.toggle('timed', t); $('clock').firstChild.textContent = clockOf(now()); $('clock').lastChild.textContent = new Date(now() * 1000).toLocaleDateString(undefined, { weekday: 'long' }); modes(); skyAt(now()); resize(); paint(); drawTrack(); requestAnimationFrame(() => $('cover').classList.add('gone')); }

@@ -39,6 +39,7 @@ from pydantic import BaseModel, Field
 from ..common.auth import AuthError, Principal
 from ..core import Core, get_core, is_local_request, require
 from ..home.house import HouseError, read
+from ..home.picture import MAX_UPLOAD, PATIENCE, Picture, PictureError
 from ..home.presence import Presence
 
 log = logging.getLogger("cloak.live")
@@ -162,7 +163,8 @@ class Live:
         self.radar_ip: str | None = None
         self.radar_heard = 0.0
         self.watchers: set[asyncio.Queue] = set()
-        self.tickets: dict[str, tuple[int, set[str], float]] = {}
+        self.picture = Picture(core.config.data_dir / "live" / "picture")
+        self.tickets: dict[str, tuple[int, set[str], float, str]] = {}
         self.commands: dict[str, tuple[str, float]] = {}      # device -> who last changed it, when
         self.alerted: dict[str, float] = {}
         self.mode_since = 0.0
@@ -210,6 +212,7 @@ class Live:
 
     def remove_house(self) -> None:
         self.file.unlink(missing_ok=True)
+        self.picture.forget()
         self.load()
         self.core.bus.publish("live.house", {"rev": ""})
 
@@ -647,17 +650,17 @@ class Live:
     # ------------------------------------------------------------------
     # Opening the window and signing it in
     # ------------------------------------------------------------------
-    def ticket(self, p: Principal) -> str:
+    def ticket(self, p: Principal, label: str = "live", scopes: set[str] | None = None) -> str:
         """A one-time code in the window's address, so the page signs in as whoever opened it."""
         t = secrets.token_urlsafe(24)
-        self.tickets[hashlib.sha256(t.encode()).hexdigest()] = (p.user_id, set(p.scopes), time.time() + TICKET_TTL)
+        self.tickets[hashlib.sha256(t.encode()).hexdigest()] = (p.user_id, set(p.scopes) & (scopes or SESSION_SCOPES), time.time() + TICKET_TTL, label)
         return t
 
     def redeem(self, t: str) -> str:
-        user, scopes, until = self.tickets.pop(hashlib.sha256(t.encode()).hexdigest(), (0, set(), 0))
+        user, scopes, until, label = self.tickets.pop(hashlib.sha256(t.encode()).hexdigest(), (0, set(), 0, ""))
         if until < time.time():
             raise LiveError("Open Live Home again from CLOAK", 401)
-        return self.core.identity.issue_token(user, label="live", scopes=scopes & SESSION_SCOPES, ttl=12 * 3600)
+        return self.core.identity.issue_token(user, label=label, scopes=scopes, ttl=12 * 3600 if label == "live" else PATIENCE)
 
     def ask_session(self, req: dict) -> None:
         q = Path(os.environ.get("CLOAK_SESSION_DIR", "/run/cloak/session")) / "launch"
@@ -669,6 +672,32 @@ class Live:
             tmp.rename(tmp.with_suffix(".json"))
         except OSError as e:
             raise LiveError(f"The display isn't running ({e.strerror})", 503) from e
+
+    def snapshot(self, p: Principal) -> dict:
+        """What the home screen's 3D widget shows, and have new stills taken when the house or its lamps changed."""
+        if not self.rev:
+            return {"ready": False}
+        lights = [d for d in self.core.modules["home"].devices() if d["kind"] == "light"]
+        key, pic = Picture.key(self.rev, lights, self.places()), self.picture
+        browsers = self.core.modules["media"].browsers()
+        if pic.due(key) and (browsers["chrome"] or browsers["chromium"]):
+            url = (f"http://127.0.0.1:{self.core.config.port}/live/?picture={pic.begin(key)}"
+                   f"#t={self.ticket(p, 'picture', {'home:read', 'system:read', 'weather:read'})}")
+            try:
+                self.ask_session({"app": "live-picture", "url": url})
+            except LiveError as e:
+                log.info("no picture of the house: %s", e)
+        m = pic.meta
+        return {"ready": bool(m), "current": m.get("key") == key, **m} if m else {"ready": False}
+
+    def take_picture(self, code: str, body: dict) -> None:
+        self.picture.save(code, body)
+        try:                                              # the session agent closes that browser
+            (Path(os.environ.get("CLOAK_SESSION_DIR", "/run/cloak/session")) / "picture.done").write_text(str(time.time()))
+        except OSError:
+            pass
+        self.core.storage.execute("DELETE FROM tokens WHERE label='picture'")
+        self.core.bus.publish("live.picture", {"key": self.picture.meta["key"]})
 
     def open(self, p: Principal) -> dict:
         if not (self.core.modules["media"].browsers()["chrome"] or self.core.modules["media"].browsers()["chromium"]):
@@ -874,6 +903,46 @@ def get_plan(_: Principal = Depends(require("home:read")), lv: Live = Depends(li
                                        "walls": [[w["x0"], w["y0"], w["x1"], w["y1"]] for w in f["walls"]],
                                        "rooms": [{"name": r["name"], "label": r["label"], "parts": r["parts"]} for r in f["rooms"]]}
                                       for f in lv.house["floors"]]}
+
+
+@router.get("/picture")
+def get_picture(p: Principal = Depends(require("home:read")), lv: Live = Depends(live)):
+    return lv.snapshot(p)
+
+
+@router.put("/picture", status_code=204)
+async def put_picture(request: Request, code: str = "", _: Principal = Depends(require("home:read")), lv: Live = Depends(live)):
+    data = b""
+    async for part in request.stream():
+        data += part
+        if len(data) > MAX_UPLOAD:
+            raise HTTPException(413, "Too big")
+    try:
+        body = json.loads(data)
+        if not isinstance(body, dict):
+            raise ValueError("not an object")
+        await asyncio.to_thread(lv.take_picture, code, body)
+    except (PictureError, ValueError, TypeError) as e:
+        raise HTTPException(400, str(e)) from None
+
+
+@router.get("/picture/{name}")
+def picture_part(name: str, request: Request, token: str = "", c: str = "", lv: Live = Depends(live)):
+    """One of the stills. The home screen's Image element can't send headers, so the token may come in the query."""
+    from ..common.auth import AuthError
+    try:
+        p = lv.core.identity.resolve(token or request.headers.get("authorization", "").removeprefix("Bearer ").strip())
+    except AuthError as e:
+        raise HTTPException(401, "Not signed in") from e
+    if not p.can("home:read"):
+        raise HTTPException(403, "Not allowed")
+    if not re.fullmatch(r"day|night|lamp\d{1,2}", name) or not re.fullmatch(r"([0-9a-fA-F]{6})?", c):
+        raise HTTPException(404, "No such picture")
+    try:
+        data = lv.picture.read(name, c.lower())
+    except LookupError as e:
+        raise HTTPException(404, str(e)) from None
+    return Response(data, media_type="image/png", headers={"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"})
 
 
 @router.put("/house")

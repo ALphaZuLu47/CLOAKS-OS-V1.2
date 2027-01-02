@@ -98,3 +98,5 @@ body.placing #view,body.placing #flat{cursor:crosshair}
  #floors,.folded #floors{left:10px;top:172px;bottom:auto!important;transform:none;flex-direction:column}#floors button span,#floors button:not([data-f]) span{display:none}#floors [data-f] svg{display:block}#floors button,#floors [data-f]{width:44px;padding:0;justify-content:center}#layers{left:auto;right:10px;top:172px;transform:none}#layers button span{display:none}
  #time{display:none!important}#sheet,.folded #sheet{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:62vh;z-index:3}#example{top:auto;bottom:calc(46vh + 60px);white-space:normal;left:10px;right:70px;transform:none;font-size:13px}.folded #example{bottom:70px}#note{bottom:48vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* the window has no bar of its own (labwc-home/rc.xml), so the way back must show over the full-screen messages too */
+body:has(#cover:not(.gone)) header{z-index:5}body:has(#cover:not(.gone)) header>*:not(#leave){visibility:hidden}

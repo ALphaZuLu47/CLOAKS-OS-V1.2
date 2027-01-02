@@ -9,7 +9,7 @@ cloakd talks to it locally:
 | Matter (Wi-Fi, Ethernet, Thread) | OHF matter.js server, ws://127.0.0.1:5580 | none (Thread needs a border router) | 11-digit setup code |
 | Zigbee | Zigbee2MQTT + Mosquitto (localhost only) | USB Zigbee adapter | "Start listening", then reset the device |
 | Z-Wave | Z-Wave JS Server, ws://127.0.0.1:3000 | USB Z-Wave stick | "Start listening", press its button; S2 asks for 5 digits |
-| Bluetooth | BlueZ (bluetoothctl) + passive BTHome listening | Pi 5 built-in | Search and pair; BTHome sensors are offered automatically |
+| Bluetooth | BlueZ (over D-Bus) + passive BTHome listening | Pi 5 built-in | Search and pair; BTHome sensors are offered automatically |
 | Wi-Fi | built in (mDNS discovery) | none | Shelly Gen2+ and WLED found automatically or by IP |
 
 Features are recognised from what each device reports (Zigbee2MQTT "exposes",

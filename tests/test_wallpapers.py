@@ -153,6 +153,11 @@ def test_new_home_screen_settings(client, owner):
     put = lambda k, v: client.put(f"/api/v1/system/settings/{k}", json={"value": v}).status_code
     assert client.get("/api/v1/system/settings").json()["dashboard.tiles"] is None
     assert put("dashboard.tiles", [{"type": "home", "size": "x"}, {"type": "foryou", "size": "t"}]) == 200
+    assert put("dashboard.tiles", [{"type": "live", "size": "x", "look": "clear"}, {"type": "app:spotify", "size": "s", "look": ""}]) == 200
+    assert client.get("/api/v1/system/settings").json()["dashboard.tiles"] == [{"type": "live", "size": "x", "look": "clear"}, {"type": "app:spotify", "size": "s"}]
+    assert put("dashboard.tiles", [{"type": "live", "size": "x", "look": "upside-down"}]) == 422
+    assert put("dashboard.tiles_previous", {"tiles": [{"type": "home", "size": "x"}]}) == 200 and put("dashboard.tiles_previous", {"tiles": None}) == 200
+    assert put("dashboard.tiles_previous", [{"type": "home"}]) == 422 and put("dashboard.tiles_previous", {"tiles": "x"}) == 422
     assert put("dashboard.tiles", None) == 200
     assert put("dashboard.tiles", [{"type": "home", "size": "huge"}]) == 422
     assert put("dashboard.layout", [{"type": "home", "size": "x"}]) == 422             # the original look keeps its own sizes

@@ -3,6 +3,7 @@ import QtQuick
 // A touch slider. `moved` fires continuously; `released` once the finger lifts.
 Item {
     id: s
+    readonly property bool sliding: true          // holding a finger here means turning or sliding it, not picking up the widget
     property real from: 0
     property real to: 100
     property real value: 50

@@ -17,6 +17,8 @@
     <windowRule identifier="chrome-*" serverDecoration="yes"><action name="Maximize"/></windowRule>
     <windowRule identifier="google-chrome*" serverDecoration="yes"><action name="Maximize"/></windowRule>
     <windowRule identifier="chromium*" serverDecoration="yes"><action name="Maximize"/></windowRule>
+    <!-- Live Home is CLOAK's own screen and has its own Back button: no bar above it. Rules further down win. -->
+    <windowRule identifier="chrome-127.0.0.1__live_*" serverDecoration="no"><action name="Maximize"/></windowRule>
   </windowRules>
   <keyboard>
     <keybind key="W-h"><action name="Iconify"/></keybind>

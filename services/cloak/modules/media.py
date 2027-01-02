@@ -9,7 +9,9 @@
   which Chromium on ARM lacks, so CLOAK says so instead of failing silently.
 * Now Playing reads every media player on the device over MPRIS (the standard Linux
   media-control interface, via playerctl): Chrome tabs, mpv, anything. The same
-  controls work for all of them.
+  controls work for all of them. Players live on the message bus of the screen's session,
+  not the system's (hal.session_env). Chrome doesn't say which site is playing, so the open
+  windows tell (cloak/mediawatch.py).
 """
 from __future__ import annotations
 
@@ -21,15 +23,19 @@ import shutil
 import subprocess
 import time
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
 from defusedxml import ElementTree as SafeET
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel
 
 from ..common.auth import Principal
 from ..core import Core, get_core, require
+from ..hal import session_env
+from ..mediawatch import art_key
 from . import store
+from .wallpapers import _seen
 
 ITUNES_SEARCH = "https://itunes.apple.com/search"
 FEED_MAX_BYTES = 15 * 1024 * 1024
@@ -137,7 +143,8 @@ class Mpv:
         self.proc = subprocess.Popen(
             ["mpv", "--idle=yes", "--no-video", "--no-terminal", "--audio-display=no",
              f"--input-ipc-server={self.sock}", "--title=CLOAK Podcasts"],
-            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+            env=session_env())      # PipeWire, for the sound, is in the session too
         for _ in range(50):
             if self.sock.exists():
                 return
@@ -184,22 +191,52 @@ def mpris_players() -> list[dict]:
     """Everything playing media on the device, through playerctl (MPRIS)."""
     if not shutil.which("playerctl"):
         return []
-    fmt = "{{playerName}}\t{{status}}\t{{artist}}\t{{title}}\t{{album}}\t{{mpris:length}}\t{{position}}"
-    r = subprocess.run(["playerctl", "-a", "metadata", "--format", fmt], capture_output=True, text=True, timeout=5)
+    fmt = "{{playerName}}\t{{status}}\t{{artist}}\t{{title}}\t{{album}}\t{{mpris:length}}\t{{position}}\t{{mpris:artUrl}}"
+    try:
+        r = subprocess.run(["playerctl", "-a", "metadata", "--format", fmt], capture_output=True, text=True, timeout=5, env=session_env())
+    except (OSError, subprocess.TimeoutExpired):
+        return []
     return parse_playerctl(r.stdout) if r.returncode == 0 else []
 
 
 def parse_playerctl(out: str) -> list[dict]:
     players = []
     for line in out.splitlines():
-        f = (line.split("\t") + [""] * 7)[:7]
+        f = (line.split("\t") + [""] * 8)[:8]
         if not f[0]:
             continue
         to_s = lambda us: round(int(us) / 1_000_000, 1) if us.strip().isdigit() else None  # noqa: E731
         players.append({"player": f[0], "playing": f[1] == "Playing", "status": f[1], "artist": f[2],
                         "title": f[3], "album": f[4], "length": to_s(f[5]), "position": to_s(f[6]),
-                        "source": source_of(f[0])})
+                        "source": source_of(f[0]), "art_url": f[7]})
     return players
+
+
+SITES = {urlparse(a["url"]).hostname: app_id for app_id, a in WEB_APPS.items() if a["kind"] in ("music", "video")}
+TAB = re.compile(r" [-–] (?:Google Chrome|Chromium)$")
+
+
+def which_app(title: str, windows: list[dict]) -> tuple[str, str]:
+    """(app id, name) of the Chrome window playing this. Chrome only says "Chrome"; its windows
+    carry the site (chrome-open.spotify.com__-Default) and, nearly always, the title."""
+    seen = []
+    for w in windows:
+        host = m[1] if (m := re.match(r"(?:chrome|chromium)-([\w.-]+?)__", w["app"])) else ""
+        if host:
+            app = SITES.get(host, "")
+            name = WEB_APPS[app]["name"] if app else host.removeprefix("www.")
+        elif TAB.search(w["title"]):                      # a tab: "Song - YouTube - Google Chrome"
+            site = TAB.sub("", w["title"]).rpartition(" - ")[2]
+            app = next((i for i, a in WEB_APPS.items() if a["name"] == site and i in SITES.values()), "")
+            name = WEB_APPS[app]["name"] if app else "Chrome"
+        else:
+            continue
+        seen.append((app, name, w["title"]))
+    hits = [s for s in seen if title and title.lower() in s[2].lower()]
+    if hits:
+        return hits[0][:2]
+    players = {s[:2] for s in seen if s[0]}                # nothing matches: sure only if one music or video app is open
+    return players.pop() if len(players) == 1 else ("", "Chrome")
 
 
 def source_of(player: str) -> str:
@@ -294,11 +331,43 @@ class Media:
 
     async def now(self) -> dict:
         own = await self.mpv.status()
-        others = [p for p in mpris_players() if not p["player"].lower().startswith("mpv")]
+        found = await asyncio.to_thread(mpris_players)
+        others = [self.describe(p) for p in found if not p["player"].lower().startswith("mpv")]
         players = ([own] if own else []) + others
         current = next((p for p in players if p.get("playing")), players[0] if players else None)
         return {"current": current, "players": players,
                 "available": {"cloak_audio": self.mpv.available(), "mpris": shutil.which("playerctl") is not None}}
+
+    @property
+    def session(self) -> Path:
+        return Path(os.environ.get("CLOAK_SESSION_DIR", "/run/cloak/session"))
+
+    def describe(self, p: dict) -> dict:
+        """Which app this is, in its own name, and its cover."""
+        app, name = "", p["player"].split(".")[0].capitalize()
+        if p["source"] == "browser":
+            try:
+                windows = json.loads((self.session / "windows.json").read_text())
+            except (OSError, ValueError):
+                windows = []
+            app, name = which_app(p["title"], windows)
+        elif p["source"] in WEB_APPS:                     # a player's own program, from Desktop mode
+            name = WEB_APPS[p["source"]]["name"]
+        url = p.pop("art_url", "")
+        key = art_key(url) if url.startswith("file:") else ""
+        if key and (self.session / "art" / key).is_file():
+            art = f"/media/art/{key}"
+        else:
+            art = url if url.startswith("https://") else ""
+        return {**p, "app": app, "name": name, "art": art}
+
+    def art(self, key: str) -> bytes:
+        if not re.fullmatch(r"[0-9a-f]{24}", key):
+            raise LookupError("No such cover")
+        try:
+            return (self.session / "art" / key).read_bytes()
+        except OSError as e:
+            raise LookupError("No such cover") from e
 
     async def control(self, action: str, player: str | None) -> None:
         if player in (None, "cloak") and self.mpv.now:
@@ -318,7 +387,7 @@ class Media:
             raise MediaError("Media controls aren't available on this system (playerctl is missing)")
         cmd = {"play": "play", "pause": "pause", "toggle": "play-pause", "next": "next", "previous": "previous", "stop": "stop"}[action]
         args = ["playerctl"] + (["-p", player] if player else []) + [cmd]
-        r = subprocess.run(args, capture_output=True, text=True, timeout=5)
+        r = await asyncio.to_thread(subprocess.run, args, capture_output=True, text=True, timeout=5, env=session_env())
         if r.returncode != 0:
             raise MediaError(r.stderr.strip() or "Nothing is playing")
 
@@ -348,7 +417,7 @@ class Media:
             raise LookupError("No such app")
         if not a["ready"]:
             raise MediaError(a["note"])
-        q = Path(os.environ.get("CLOAK_SESSION_DIR", "/run/cloak/session")) / "launch"
+        q = self.session / "launch"
         try:
             q.mkdir(parents=True, exist_ok=True)
             f = q / f"{time.time_ns()}.json"
@@ -442,6 +511,17 @@ async def play(body: PlayIn, _: Principal = Depends(require("pim:read")), m: Med
 @router.get("/now")
 async def now(_: Principal = Depends(require("pim:read")), m: Media = Depends(media)):
     return await m.now()
+
+
+@router.get("/art/{key}")
+def art(key: str, request: Request, token: str = "", m: Media = Depends(media), core: Core = Depends(get_core)):
+    _seen(request, token, core)
+    try:
+        data = m.art(key)
+    except LookupError as e:
+        raise _err(e) from e
+    kind = "image/png" if data.startswith(b"\x89PNG") else "image/gif" if data.startswith(b"GIF8") else "image/webp" if data.startswith(b"RIFF") else "image/jpeg"
+    return Response(data, media_type=kind, headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"})
 
 
 @router.post("/control")

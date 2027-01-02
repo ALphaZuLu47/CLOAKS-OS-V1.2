@@ -40,6 +40,7 @@ WidgetFrame {
                     CText { text: modelData.head ? "" : modelData.all_day ? "All day" : Api.fmtTime(modelData.starts_at) + " – " + Api.fmtTime(modelData.ends_at); role: "small"; color: Theme.mix(Theme.hueFor(modelData.title), Theme.textPrimary, 0.3) }
                     CText { text: modelData.title || ""; width: parent.width } } }
         }
-        CText { visible: w.events.length === 0; text: w.days > 1 ? "A free week" : "Nothing planned"; secondary: true }
     }
+    CText { visible: w.events.length === 0; text: w.days > 1 ? "A free week" : "Nothing planned"; secondary: true
+            x: w.side ? large.width + Theme.s4 : 0; y: w.side ? (parent.height - height) / 2 : small.height + Theme.s2 }
 }

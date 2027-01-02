@@ -3,7 +3,7 @@
 Two kinds of Bluetooth devices:
 
 * Peripherals: headphones, speakers, keyboards, game controllers. Found with a
-  scan, paired with bluetoothctl, then connected/disconnected from CLOAK.
+  search, paired (home/bluez.py), then connected/disconnected from CLOAK.
   Audio devices become sound outputs automatically through PipeWire.
 * BLE sensors that broadcast readings using the open BTHome v2 format (Shelly
   BLU, many ESPHome and ATC-firmware thermometers…). They're heard passively
@@ -16,11 +16,16 @@ of those products can.
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
-from typing import Any, Awaitable, Callable
+from contextlib import asynccontextmanager
+from typing import Any
 
+from ..bluez import BlueZ, BlueZError, tidy
 from ..model import DeviceInfo, cap
 from .base import Adapter, AdapterError
+
+log = logging.getLogger("cloak.bluetooth")
 
 BTHOME_UUID = "0000fcd2-0000-1000-8000-00805f9b34fb"
 MAC_RE = re.compile(r"^[0-9A-F]{2}(:[0-9A-F]{2}){5}$")
@@ -89,49 +94,12 @@ def parse_bthome(data: bytes) -> dict[str, Any] | None:
     return out
 
 
-INFO_RE = re.compile(r"^\s*(\w[\w ]*):\s*(.*)$")
-
-
-def parse_info(text: str) -> dict[str, str]:
-    """`bluetoothctl info <mac>` -> {"Name": ..., "Paired": "yes", ...}"""
-    out: dict[str, str] = {}
-    for line in text.splitlines():
-        m = INFO_RE.match(line)
-        if m and m.group(1) not in out:
-            out[m.group(1)] = m.group(2).strip()
-    return out
-
-
-def parse_devices(text: str) -> list[tuple[str, str]]:
-    out = []
-    for line in text.splitlines():
-        m = re.search(r"Device ([0-9A-F:]{17}) (.+)$", line.strip())
-        if m:
-            out.append((m.group(1), m.group(2)))
-    return out
-
-
-def kind_from_icon(icon: str) -> str:
-    if icon.startswith("audio") or icon in ("multimedia-player",):
-        return "speaker"
-    return "other"
-
-
-Runner = Callable[..., Awaitable[tuple[int, str]]]
-
-
-async def run_bluetoothctl(*args: str, timeout: float = 30) -> tuple[int, str]:
-    try:
-        p = await asyncio.create_subprocess_exec("bluetoothctl", *args, stdout=asyncio.subprocess.PIPE,
-                                                 stderr=asyncio.subprocess.STDOUT)
-    except FileNotFoundError:
-        return 127, "bluetoothctl isn't installed"
-    try:
-        out, _ = await asyncio.wait_for(p.communicate(), timeout)
-    except asyncio.TimeoutError:
-        p.kill()
-        return 124, "timed out"
-    return p.returncode or 0, out.decode(errors="replace")
+def info_of(d: dict) -> DeviceInfo:
+    caps, state = {"connected": cap("connected")}, {"connected": d["connected"]}
+    if d["battery"] is not None:
+        caps["battery"], state["battery"] = cap("battery"), int(d["battery"])
+    return DeviceInfo(BluetoothAdapter.protocol, d["address"], d["name"] or f"Bluetooth device {d['address'][-5:]}", caps,
+                      kind="speaker" if d["sound"] else "other", state=state, model=d["kind"].capitalize() if d["kind"] != "other" else "")
 
 
 class BluetoothAdapter(Adapter):
@@ -140,40 +108,66 @@ class BluetoothAdapter(Adapter):
     pair_kind = "scan"
     refresh_seconds = 30
 
-    def __init__(self, hub, runner: Runner = run_bluetoothctl, scanner_factory=None):
+    def __init__(self, hub, bluez: BlueZ | None = None, scanner_factory=None):
         super().__init__(hub)
-        self.run_ctl = runner
+        self.bluez = bluez or BlueZ()
+        self.bluez.say = self._say
         self.scanner_factory = scanner_factory
-        self.found: dict[str, dict] = {}         # nearby, not paired: mac -> {"name", "icon"}
+        self.scanner = None
+        self.searching = False
+        self.message, self.why = "", ""          # the last thing that happened, for Settings > Bluetooth
+        self.nearby: list[dict] = []
+        self.unnamed = 0
+        self.paired: list[dict] = []
+
+    def _say(self, text: str) -> None:
+        self.message, self.why = text, ""
+        self.hub.pairing_progress(self.protocol, text)
 
     async def run(self) -> None:
-        rc, out = await self.run_ctl("show", timeout=10)
-        if rc != 0 or "Controller" not in out:
-            raise ConnectionError("no Bluetooth adapter found" if rc != 127 else out)
-        if "Powered: yes" not in out:
-            await self.run_ctl("power", "on", timeout=10)
+        try:
+            await self.bluez.power(True)
+        except BlueZError as e:
+            raise ConnectionError(str(e)) from e
         self.state, self.detail = "connected", ""
-        scanner = await self._start_ble()
+        await self._start_ble()
         try:
             while True:
                 await self.refresh()
                 await asyncio.sleep(self.refresh_seconds)
         finally:
-            if scanner is not None:
-                await scanner.stop()
+            await self._stop_ble()
 
-    async def _start_ble(self):
+    async def _start_ble(self) -> None:
         try:
             factory = self.scanner_factory
             if factory is None:
                 from bleak import BleakScanner
                 factory = lambda cb: BleakScanner(detection_callback=cb, scanning_mode="active")  # noqa: E731
-            scanner = factory(self.on_advertisement)
-            await scanner.start()
-            return scanner
+            self.scanner = factory(self.on_advertisement)
+            await self.scanner.start()
         except Exception as e:  # noqa: BLE001 - BLE sensors are optional; peripherals still work
+            self.scanner = None
             self.detail = f"BLE sensor listening unavailable: {e}"
-            return None
+
+    async def _stop_ble(self) -> None:
+        scanner, self.scanner = self.scanner, None
+        if scanner is not None:
+            try:
+                await scanner.stop()
+            except Exception as e:  # noqa: BLE001
+                log.info("stopping the sensor scan: %s", e)
+
+    @asynccontextmanager
+    async def quiet(self):
+        """Listening for sensors all the time gets in the way of finding and pairing things: pause it."""
+        was = self.scanner is not None
+        await self._stop_ble()
+        try:
+            yield
+        finally:
+            if was:
+                await self._start_ble()
 
     def on_advertisement(self, device, adv) -> None:
         data = (getattr(adv, "service_data", None) or {}).get(BTHOME_UUID)
@@ -194,66 +188,69 @@ class BluetoothAdapter(Adapter):
                                          state=reading), note="Bluetooth sensor nearby. Add it if it's yours.")
 
     async def refresh(self) -> None:
-        rc, out = await self.run_ctl("devices", "Paired", timeout=10)
-        if rc != 0:
-            return
-        current = set()
-        for mac, name in parse_devices(out):
-            info = parse_info((await self.run_ctl("info", mac, timeout=10))[1])
-            caps = {"connected": cap("connected")}
-            if info.get("Battery Percentage"):
-                caps["battery"] = cap("battery")
-            state: dict[str, Any] = {"connected": info.get("Connected") == "yes"}
-            m = re.search(r"\((\d+)\)", info.get("Battery Percentage", ""))
-            if m:
-                state["battery"] = int(m.group(1))
-            self.hub.upsert(DeviceInfo(self.protocol, mac, info.get("Alias") or name, caps,
-                                       kind=kind_from_icon(info.get("Icon", "")), state=state,
-                                       model=info.get("Icon", "").replace("-", " ").capitalize()))
-            current.add(mac)
-        # BTHome sensors are heard, not paired, so they're never in bluetoothctl's paired list.
-        self.hub.sync_protocol(self.protocol, current,
+        try:
+            self.paired = [d for d in await self.bluez.devices() if d["paired"]]
+        except BlueZError as e:
+            log.info("Bluetooth: %s (%s)", e, e.detail)
+            raise ConnectionError(str(e)) from e
+        for d in self.paired:
+            self.hub.upsert(info_of(d))
+        # BTHome sensors are heard, not paired, so they're never in the paired list.
+        self.hub.sync_protocol(self.protocol, {d["address"] for d in self.paired},
                                keep=lambda d: d.get("manufacturer") == "BTHome")
 
-    async def scan(self, seconds: int = 10) -> list[dict]:
+    def _heard(self, devices: list[dict]) -> None:
+        self.nearby, self.unnamed = tidy(devices)
+
+    async def scan(self, seconds: float = 16) -> list[dict]:
         self.require_connected()
-        rc, out = await self.run_ctl("--timeout", str(seconds), "scan", "on", timeout=seconds + 5)
-        paired = {m for m, _ in parse_devices((await self.run_ctl("devices", "Paired", timeout=10))[1])}
-        found = []
-        for mac, name in parse_devices(out):
-            if mac in paired or re.fullmatch(r"[0-9A-F-]{17}", name.replace(":", "-")):
-                continue          # skip ones already paired, and ones only known by their address
-            self.found[mac] = {"name": name}
-            found.append({"address": mac, "name": name})
-        return found
+        if self.searching:
+            raise AdapterError("Already searching")
+        self.searching, self.nearby, self.unnamed, self.message, self.why = True, [], 0, "", ""
+        try:
+            async with self.quiet():
+                self._heard(await self.bluez.search(seconds, self._heard))
+        except BlueZError as e:
+            self.message, self.why = str(e), e.detail
+            raise AdapterError(str(e)) from e
+        finally:
+            self.searching = False
+        return self.nearby
 
     async def pair(self, params: dict) -> dict:
         self.require_connected()
         if params.get("scan"):
-            return {"status": "found", "nearby": await self.scan(int(params.get("seconds", 10)))}
+            return {"status": "found", "nearby": await self.scan(max(2, min(30, float(params.get("seconds", 16)))))}
         mac = str(params.get("address", "")).upper()
         if not MAC_RE.match(mac):
             raise AdapterError("Pick a device from the scan first")
-        rc, out = await self.run_ctl("--agent", "NoInputNoOutput", "pair", mac, timeout=40)
-        if rc != 0 or ("Pairing successful" not in out and "AlreadyExists" not in out):
-            raise AdapterError("Pairing didn't complete. Make sure the device is in pairing mode "
-                               "(usually hold its power or Bluetooth button until the light flashes).")
-        await self.run_ctl("trust", mac, timeout=10)
-        await self.run_ctl("connect", mac, timeout=20)
+        try:
+            async with self.quiet():
+                d = await self.bluez.pair(mac)
+        except BlueZError as e:
+            await self.refresh()
+            self.message, self.why = str(e), e.detail
+            log.warning("pairing %s: %s", mac, e.detail)
+            raise AdapterError(f"{e}." + (f" ({e.detail})" if e.detail else "")) from e
         await self.refresh()
-        return {"status": "added", "devices": [f"{self.protocol}:{mac}"]}
+        self.nearby = [x for x in self.nearby if x["name"] != d["name"]]
+        self.message, self.why = f"{d['name'] or 'The device'} is paired and connected", ""
+        return {"status": "added", "devices": [f"{self.protocol}:{d['address']}"], "name": d["name"], "sound": d["sound"], "address": d["address"]}
 
     async def set(self, native_id: str, changes: dict) -> None:
         self.require_connected()
         if "connected" not in changes:
             raise AdapterError("Bluetooth sensors only report readings")
-        rc, out = await self.run_ctl("connect" if changes["connected"] else "disconnect", native_id, timeout=20)
-        ok = "successful" in out.lower() or "Connected: yes" in out or rc == 0
-        if not ok:
-            raise AdapterError("The device didn't respond. Is it switched on and nearby?")
+        try:
+            await (self.bluez.connect if changes["connected"] else self.bluez.disconnect)(native_id)
+        except BlueZError as e:
+            self.message, self.why = str(e), e.detail
+            raise AdapterError(f"{e}." + (f" ({e.detail})" if e.detail else "")) from e
         self.hub.update_state(f"{self.protocol}:{native_id}", {"connected": bool(changes["connected"])})
 
     async def remove(self, native_id: str) -> None:
         if MAC_RE.match(native_id) and self.state == "connected":
-            await self.run_ctl("remove", native_id, timeout=10)
-
+            try:
+                await self.bluez.forget(native_id)
+            except BlueZError as e:
+                log.info("forgetting %s: %s", native_id, e.detail)

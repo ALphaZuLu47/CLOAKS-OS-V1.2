@@ -35,6 +35,8 @@ class Notifications:
         core.storage.migrate("notify", MIGRATIONS)
 
     def create(self, source: str, title: str, body: str = "", priority: str = "normal") -> dict:
+        # Saying the same thing again replaces the last time it was said (the list shouldn't fill up with one message)
+        self.core.storage.execute("UPDATE notifications SET dismissed=1 WHERE dismissed=0 AND source=? AND title=? AND body=?", (source, title, body))
         nid = self.core.storage.execute(
             "INSERT INTO notifications (source, title, body, priority) VALUES (?, ?, ?, ?)",
             (source, title, body, priority),

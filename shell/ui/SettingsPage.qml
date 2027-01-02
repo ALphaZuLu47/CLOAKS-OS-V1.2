@@ -7,6 +7,7 @@ import "../client"
 Item {
     id: p
     signal back()
+    signal openApp(string id)
     signal sleepNow()
     signal switchToDesktop()
     property string section: "appearance"
@@ -31,6 +32,7 @@ Item {
     Timer { running: true; interval: 10; onTriggered: Api.get("/system/install", function(ok, d) { if (ok) p.live = d.live }) }
     readonly property var sections: (p.live ? [{ id: "install", name: "Install on this PC", icon: "download" }] : []).concat([
         { id: "appearance", name: "Appearance", icon: "palette" }, { id: "wallpaper", name: "Wallpaper", icon: "image" }, { id: "display", name: "Display", icon: "display" }, { id: "input", name: "Keyboard, mouse, touch", icon: "keyboard" }, { id: "sound", name: "Sound", icon: "sound" },
+        { id: "bluetooth", name: "Bluetooth", icon: "bluetooth" }, { id: "usb", name: "USB devices", icon: "plug" },
         { id: "network", name: "Wi-Fi", icon: "wifi" }, { id: "time", name: "Date and time", icon: "clock" },
         { id: "weather", name: "Weather", icon: "location" }, { id: "assistant", name: "Assistant", icon: "assistant" },
         { id: "users", name: "Household", icon: "user" }, { id: "phones", name: "Phones", icon: "bell" }, { id: "updates", name: "Updates", icon: "download" }, { id: "developer", name: "Developer", icon: "apps" },
@@ -54,7 +56,7 @@ Item {
         anchors.top: navf.top; anchors.left: navf.right; anchors.leftMargin: Theme.s5
         anchors.right: parent.right; anchors.rightMargin: Theme.s6; anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.s6
         Loader { id: body; anchors.fill: parent; anchors.bottomMargin: 32
-                 sourceComponent: ({ appearance: appearance, wallpaper: wallpaperPage, display: display, sound: sound, network: network, time: time, weather: weather,
+                 sourceComponent: ({ appearance: appearance, wallpaper: wallpaperPage, display: display, sound: sound, bluetooth: bluetooth, usb: usb, network: network, time: time, weather: weather,
                                      assistant: assistant, users: users, phones: phones, updates: updates, install: install, input: inputPage, developer: developer, power: power, about: about })[p.section] }
         CText { anchors.bottom: parent.bottom; text: p.message; color: Theme.warning; role: "small"; width: parent.width; wrapMode: Text.WordWrap }
     }
@@ -225,13 +227,9 @@ Item {
                                   onClicked: Api.post("/system/display/confirm", { token: keep.token }, function(ok, d) { keep.close(); p.message = ok ? "" : d.detail; dc.load() }) } } } }
         } } }
 
-    Component { id: sound
-        Column { spacing: Theme.s2
-            Heading { text: "Sound" }
-            SettingRow { label: "Volume"
-                CSlider { width: 360; value: p.s["audio.volume"] !== undefined ? p.s["audio.volume"] : 50; onReleased: (v) => p.save("audio.volume", v) } }
-            CText { text: "Speakers, Bluetooth audio and multiroom arrive in the media milestone."; secondary: true; role: "small" }
-        } }
+    Component { id: sound; SoundPage { onSaved: (key, value) => p.save(key, value) } }
+    Component { id: bluetooth; BluetoothPage {} }
+    Component { id: usb; UsbPage { onGo: (section) => { if (section === "home") p.openApp("cloak.home"); else p.section = section } } }
 
     Component { id: network
         Column { id: netCol; spacing: Theme.s3
