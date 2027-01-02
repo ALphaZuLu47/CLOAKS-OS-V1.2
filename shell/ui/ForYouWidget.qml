@@ -32,7 +32,7 @@ WidgetFrame {
     Column { id: head; width: parent.width; spacing: -4; topPadding: w.height > 300 ? Theme.s3 : 0
         CText { text: (Api.me ? "Hey " + Api.me.name : "Hey") + ","; role: "title"; font.weight: Font.Normal; secondary: true }
         CText { width: parent.width; wrapMode: Text.WordWrap; role: "title"; font.weight: Font.DemiBold; color: Theme.restrained || Theme.mode === "light" ? Theme.textPrimary : Theme.mix(Theme.hue(0), "#FFFFFF", 0.25)
-                text: w.ideas.length ? (w.ideas.length === 1 ? "one thing for you" : Math.min(w.ideas.length, w.fit) + " things for you") : "nothing to worry about" } }
+                text: w.ideas.length ? (Math.min(w.ideas.length, w.fit) <= 1 ? "one thing for you" : Math.min(w.ideas.length, w.fit) + " things for you") : "nothing to worry about" } }
     Column { anchors.top: head.bottom; anchors.topMargin: Theme.s4; width: parent.width; spacing: Theme.s2
         Repeater { model: w.ideas.slice(0, w.fit)
             Rectangle { width: parent.width; height: 74; radius: Theme.radiusTile; color: Theme.mix(Theme.raised, modelData.c, ia.pressed ? 0.45 : 0.3)

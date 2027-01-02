@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8", "pytest-asyncio>=0.23"]
+test = ["pytest>=8", "pytest-asyncio>=0.23", "PySide6-Essentials==6.8.2"]     # the Qt that devices have: tests/test_shell.py
 
 [project.scripts]
 cloakd = "cloak.__main__:main"
