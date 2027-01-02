@@ -4,6 +4,7 @@ import base64
 import gzip
 import json
 import math
+import shutil
 import struct
 import subprocess
 import time
@@ -494,3 +495,26 @@ def test_session_agent_opens_live_home(monkeypatch):
     assert sa.handle({"app": "live-home", "url": ok, "fresh": False}) == "focused"
     assert sa.handle({"app": "live-home", "url": ok, "fresh": True}) == "launched"
     assert did == ["minimize", "focus", "close", "open"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+@pytest.mark.parametrize("devices,says", [
+    ([], "Your house, live"),
+    ([("switch", {"power": True})], "All quiet"),                     # no light and no radar: this used to stop the whole page
+    ([("thermostat", {"temperature": None})], "All quiet"),
+    ([("lock", {"lock": None})], "All quiet"),
+    ([("light", {"power": False})], "All lights off"),
+    ([("light", {"power": True, "brightness": None}), ("switch", {})], "1 light on"),
+])
+def test_the_headline_with_any_first_device(devices, says):
+    """The real headline code from the page, with a pretend page around it."""
+    src = (Path(H.__file__).resolve().parents[1] / "liveview/app.js").read_text()
+    line = lambda start: next(x for x in src.splitlines() if x.startswith(start))
+    parts = [line("const plural ="), line("const deg ="), line("const known ="), line("const stateOf ="), line("const lit ="),
+             src[src.index("function headline()"):src.index("const sameDay")]]
+    S = {"devices": [{"id": str(i), "name": "Thing", "kind": k, "state": s, "available": True} for i, (k, s) in enumerate(devices)],
+         "cameras": [], "attention": [], "mode": "home", "connected": False, "weather": None, "online": True, "replay": None, "units": "imperial"}
+    js = (f"const S={json.dumps(S)},E={{}},$=i=>E[i]??={{textContent:''}},people=()=>[],levelOf=()=>'',isLight=d=>d.kind==='light',join=a=>a.join();\n"
+          + "\n".join(parts) + "\nheadline();console.log(E.headline.textContent)")
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
+    assert r.stdout.strip() == says, r.stderr

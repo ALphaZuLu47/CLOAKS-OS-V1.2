@@ -9,7 +9,7 @@ import { inPoly, roomAt } from './locate.js';
 const $ = id => document.getElementById(id), root = document.documentElement;
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k != null && k !== false)); return e; };
 const btn = (cls, act, ...kids) => { const b = el('button', cls, ...kids); b.type = 'button'; b.onclick = act; return b; };
-const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, cap1 = s => s[0].toUpperCase() + s.slice(1), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, cap1 = s => s ? String(s)[0].toUpperCase() + String(s).slice(1) : '', clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const join = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
 const S = { devices: [], rooms: [], scenes: [], places: {}, cameras: [], people: [], attention: [], events: [], tracks: [], mode: 'home', me: { scopes: [] }, weather: null, connected: false, tab: 'now', sel: null, replay: null, online: true };
 const L = { people: true, devices: true, cameras: true, names: true, cover: false, warmth: false, trail: false };
@@ -25,7 +25,9 @@ const deg = c => S.units === 'imperial' ? Math.round(c * 9 / 5 + 32) + '°' : Ma
 const since = t => { const m = Math.max(0, Math.round((now() - t) / 60)); return m < 1 ? 'just now' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr`; };
 
 // ---- devices ---------------------------------------------------------------------------------------------------
-const stateOf = d => S.replay ? S.replay.states[d.id] || d.state : d.state;
+const known = s => s && Object.values(s).includes(null) ? Object.fromEntries(Object.entries(s).filter(e => e[1] !== null)) : s || {};     // null: the device hasn't said yet
+const stateOf = d => known(S.replay ? S.replay.states[d.id] || d.state : d.state);
+const safe = f => { try { f(); } catch (e) { console.error(f.name, e); } };     // one part that can't be drawn never takes the house with it
 const isLight = d => d.kind === 'light';
 const lit = d => { const s = stateOf(d); return d.available && !!s.power && (s.brightness === undefined || s.brightness > 0); };
 function lampColor(s) { if (s.color && !/^#(fff|fff{4})$/i.test(s.color)) return s.color; const k = clamp((s.color_temp || 2900) / 100, 20, 66), g = clamp(99.47 * Math.log(k) - 161.12, 0, 255), b = k <= 19 ? 0 : clamp(138.52 * Math.log(k - 10) - 305.04, 0, 255); return '#' + [255, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); }
@@ -97,7 +99,7 @@ const sameDay = t => new Date(t * 1000).toDateString() === new Date(now() * 1000
 
 // ---- the panel -------------------------------------------------------------------------------------------------
 const TABS = [['now', 'Now'], ['rooms', 'Rooms'], ['cameras', 'Cameras'], ['log', 'History'], ['setup', 'Set up']];
-let shown = ''; function paintPanel(force) { headline(); const b = $('body'), a = document.activeElement; if (!force && b.contains(a) && /INPUT|SELECT/.test(a.tagName)) return; const f = { now: tabNow, rooms: tabRooms, cameras: tabCameras, log: tabLog, setup: tabSetup }[S.tab], n = f(), key = n.map(e => e.outerHTML).join(''); if (key === shown && !force) return; const top = b.scrollTop, same = b.dataset.tab === S.tab; const at = b.contains(a) ? [...b.querySelectorAll('button')].indexOf(a) : -1; shown = key; b.dataset.tab = S.tab; b.replaceChildren(...n); b.scrollTop = same ? top : 0; if (at >= 0) b.querySelectorAll('button')[at]?.focus({ preventScroll: true }); if (S.tab === 'cameras') thumbs(); }
+let shown = ''; function paintPanel(force) { safe(headline); const b = $('body'), a = document.activeElement; if (!force && b.contains(a) && /INPUT|SELECT/.test(a.tagName)) return; const f = { now: tabNow, rooms: tabRooms, cameras: tabCameras, log: tabLog, setup: tabSetup }[S.tab], n = f(), key = n.map(e => e.outerHTML).join(''); if (key === shown && !force) return; const top = b.scrollTop, same = b.dataset.tab === S.tab; const at = b.contains(a) ? [...b.querySelectorAll('button')].indexOf(a) : -1; shown = key; b.dataset.tab = S.tab; b.replaceChildren(...n); b.scrollTop = same ? top : 0; if (at >= 0) b.querySelectorAll('button')[at]?.focus({ preventScroll: true }); if (S.tab === 'cameras') thumbs(); }
 const h3 = t => el('h3', '', t), dim = (t, c = '') => el('p', 'dim small ' + c, t), sw = (on, act, label) => { const b = btn('sw', act); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); b.setAttribute('aria-label', label); return b; };
 function tabNow() {
   const o = [], need = S.replay ? [] : S.attention; if (need.length) o.push(...need.slice(0, 5).map(a => btn('need ' + a.level, () => a.id ? openSheet({ kind: 'device', id: a.id }, true) : a.camera ? openSheet({ kind: 'camera', id: a.camera }, true) : go('setup'), icon(/open|unlock/.test(a.text) ? 'door' : 'info'), el('span', '', a.text))));
@@ -245,7 +247,7 @@ async function start() {
   if (PICTURE) { autoPlace(); const floor = [...house.floors].sort((a, b) => a.height - b.height)[0], lamps = S.devices.filter(isLight).map(d => ({ id: d.id, ...placeOf(d) })).filter(l => l.floor === floor.id).map(l => ({ ...l, room: roomAt(floor, l.x, l.y)?.name })); return (await import('./picture.js')).take({ view, floor, lamps, send: d => cloak.put('/live/picture?code=' + encodeURIComponent(PICTURE), d) }); }
   await loadHistory().catch(() => { }); loadWeather(); stopStream = cloak.stream(onLive, ok => { if (ok && !S.online) Promise.all([loadLive(), loadHome()]).then(paint, () => { }); S.online = ok; headline(); }); ready();
 }
-function ready() { const t = S.tracksOk; $('time').hidden = !t; document.body.classList.toggle('timed', t); $('clock').firstChild.textContent = clockOf(now()); $('clock').lastChild.textContent = new Date(now() * 1000).toLocaleDateString(undefined, { weekday: 'long' }); modes(); skyAt(now()); resize(); paint(); drawTrack(); requestAnimationFrame(() => $('cover').classList.add('gone')); }
+function ready() { const t = S.tracksOk; $('time').hidden = !t; document.body.classList.toggle('timed', t); $('clock').firstChild.textContent = clockOf(now()); $('clock').lastChild.textContent = new Date(now() * 1000).toLocaleDateString(undefined, { weekday: 'long' }); modes(); skyAt(now()); resize(); safe(paint); safe(drawTrack); requestAnimationFrame(() => $('cover').classList.add('gone')); }
 
 // ---- the example: a made-up household in the real house --------------------------------------------------------------
 let real = null; async function startExample() { const { createDemo } = await import('./demo.js'); real = { mods: radar?.mods || [] }; example = { only: false }; closeSheet(); await runExample(createDemo); }
