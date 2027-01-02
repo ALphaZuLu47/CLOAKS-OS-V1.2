@@ -201,6 +201,68 @@ def test_a_module_can_be_upstairs(client, lv):
     assert lv.presence.known()[0].room == "Den"
 
 
+def test_people_say_where_a_radar_is(client, owner, lv):
+    """Its place, turning it, starting over, removing it and adding it back. What people say goes before what the module says."""
+    mine = lambda: lv.people_out()["modules"]
+    old = reading("0001", LOUNGE, (6, 6))
+    lv.take_readings([old], 1000)
+    assert mine()[0]["fixed"] is False and mine()[0]["pose"]["x"] == LOUNGE["x"]
+    # no module answers on the network here, but a place somebody gave is kept anyway; one worked out by CLOAK needs the module
+    assert client.put(f"{A}/radar/0001/pose", json={"x": 3, "y": 2, "turn": 405}).status_code == 503
+    spot = {"x": 3, "y": 2, "turn": 405, "flip": True, "floor": "up", "fixed": True, "auto": False}
+    assert client.put(f"{A}/radar/0001/pose", json=spot).status_code == 200
+    assert client.put(f"{A}/radar/0001/pose", json={**spot, "floor": "roof"}).status_code == 404
+    lv.take_readings([old], 1001)
+    m = mine()[0]
+    assert (m["pose"], m["floor"], m["fixed"], m["auto"], m["checked"]) == ({"x": 3, "y": 2, "turn": 45, "flip": True}, "up", True, False, True)
+    assert client.put(f"{A}/radar/0001/auto", json={"auto": True}).status_code == 200 and mine()[0]["auto"] is True
+    # start over: no place, and nobody is drawn from it, whatever the module still says
+    assert client.post(f"{A}/radar/0001/reset").status_code == 200
+    lv.take_readings([old], 1002)
+    assert mine()[0]["pose"] is None and lv.presence.spots(mine()) == []
+    # removed: gone everywhere, also from the list of things to look at, until it is added back
+    assert client.delete(f"{A}/radar/0001").status_code == 200
+    lv.take_readings([{**old, "age": 99999}], 1003)
+    out = client.get(A).json()
+    assert out["modules"] == [] and out["removed"] == ["0001"] and not any("0001" in str(a) for a in out["attention"])
+    assert client.post(f"{A}/radar/0001/reset").status_code == 200 and client.get(A).json()["removed"] == []
+    kid = as_user(client, "Kid", "child")
+    for call in (client.delete(f"{A}/radar/0001", headers=kid), client.post(f"{A}/radar/0001/reset", headers=kid),
+                 client.put(f"{A}/radar/0001/pose", json=spot, headers=kid), client.put(f"{A}/spots", json={"show": True}, headers=kid)):
+        assert call.status_code == 403
+    assert client.delete(f"{A}/radar/../x").status_code in (404, 405)
+    assert client.put(f"{A}/spots", json={"show": True}).json() == {"show": True} and client.get(A).json()["spots"] is True
+
+
+def test_a_placed_radar_stays_listed_without_power(client, owner, lv):
+    lv.take_readings([reading("0001", LOUNGE)], 1000)
+    client.put(f"{A}/radar/0001/pose", json={"x": 3, "y": 2, "turn": 90, "fixed": True})
+    lv.heard, lv.modules = [], []
+    lv.shape()                                                        # as after CLOAK restarts
+    assert [(m["id"], m["pose"]["x"], m["age"] > 4000) for m in lv.modules] == [("0001", 3, True)]
+    lv.take_readings([reading("0002", LOUNGE)], 1001)
+    assert sorted(m["id"] for m in lv.modules) == ["0001", "0002"]
+
+
+def test_starting_over_forgets_what_it_saw_before(client, owner, lv):
+    lv.take_readings([reading("0001", LOUNGE, up=900)], time.time())
+    steps = lambda *s: b"".join(struct.pack("<Ihh", int(t * 5), 100, 2000) for t in s)
+    assert lv.trail_since("0001", steps(100, 899)) == steps(100, 899)
+    client.post(f"{A}/radar/0001/reset")
+    lv.take_readings([reading("0001", LOUNGE, up=960)], time.time() + 60)
+    assert lv.trail_since("0001", steps(100, 899, 930, 955)) == steps(930, 955)
+    lv.take_readings([reading("0001", LOUNGE, up=5)], time.time() + 90)      # it was switched off and on: its count starts again
+    assert lv.trail_since("0001", steps(1, 4)) == steps(1, 4)
+
+
+def test_moving_a_radar_takes_its_people_along(client, owner, lv):
+    for i in range(8):
+        lv.take_readings([reading("0001", LOUNGE, (6 + i * .1, 6))], 1000 + i * .2)
+    assert len(lv.presence.known()) == 1
+    client.put(f"{A}/radar/0001/pose", json={"x": 3, "y": 2, "turn": 90, "fixed": True})
+    assert lv.presence.known() == []                                  # seen from a spot where the radar isn't
+
+
 def test_radar_answers_come_through_cloak(client, owner, lv, upstream):
     assert client.get(f"{A}/radar/0001/trail").status_code == 503
     upstream.on("192.168.1.60", lambda r: httpx.Response(200, content=b"12345678" if r.url.path == "/trail" else b"ok"))
@@ -458,7 +520,7 @@ def test_live_connection(client, owner, lv):
         lv.core.modules["home"].update_state(lamp, {"power": True})
         assert ws.receive_json()["topic"] == "home.device.state"
         lv.tell("people", lv.people_out())
-        assert ws.receive_json()["data"] == {"people": [], "modules": [], "connected": False}
+        assert ws.receive_json()["data"] == {"people": [], "modules": [], "connected": False, "removed": []}
     child = as_user(client, "Kid", "child")["Authorization"].split()[1]
     with client.websocket_connect(f"{A}/stream?token={child}") as ws:
         lv.tell("people", lv.people_out())
@@ -518,3 +580,35 @@ def test_the_headline_with_any_first_device(devices, says):
           + "\n".join(parts) + "\nheadline();console.log(E.headline.textContent)")
     r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
     assert r.stdout.strip() == says, r.stderr
+
+
+PAGE = Path(H.__file__).resolve().parents[1] / "liveview"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+def test_every_page_script_can_be_read(tmp_path):
+    for f in PAGE.glob("*.js"):
+        m = tmp_path / (f.stem + ".mjs")
+        m.write_text(f.read_text())
+        r = subprocess.run(["node", "--check", str(m)], capture_output=True, text=True, timeout=30)
+        assert r.returncode == 0, f.name + r.stderr
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+def test_which_way_a_radar_points(tmp_path):
+    """From walking paths alone, in the made-up house: right when it says it is sure, and good spots add up."""
+    (tmp_path / "locate.mjs").write_text((PAGE / "locate.js").read_text())
+    (tmp_path / "t.mjs").write_text("""
+import * as L from './locate.mjs'; const floors = JSON.parse(process.argv[2]), out = []; L.gridFor(floors);
+let s = 5; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
+for (const f of floors) { const H = L.makeHouse(f); for (const w of H.spots.filter((_, i) => i % 5 === 0)) { const real = { x: w.x, y: w.y, turn: w.face + (R() - .5) * 60 }, pts = [];
+  const seen = L.covers(H, real).filter(k => H.floor[k]); if (seen.length < 40) continue;
+  for (let i = 0; i < 900; i++) { const [x, y] = L.cellAt(seen[Math.floor(R() * seen.length)]), a = real.turn * Math.PI / 180, dx = x + (R() - .5) * .5 - real.x, dy = y + (R() - .5) * .5 - real.y; pts.push([(dx * Math.sin(a) - dy * Math.cos(a)) * 304.8, (dx * Math.cos(a) + dy * Math.sin(a)) * 304.8]); }
+  const r = L.aimSure(H, w, pts); out.push([r.sure, L.turnGap(r.turn, real.turn)]); }
+  const tips = L.suggest(H, { ...f, spots: [] }), got = t => new Set(t.flatMap(q => L.covers(H, q))).size; if (f === floors[0] && !tips.length || tips.length && L.suggest(H, { ...f, spots: [] }, tips).length >= tips.length || got(tips) < got(tips.slice(1))) throw Error('spots ' + f.id + tips.length); }
+console.log(JSON.stringify(out));""")
+    r = subprocess.run(["node", str(tmp_path / "t.mjs"), json.dumps(H.read(packed(plan()))["floors"])], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    got = json.loads(r.stdout)
+    sure = [gap for ok, gap in got if ok]
+    assert sure and all(gap < 20 for gap in sure), got

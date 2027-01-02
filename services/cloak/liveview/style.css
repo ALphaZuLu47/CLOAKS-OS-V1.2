@@ -65,7 +65,7 @@ label.f{display:block;margin:0 0 12px;font-size:14px;color:var(--ink2)}label.f i
 @keyframes alarm{to{box-shadow:0 0 0 22px transparent}}
 .lab{position:absolute;left:0;top:0;pointer-events:none;text-align:center;white-space:nowrap;font-weight:600;font-size:13.5px;line-height:1.25;color:#fff;text-shadow:0 0 3px #000,0 0 9px #000,0 1px 2px #000}.lab small{display:block;font-weight:500;font-size:13px;color:#e4e6ea}
 .who{position:absolute;left:0;top:0;pointer-events:none;background:var(--person);color:#0a1a33;font-weight:600;font-size:13px;border-radius:10px;padding:2px 9px;white-space:nowrap}.who.quiet{background:#3b3f47;color:var(--ink2)}
-.rpin{position:absolute;left:0;top:0;pointer-events:none;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--k);color:#0c0d10;font-weight:700;font-size:13px;display:grid;place-items:center;box-shadow:0 0 0 2px #000a}.rpin.find{outline:2px dashed #ffd25c;outline-offset:2px}.rpin.warn{outline:2px solid var(--warn);outline-offset:2px}
+.rpin{position:absolute;left:0;top:0;pointer-events:auto;border:0;cursor:pointer;touch-action:none;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--k);color:#0c0d10;font-weight:700;font-size:13px;display:grid;place-items:center;box-shadow:0 0 0 2px #000a}.rpin.find{outline:2px dashed #ffd25c;outline-offset:2px}.rpin.warn{outline:2px solid var(--warn);outline-offset:2px}
 
 #sheet{position:fixed;right:calc(var(--side) + 34px);top:92px;width:330px;max-height:calc(100% - 200px);overflow-y:auto;background:var(--card);border-radius:var(--r);padding:18px;box-shadow:0 18px 50px #000a}
 .folded #sheet{right:48px}
@@ -104,3 +104,11 @@ body:has(#cover:not(.gone)) header{z-index:5}body:has(#cover:not(.gone)) header>
 .menu{position:fixed;z-index:6;display:flex;flex-direction:column;gap:3px;padding:6px;background:var(--raised);border-radius:calc(var(--r)*.8);box-shadow:0 18px 50px -12px #000}
 .menu button{display:flex;align-items:center;gap:12px;height:auto;min-height:56px;padding:8px 18px 8px 14px;background:none;text-align:left;justify-content:flex-start}.menu button.on{background:var(--accent);color:var(--on-accent)}
 .menu b,.menu small{display:block}.menu b{font-weight:600}.menu small{font-size:13px;opacity:.72}
+/* radar modules you can move and turn, and good spots for more */
+.rpin{min-height:0;width:auto;height:30px;min-width:30px;border-radius:15px}.rpin::before{content:"";position:absolute;inset:-9px;border-radius:50%}.rpin.sel{box-shadow:0 0 0 3px #fff,0 3px 12px #000a;z-index:2}.rpin.off{color:#fff}.rpin{z-index:1}
+.raim{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;cursor:grab;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--k),0 3px 12px #000a;z-index:3}.raim::before{content:"";position:absolute;inset:-12px;border-radius:50%}.raim::after{content:"";position:absolute;inset:9px;border:3px solid #0c0d10;border-radius:50%}
+.rtip{position:absolute;left:0;top:0;pointer-events:auto;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;background:#000a;color:#fff;border:2px dashed #fff;font-size:20px;line-height:1;font-weight:500;display:grid;place-items:center}.rtip::before{content:"";position:absolute;inset:-9px;border-radius:50%}
+.rnum{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#0c0d10;font-weight:700;font-size:13px;font-style:normal}.step .aimed{text-align:center;font-weight:600}.aimed small{display:block;color:var(--ink2);font-weight:400;font-size:14px}.line>svg{flex:none;color:var(--ink2)}
+.step button{display:grid;place-items:center}
+.raim:hover,.raim:active{background:#fff}.rpin:hover,.rpin:active{background:var(--k)}
+.rtip{z-index:1}body.placing .rtip{z-index:4}

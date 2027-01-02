@@ -25,6 +25,7 @@ import logging
 import os
 import re
 import secrets
+import struct
 import time
 import zlib
 from collections import deque
@@ -75,6 +76,15 @@ MIGRATIONS = [
     );
     CREATE INDEX live_events_ts ON live_events (ts);
     CREATE TABLE live_tracks (start INTEGER PRIMARY KEY, data BLOB NOT NULL)
+    """,
+    # What people said about a radar module: its place, whether CLOAK may work out which way it points, when it
+    # was told to start over (what it saw before that doesn't count), and whether it was removed.
+    """
+    ALTER TABLE live_modules ADD COLUMN pose TEXT;
+    ALTER TABLE live_modules ADD COLUMN auto INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE live_modules ADD COLUMN fresh INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE live_modules ADD COLUMN reset_at REAL NOT NULL DEFAULT 0;
+    ALTER TABLE live_modules ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0
     """
 ]
 
@@ -86,6 +96,7 @@ LEAVE_TIME, REPEAT = 60, 300                         # time to get out after cho
 TICKET_TTL = 60
 SESSION_SCOPES = {"home:read", "home:control", "home:locks", "home:admin", "weather:read", "system:read", "notify:read"}
 MODULE_ID = re.compile(r"[0-9A-F]{4}")
+SILENT = 10**9                                       # the age of a module that hasn't answered since CLOAK started
 RADAR_NAME = "cloak-radar.local"
 MAX_FRAME = 6 << 20
 
@@ -123,17 +134,22 @@ def camera_url(url: str) -> str:
     return url.strip()
 
 
-def module_from(m: Any, floors: dict[str, str], first: str) -> dict | None:
+def module_from(m: Any, said: dict[str, dict], first: str) -> dict | None:
     """One module out of a radar's /all answer, checked: it came over the network."""
     try:
         mid = str(m["id"])
         if not MODULE_ID.fullmatch(mid):
             return None
-        p = m.get("pose")
-        return {"id": mid, "floor": floors.get(mid, first), "age": int(m["age"]), "up": int(m.get("up", 0)),
+        p, known = m.get("pose"), said.get(mid, {})
+        pose = {"x": int(p[0]) / 100, "y": int(p[1]) / 100, "turn": int(p[2]) / 10, "flip": bool(p[3])} if p else None
+        checked = m["checked"] is True
+        if known.get("fresh"):                      # told to start over: where it thinks it is no longer counts
+            pose, checked = None, False
+        elif known.get("pose"):                     # somebody said where it is, and that goes before anything else
+            pose, checked = json.loads(known["pose"]), True
+        return {"id": mid, "floor": known.get("floor", first), "fixed": bool(pose and known.get("pose")), "auto": bool(known.get("auto", 1)), "age": int(m["age"]), "up": int(m.get("up", 0)),
                 "rssi": int(m.get("rssi", 0)), "total": int(m["total"]), "good": int(m["good"]), "c4": int(m.get("c4", 0)),
-                "seen": int(m["seen"]), "checked": m["checked"] is True,
-                "pose": {"x": int(p[0]) / 100, "y": int(p[1]) / 100, "turn": int(p[2]) / 10, "flip": bool(p[3])} if p else None,
+                "seen": int(m["seen"]), "checked": checked, "pose": pose,
                 "t": [[int(v) for v in t[:3]] for t in m["t"][:3]]}
     except (KeyError, TypeError, ValueError, IndexError):
         return None
@@ -160,6 +176,8 @@ class Live:
         self.rev = ""
         self.presence = Presence()
         self.modules: list[dict] = []
+        self.heard: list = []                       # the modules' own last answer, before what people said about them
+        self.clock = (0, 0.0)                       # how long the module that answers has been on, and when it said so
         self.radar_ip: str | None = None
         self.radar_heard = 0.0
         self.watchers: set[asyncio.Queue] = set()
@@ -191,6 +209,7 @@ class Live:
         if self.house:
             self.house = {**self.house, "glb": ""}            # the shapes are only for the screen: read from disk when asked
         self.presence = Presence(self.house)
+        self.shape()
 
     def save_house(self, data: bytes) -> dict:
         house = read(data)
@@ -414,11 +433,53 @@ class Live:
             raise LiveError("The radar modules didn't answer properly", 502)
         return r
 
-    def take_readings(self, mods: list, now: float) -> None:
-        floors = {r["id"]: r["floor"] for r in self.core.storage.query("SELECT * FROM live_modules")}
+    def said(self) -> dict[str, dict]:
+        """What people said about each module."""
+        return {r["id"]: dict(r) for r in self.core.storage.query("SELECT * FROM live_modules")}
+
+    def shape(self) -> None:
+        """The modules as Live Home shows them: their own answer, and what people said about them."""
+        said, first = self.said(), self.house["floors"][0]["id"] if self.house else ""
+        mods = [m for m in (module_from(x, said, first) for x in self.heard) if m]
+        # one that has its place in the house stays on the list while it has no power
+        silent = {"age": SILENT, "up": 0, "rssi": 0, "total": 0, "good": 0, "c4": 0, "seen": SILENT, "checked": False, "pose": None, "t": []}
+        mods += [m for r in said.values() if r["pose"] and r["id"] not in {m["id"] for m in mods} and (m := module_from({**silent, "id": r["id"]}, said, first))]
+        self.modules = [m for m in mods if not said.get(m["id"], {}).get("hidden")]
+
+    def say_module(self, mid: str, **ch) -> dict:
+        """Write down something about a module and show it everywhere at once."""
         first = self.house["floors"][0]["id"] if self.house else ""
+        floor = next((m["floor"] for m in self.modules if m["id"] == mid), first)
+        self.core.storage.execute("INSERT INTO live_modules (id, floor) VALUES (?,?) ON CONFLICT(id) DO NOTHING", (mid, floor))
+        self.core.storage.execute(f"UPDATE live_modules SET {', '.join(k + '=?' for k in ch)} WHERE id=?", (*ch.values(), mid))
+        ages, was = {m["id"]: m["age"] for m in self.modules}, next((m for m in self.modules if m["id"] == mid), {})
+        self.shape()
+        now = next((m for m in self.modules if m["id"] == mid), {})
+        if was.get("pose") and (was["pose"], was["floor"]) != (now.get("pose"), now.get("floor")):
+            self.presence.people = [p for p in self.presence.people if p.floor != was["floor"]]      # seen from the wrong spot
+        for m in self.modules:
+            m["age"] = ages.get(m["id"], m["age"])
+        self.tell("people", self.people_out())
+        return self.people_out()
+
+    def trail_since(self, mid: str, data: bytes) -> bytes:
+        """What a module saw, without anything from before it was told to start over. Steps are numbered in fifths of a
+        second since the answering module was switched on."""
+        at = self.said().get(mid, {}).get("reset_at") or 0
+        up, when = self.clock
+        cut = (up - (when - at)) * 5
+        if not at or cut <= 0:
+            return data
+        return b"".join(data[i:i + 8] for i in range(0, len(data) - 7, 8) if struct.unpack_from("<I", data, i)[0] >= cut)
+
+    def take_readings(self, mods: list, now: float) -> None:
         before = {m["id"]: module_ok(m) for m in self.modules}
-        self.modules = [m for m in (module_from(x, floors, first) for x in mods[:64]) if m]
+        self.heard = mods[:64]
+        try:
+            self.clock = (int(mods[0]["up"]), now)
+        except (IndexError, KeyError, TypeError, ValueError):
+            pass
+        self.shape()
         self.radar_heard = now
         for m in self.modules:
             ok = module_ok(m)
@@ -459,7 +520,8 @@ class Live:
             await asyncio.sleep(FAST if self.watchers and self.radar_ip else SLOW)
 
     def people_out(self) -> dict:
-        return {"people": [p.out() for p in self.presence.known()], "modules": self.modules, "connected": bool(self.radar_ip and self.modules)}
+        return {"people": [p.out() for p in self.presence.known()], "modules": self.modules, "connected": bool(self.radar_ip and self.modules),
+                "removed": [r["id"] for r in self.core.storage.query("SELECT id FROM live_modules WHERE hidden=1 ORDER BY id")]}
 
     # ------------------------------------------------------------------
     # Cameras
@@ -775,7 +837,7 @@ class Live:
         return {"rev": self.rev, "places": self.places(), "mode": self.mode, "since": self.mode_since, "light": s.get("live.light"),
                 "cameras": self.cameras() if private else [], "history": s.get("live.history"),
                 "radar_address": s.get("live.radar_address"), "attention": self.attention(),
-                **(self.people_out() if private else {"people": [], "modules": [], "connected": False}),
+                **(self.people_out() if private else {"people": [], "modules": [], "removed": [], "connected": False}), "spots": s.get("live.spots"),
                 "units": s.get("locale.units"), "clock24": s.get("locale.clock_24h"), "still": s.get("appearance.reduce_motion"),
                 "me": {"name": p.name, "role": p.role, "scopes": sorted(p.scopes)}}
 
@@ -835,6 +897,9 @@ class PoseIn(BaseModel):
     y: float = Field(ge=-49, le=49)
     turn: float = Field(ge=-360, le=720)
     flip: bool = False
+    floor: str | None = Field(None, max_length=21)
+    fixed: bool = False                 # somebody said so, rather than CLOAK working it out
+    auto: bool | None = None            # may CLOAK work out which way it points?
 
 
 class FloorIn(BaseModel):
@@ -843,6 +908,14 @@ class FloorIn(BaseModel):
 
 class HistoryIn(BaseModel):
     keep: bool
+
+
+class SpotsIn(BaseModel):
+    show: bool
+
+
+class AutoIn(BaseModel):
+    auto: bool
 
 
 class RadarIn(BaseModel):
@@ -1085,39 +1158,89 @@ async def radar_address(body: RadarIn, p: Principal = Depends(require("home:admi
     return {"address": body.address}
 
 
-@router.get("/radar/{mid}/trail")
-async def radar_trail(mid: str, _: Principal = Depends(require("home:locks")), lv: Live = Depends(live)):
+def module_id(mid: str) -> str:
     if not MODULE_ID.fullmatch(mid):
         raise HTTPException(404, "No such module")
+    return mid
+
+
+@router.put("/spots")
+def show_spots(body: SpotsIn, p: Principal = Depends(require("home:admin")), lv: Live = Depends(live)):
+    """Show good places for radar modules in the house, or don't."""
+    lv.core.modules["settings"].set("live.spots", body.show, p)
+    return {"show": body.show}
+
+
+@router.post("/radar/search")
+async def radar_search(_: Principal = Depends(require("home:admin")), lv: Live = Depends(live)):
+    """Look for the modules on the home network now."""
+    lv.radar_ip = await lv.find_radar()
+    if not lv.radar_ip:
+        raise HTTPException(404, "No radar module answers on your home network. Check that it has power and is on the same Wi-Fi.")
+    return {"found": True}
+
+
+@router.get("/radar/{mid}/trail")
+async def radar_trail(mid: str = Depends(module_id), _: Principal = Depends(require("home:locks")), lv: Live = Depends(live)):
     try:
         r = await lv.ask_radar("GET", "/trail", params={"id": mid})
     except LiveError as e:
         raise _err(e) from None
-    return Response(r.content, media_type="application/octet-stream", headers={"Cache-Control": "no-store"})
+    return Response(lv.trail_since(mid, r.content), media_type="application/octet-stream", headers={"Cache-Control": "no-store"})
 
 
 @router.put("/radar/{mid}/pose")
-async def radar_pose(mid: str, body: PoseIn, _: Principal = Depends(require("home:admin")), lv: Live = Depends(live)):
-    if not MODULE_ID.fullmatch(mid):
-        raise HTTPException(404, "No such module")
+async def radar_pose(body: PoseIn, mid: str = Depends(module_id), _: Principal = Depends(require("home:admin")), lv: Live = Depends(live)):
+    """Where a module is. When somebody said so CLOAK keeps it too, so it also works for a module that is unplugged."""
     try:
-        await lv.ask_radar("POST", "/pose", headers={"X-Cloak": "1"},
-                           content=f"{mid} {round(body.x * 100)} {round(body.y * 100)} {round(body.turn * 10)} {int(body.flip)}")
+        if body.floor:
+            lv._floor_id(body.floor)
+        try:
+            await lv.ask_radar("POST", "/pose", headers={"X-Cloak": "1"},
+                               content=f"{mid} {round(body.x * 100)} {round(body.y * 100)} {round(body.turn * 10)} {int(body.flip)}")
+        except LiveError:
+            if not body.fixed:
+                raise
     except LiveError as e:
         raise _err(e) from None
+    pose = json.dumps({"x": round(body.x, 2), "y": round(body.y, 2), "turn": round(body.turn % 360, 1), "flip": body.flip}) if body.fixed else None
+    for m in lv.heard:                                      # until the module itself says so, in a moment
+        if isinstance(m, dict) and m.get("id") == mid:
+            m.update(pose=[round(body.x * 100), round(body.y * 100), round(body.turn * 10), int(body.flip)], checked=True)
+    lv.say_module(mid, pose=pose, fresh=0, **({"floor": body.floor} if body.floor else {}), **({"auto": int(body.auto)} if body.auto is not None else {}))
     return {"ok": True}
 
 
+@router.put("/radar/{mid}/auto")
+async def radar_auto(body: AutoIn, mid: str = Depends(module_id), _: Principal = Depends(require("home:admin")), lv: Live = Depends(live)):
+    """May CLOAK work out by itself which way this module points?"""
+    lv.say_module(mid, auto=int(body.auto))
+    return {"auto": body.auto}
+
+
 @router.put("/radar/{mid}/floor")
-def radar_floor(mid: str, body: FloorIn, _: Principal = Depends(require("home:admin")), lv: Live = Depends(live)):
-    if not MODULE_ID.fullmatch(mid):
-        raise HTTPException(404, "No such module")
+async def radar_floor(body: FloorIn, mid: str = Depends(module_id), _: Principal = Depends(require("home:admin")), lv: Live = Depends(live)):
     try:
         lv._floor_id(body.floor)
     except LiveError as e:
         raise _err(e) from None
-    lv.core.storage.execute("INSERT INTO live_modules (id, floor) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET floor=excluded.floor", (mid, body.floor))
+    lv.say_module(mid, floor=body.floor)
     return {"id": mid, "floor": body.floor}
+
+
+@router.post("/radar/{mid}/reset")
+async def radar_reset(mid: str = Depends(module_id), _: Principal = Depends(require("home:admin")), lv: Live = Depends(live)):
+    """Forget where a module is and what it saw so far. This also brings back one that was removed."""
+    lv.say_module(mid, pose=None, fresh=1, auto=1, hidden=0, reset_at=time.time())
+    return {"ok": True}
+
+
+@router.delete("/radar/{mid}")
+async def radar_remove(mid: str = Depends(module_id), _: Principal = Depends(require("home:admin")), lv: Live = Depends(live)):
+    """Stop using a module, until somebody adds it back."""
+    lv.say_module(mid, hidden=1)
+    lv.note("module", f"Radar {mid} was removed", meta={"module": mid})
+    return {"ok": True}
 
 
 @router.websocket("/stream")

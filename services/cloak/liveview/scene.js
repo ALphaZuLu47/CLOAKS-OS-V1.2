@@ -127,7 +127,7 @@ export async function createScene({ canvas, marks, house, glb, calm }) {
 
   // ---- what is under a finger
   const ray = new T.Raycaster(), P = new T.Plane();
-  function pick(cx, cy) { ray.setFromCamera(new T.Vector2(cx / W * 2 - 1, 1 - cy / H * 2), camera); for (const f of [...floors].reverse()) { if (!f.on) continue; V.set(0, 0, 0); f.g.localToWorld(V); P.set(new T.Vector3(0, 1, 0), -V.y); const q = ray.ray.intersectPlane(P, new T.Vector3()); if (!q) continue; f.g.worldToLocal(q); const x = q.x / FT, y = -q.z / FT; if (inPoly(x, y, f.outline)) return { floor: f.id, x, y }; } return null; }
+  function pick(cx, cy, on) { ray.setFromCamera(new T.Vector2(cx / W * 2 - 1, 1 - cy / H * 2), camera); for (const f of [...floors].reverse()) { if (!f.on || on && f.id !== on) continue; V.set(0, 0, 0); f.g.localToWorld(V); P.set(new T.Vector3(0, 1, 0), -V.y); const q = ray.ray.intersectPlane(P, new T.Vector3()); if (!q) continue; f.g.worldToLocal(q); const x = q.x / FT, y = -q.z / FT; if (on || inPoly(x, y, f.outline)) return { floor: f.id, x, y }; } return null; }
 
   // ---- size and quality
   function size(p) { if (p) pad = p; W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; const best = Math.min(devicePixelRatio || 1, 2); if (!ratio) ratio = best; renderer.setPixelRatio(Math.min(ratio, best)); renderer.setSize(W, H, false); camera.aspect = W / H; camera.setViewOffset(W, H, (pad.r - pad.l) / 2, (pad.b - pad.t) / 2, W, H); wake(4); }

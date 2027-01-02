@@ -71,3 +71,35 @@ export function locateEither(H, points, pairs) {
 export const moved = (old, now, pairs) => now.sure && (Math.hypot(old.x - now.x, old.y - now.y) > 2.5 || turnGap(old.turn, now.turn) > 20 || !!old.flip !== !!now.flip) && agree(old, old.flip ? flipped(pairs) : pairs) < .6 * now.agree;
 // Does what the module sees now still fit the place we have for it?
 export function stillThere(H, p, points) { let bad = 0, n = 0; for (const [x, y] of points) { const [a, b] = toHouse(p, x, y), k = idx(a, b); n++; if (k < 0 || H.off[k] > 1.5 || !sees(H.hard, p.x, p.y, a, b)) bad++; } return n < 60 ? null : bad / n < .3; }
+// Which way a module points, when somebody has said where it is (a tap, so up to a foot off), and which way up. Every direction is tried: the
+// paths people walk fit the rooms only one way. `sure` only when the best beats all the others clearly.
+export function wallBy(H, x, y, max = 1.6, room) { let best = null; for (const s of H.spots) { const d = Math.hypot(s.x - x, s.y - y); if (d < max && (!room || s.room === room) && (!best || d < best.d)) best = { ...s, d }; } return best; }
+export function aim(H, at, points, pairs = []) { const side = !!at.flip;
+  const tally = new Map(); for (const [x, y] of points) { const r = Math.hypot(x, y); if (r > 400 && r < 6200) { const k = Math.round(x / 180) + ',' + Math.round(y / 180), e = tally.get(k); if (e) { e[0] += x; e[1] += y; e[2]++; } else tally.set(k, [x, y, 1]); } }
+  const P = [...tally.values()].filter(e => e[2] > 1).map(([x, y, n]) => [x / n, y / n, Math.min(3, Math.sqrt(n))]); if (P.length < 30) return { ready: false, seen: P.length };
+  const tot = P.reduce((a, p) => a + p[2], 0), wall = wallBy(H, at.x, at.y, 1.2), shut = [], open = []; for (let k = 0; k < H.floor.length; k++) if (H.floor[k] && (k % NX + Math.floor(k / NX)) % 2 === 0) { const [a, b] = cellAt(k), r = Math.hypot(a - at.x, b - at.y); if (r > 2 && r < 13 && sees(H.shut, at.x, at.y, a, b)) open.push([a, b, r, k]); }
+  const bad = (turn, flip, ox = 0, oy = 0) => { const p = { x: at.x + ox, y: at.y + oy, turn }; let s = 0; const got = new Set(); for (const [x, y, w] of P) { const [a, b] = toHouse(p, flip ? -x : x, y), k = idx(a, b), o = k < 0 ? 9 : H.off[k]; s += w * (Math.min(1, o / 2) + (sees(H.hard, p.x, p.y, a, b) ? 0 : .8)); if (k >= 0) for (const d of [0, 1, -1, NX, -NX]) got.add(k + d); } s /= tot;
+    const c = Math.cos(turn * Math.PI / 180), n = Math.sin(turn * Math.PI / 180); let all = 0, none = 0; for (const [a, b, r, k] of open) if (((a - p.x) * c + (b - p.y) * n) / r > .64) { all++; if (!got.has(k)) none++; } s += .25 * (all ? none / all : 1); if (pairs.length > 24) s += 1.5 * (1 - agree(p, flip ? flipped(pairs) : pairs)); return s; };
+  const all = []; for (const flip of [false, true]) for (let t = 0; t < 360; t += 5) if (!wall || turnGap(t, wall.face) < 80) all.push({ turn: t, flip, score: bad(t, flip) });
+  all.sort((a, b) => a.score - b.score); const few = []; for (const q of all) if (few.length < 18 && !few.some(o => o.flip === q.flip && turnGap(o.turn, q.turn) < 11)) few.push(q);
+  for (const q of few) { for (const ox of [-.7, 0, .7]) for (const oy of [-.7, 0, .7]) for (const d of [-5, 0, 5]) { const v = bad(q.turn + d, q.flip, ox, oy); if (v < (q.fine ?? 9)) Object.assign(q, { fine: v, best: q.turn + d }); } q.score = q.fine; q.turn = q.best; }
+  few.sort((a, b) => a.score - b.score); const best = few.find(q => q.flip === side) || few[0];                 // which way up it hangs is for people to say
+  const other = few.find(q => q.flip === best.flip && turnGap(q.turn, best.turn) > 20), mirror = few.find(q => q.flip !== best.flip), gap = (other ? other.score : 1) - best.score, sides = (mirror ? mirror.score : 1) - best.score;
+  return { ready: true, turn: (best.turn + 360) % 360, flip: best.flip, score: best.score, gap, sides, seen: P.length, sure: best.flip === side && best.score < .3 && gap > .1 && sides > -.03 && P.length >= 45, upside: sides < -.15 && P.length >= 60 };
+}
+// Sure only when the first and the second half of what it saw say the same
+export function aimSure(H, at, points, pairs = []) {
+  const r = aim(H, at, points, pairs); if (!r.ready || !r.sure) return r; const h = Math.floor(points.length / 2), two = [points.slice(0, h), points.slice(h)].map(l => aim(H, at, l));
+  return { ...r, sure: two.every(q => q.ready && turnGap(q.turn, r.turn) < 22) };
+}
+// The bits of open floor a module at p watches (its sight ends at walls and closed doors), as cells of the plan.
+export function covers(H, p, reach = 16) { const o = [], c = Math.cos(p.turn * Math.PI / 180), s = Math.sin(p.turn * Math.PI / 180); for (let k = 0; k < H.room.length; k++) if (H.room[k]) { const [a, b] = cellAt(k), dx = a - p.x, dy = b - p.y, r = Math.hypot(dx, dy); if (r < reach && r > .5 && (dx * c + dy * s) / r > .5 && sees(H.shut, p.x, p.y, a, b)) o.push(k); } return o; }
+// Good places for modules on one floor: the planned ones if the house file has them, or else worked out here. Only those that
+// would add something to what the modules in place (have) already watch. Small rooms and closets count for less.
+export function suggest(H, floor, have = []) {
+  const got = new Set(have.flatMap(p => covers(H, p))), size = new Map(); for (const r of H.room) if (r) size.set(r, (size.get(r) || 0) + G * G); const worth = k => got.has(k) ? 0 : size.get(H.room[k]) < 45 ? .15 : 1, all = [...H.room.keys()].filter(k => H.room[k]);
+  const name = l => { const n = new Map(); for (const k of l) n.set(H.room[k], (n.get(H.room[k]) || 0) + 1); return [...n].filter(([, v]) => v > l.length * .25).sort((a, b) => b[1] - a[1]).map(e => e[0]).slice(0, 2); };
+  if (floor.spots?.length) return floor.spots.flatMap((s, i) => { const l = covers(H, s), fresh = l.filter(k => !got.has(k)).length; return fresh < l.length * .45 ? [] : [{ x: s.x, y: s.y, turn: s.turn, n: i + 1, rooms: [s.room], area: Math.round(l.length * G * G) }]; });
+  const cand = []; H.spots.forEach((s, i) => { if (i % 2) return; for (const t of [-45, -20, 0, 20, 45]) { const p = { x: s.x, y: s.y, turn: (s.face + t + 360) % 360 }; cand.push({ p, l: covers(H, p) }); } });
+  const out = []; while (out.length < 6) { let best = null, v = 0; for (const c of cand) { let w = 0; for (const k of c.l) w += worth(k); if (w > v) { v = w; best = c; } } if (!best || v * G * G < 55) break; const rooms = name(best.l.filter(k => !got.has(k))); for (const k of best.l) got.add(k); out.push({ ...best.p, n: out.length + 1, rooms, area: Math.round(best.l.length * G * G) }); } return out;
+}
